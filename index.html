@@ -518,7 +518,7 @@ async function syncPhone(){
     const files=(await r.json()).filter(f=>/^\d{4}-\d{2}-\d{2}.*\.json$/.test(f.name)&&f.name.slice(0,10)>=since).sort((a,b)=>a.name<b.name?-1:1);
     let n=0,last='';
     for(const f of files){const x=await readJSON(f.path);delete F[f.path];if(!x)continue;
-      const k=String(x.date||f.name).slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;last=k;
+      let k=String(x.date||'').trim().slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(k))k=f.name.slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;last=k;
       const got={sleep:num(x.sleep),bed:hhmm(x.bed),wake:hhmm(x.wake),active:num(x.active),vo2:num(x.vo2),weight:num(x.weight)};
       if(got.sleep==null&&got.bed&&got.wake){let h=tnum(got.wake)-tnum(got.bed);if(h<0)h+=24;if(h>2&&h<16)got.sleep=h}
       if(got.sleep!=null)got.sleep=Math.round(got.sleep*10)/10;if(got.active!=null)got.active=Math.round(got.active);
