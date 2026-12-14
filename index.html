@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Life OS">
+<meta name="theme-color" content="#6f7d6a">
+<title>Life OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Outfit:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f1dee2,#1b1e1a);--card:light-dark(#fffbf8,#252923);--ink:light-dark(#2e332d,#eef0ea);--mute:light-dark(#77806f,#a9b3a3);
+--line:light-dark(#e6d6da,#363c33);--berry:light-dark(#6f7d6a,#b2c4ab);--side:light-dark(#6f7d6a,#3a4436);--soft:light-dark(#cdd9c5,#37432f);
+--lav:light-dark(#d9cce0,#3a3242);--sun:light-dark(#f8e6ce,#463b2a);--sunink:light-dark(#4a3f2c,#f8e6ce);--bad:light-dark(#b0685f,#e29a8f);--ok:light-dark(#4f6b47,#b2c4ab)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;margin:0;line-height:1.1}
+em{font-style:italic;font-weight:400}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--berry);outline-offset:2px}
+.mute{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+nav{background:var(--side);color:#fff;padding:28px 18px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;overflow:auto}
+.brand{font:600 26px/1 Fraunces,serif;margin:0 10px 22px}
+.brand em{opacity:.85}
+.grp{font-size:12px;opacity:.7;margin:18px 10px 4px}
+.nl{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;color:#fff;text-decoration:none;font-weight:500;min-height:44px}
+.nl:hover{background:rgba(255,255,255,.1)}
+.nl.on{background:rgba(255,255,255,.2)}
+.nl small{font-size:11px;opacity:.65;font-weight:400}
+.navfoot{margin-top:auto;padding-top:20px}
+.navfoot button{width:100%;background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:12px;padding:10px;min-height:44px}
+@media(max-width:820px){.app{grid-template-columns:1fr}
+nav{position:sticky;height:auto;flex-direction:row;padding:10px 12px;overflow-x:auto;gap:4px;z-index:5;align-items:center}
+.brand{font-size:20px;margin:0 10px 0 4px;flex:none}.grp,.navfoot{display:none}.nl{flex:none}.nl small{display:none}}
+</style>
+<div class="app">
+<nav id="nav">
+  <div class="brand">Life <em>OS</em></div>
+  <div class="grp">Track</div>
+  <a class="nl" href="#habits" data-r="habits">Habits &amp; health</a>
+  <a class="nl" href="#todo" data-r="todo">To-do <small>next</small></a>
+  <div class="grp">Plan</div>
+  <a class="nl" href="#goals" data-r="goals">Goals → roadmap <small>soon</small></a>
+  <div class="grp">Life</div>
+  <a class="nl" href="#finance" data-r="finance">Finances <small>soon</small></a>
+  <a class="nl" href="#airbnb" data-r="airbnb">Airbnb · Mérida <small>soon</small></a>
+  <a class="nl" href="#career" data-r="career">Career <small>soon</small></a>
+  <div class="navfoot"><button id="disc">Disconnect this device</button></div>
+</nav>
+
+<main id="main">
+<style>
+main{padding:32px clamp(16px,4vw,48px) 64px;max-width:1240px;width:100%}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px}
+.top .eb{font-size:13px;color:var(--mute);margin-bottom:6px}
+.top h1{font-size:clamp(34px,5vw,52px)}
+.wk{display:flex;align-items:center;gap:6px}
+.wk button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card)}
+.wk span{font:400 20px Fraunces,serif;min-width:9.5em;text-align:center}
+.pbar{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);width:100%;max-width:340px}
+.pbar i{flex:1;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.pbar b{display:block;height:100%;background:var(--berry);border-radius:6px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 18px;min-height:44px;font-weight:500}
+.btn.pri{background:var(--berry);border-color:var(--berry);color:var(--card)}
+.nudge{background:var(--lav);border-radius:18px;padding:16px 20px;margin-bottom:20px;display:flex;gap:14px;align-items:flex-start}
+.nudge b{font-family:Fraunces,serif;font-size:19px;font-weight:600;display:block;margin-bottom:2px}
+.nudge ul{margin:6px 0 0;padding-left:18px}
+.status{font-size:13px;color:var(--mute);margin:-8px 0 16px}
+</style>
+<section id="pg-habits">
+  <div class="top">
+    <div>
+      <div class="eb">Habits &amp; health</div>
+      <h1>Habits <em>this week</em></h1>
+    </div>
+    <div style="display:grid;gap:10px;justify-items:end">
+      <div class="wk"><button id="prev" aria-label="Previous week">‹</button><span id="wklbl"></span><button id="next" aria-label="Next week">›</button></div>
+      <div class="pbar"><span id="ptxt"></span><i><b id="pfill" style="width:0"></b></i></div>
+    </div>
+  </div>
+  <div class="status" id="status">Loading your habits…</div>
+  <div class="nudge" id="nudge" hidden></div>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:20px;align-items:start}
+@media(max-width:1060px){.two{grid-template-columns:1fr}}
+.today{background:var(--sun);border:0;color:var(--sunink)}
+.today h2,.wkc h2{font-size:22px;margin-bottom:4px}
+.today .sub{font-size:13px;opacity:.75;margin-bottom:14px}
+.chips{display:grid;gap:8px}
+.chip{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(255,255,255,.55);border:0;border-radius:14px;padding:10px 12px;min-height:48px;color:inherit}
+:root[data-theme=dark] .chip{background:rgba(0,0,0,.2)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip{background:rgba(0,0,0,.2)}}
+.chip .bx{width:24px;height:24px;border-radius:7px;border:2px solid currentColor;flex:none;display:grid;place-items:center;opacity:.7}
+.chip.on .bx{background:var(--berry);border-color:var(--berry);opacity:1;color:var(--card)}
+.chip.on .nm{text-decoration:line-through;opacity:.6}
+.chip .nm{flex:1;font-weight:500}
+.chip .ct{font-size:13px;opacity:.75;white-space:nowrap}
+.chip.lim.on .bx{background:var(--bad);border-color:var(--bad)}
+.tierhd{font-size:12px;opacity:.7;margin:12px 0 2px}
+.tierhd:first-child{margin-top:0}
+.wkc .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.grid{width:100%;border-collapse:collapse;table-layout:fixed}
+.grid col.c1{width:9.5em}.grid col.cw{width:5.5em}
+.grid th{font-size:12px;font-weight:500;color:var(--mute);padding:4px 2px;text-align:center}
+.grid th:first-child{text-align:left}
+.grid td{padding:3px 2px;text-align:center;border-top:1px solid var(--line)}
+.grid td.n{text-align:left;font-weight:500;padding-right:8px}
+.grid td.n small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.grid th.td{color:var(--berry);font-weight:600}
+.cell{width:100%;max-width:44px;height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;display:inline-grid;place-items:center;color:var(--card);font-size:15px}
+.cell.on{background:var(--berry);border-color:var(--berry)}
+.cell.lim.on{background:var(--bad);border-color:var(--bad)}
+.cell.tdy{border-color:var(--berry);border-width:2px}
+.cell:disabled{opacity:.35;cursor:default}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.tag.hit{background:var(--berry);color:var(--card)}.tag.go{background:var(--soft);color:var(--ink)}.tag.over{background:var(--bad);color:#fff}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.dot.focus{background:var(--berry)}.dot.ongoing{background:var(--mute)}.dot.minimum{border:1.5px solid var(--mute)}
+.gw{overflow-x:auto}
+.grid{min-width:560px}
+</style>
+  <div class="two">
+    <div class="card today">
+      <h2 id="tdh">Today</h2>
+      <div class="sub" id="tds">One tap to log</div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="card wkc">
+      <div class="hd"><h2>The week</h2><button class="btn" id="manage">Edit habits</button></div>
+      <div class="gw"><table class="grid" id="grid"></table></div>
+      <p class="mute" style="font-size:13px;margin:10px 0 0"><span class="dot focus"></span>Focus <span class="dot ongoing" style="margin-left:12px"></span>Ongoing <span class="dot minimum" style="margin-left:12px"></span>Keep at minimum · red = a limit (stay at or under)</p>
+    </div>
+  </div>
+
+<style>
+.sec{margin-top:44px}
+.sec>h2{font-size:clamp(28px,3.5vw,38px);margin-bottom:6px}
+.sec>p{margin:0 0 18px;color:var(--mute)}
+.health{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:20px;align-items:start}
+@media(max-width:1060px){.health{grid-template-columns:1fr}}
+.log h3{font-size:20px;margin-bottom:12px}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) 9em;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.fld:first-of-type{border-top:0}
+.fld label{font-weight:500}
+.fld label small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.fld input{width:100%;font-size:16px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);min-height:44px}
+.sync{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.saved{font-size:13px;color:var(--ok);height:20px;margin-top:6px}
+.charts{display:grid;gap:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px}
+.kpi .l{font-size:13px;color:var(--mute)}
+.kpi .v{font:600 clamp(30px,4vw,40px)/1.1 Fraunces,serif}
+.kpi .v small{font-size:16px;font-weight:400;color:var(--mute)}
+.kpi .d{font-size:13px}
+.ch h3{font-size:18px;margin-bottom:2px}
+.ch .s{font-size:13px;color:var(--mute);margin-bottom:8px}
+.ch svg{width:100%;height:150px;display:block}
+.chrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+</style>
+  <section class="sec" id="health">
+    <h2>Health</h2>
+    <p>Your iPhone fills in sleep, active minutes and cardio fitness each night – type anything else, or fix a day, here.</p>
+    <div class="health">
+      <div class="card log">
+        <h3>Log a day</h3>
+        <div class="fld"><label for="hdate">Day</label><input type="date" id="hdate"></div>
+        <div class="fld"><label for="hsleep">Sleep <small>hours</small></label><input id="hsleep" type="number" step="0.1" min="0" max="16" inputmode="decimal"></div>
+        <div class="fld"><label for="hbed">Fell asleep</label><input id="hbed" type="time"></div>
+        <div class="fld"><label for="hwake">Woke up</label><input id="hwake" type="time"></div>
+        <div class="fld"><label for="hactive">Active <small>minutes</small></label><input id="hactive" type="number" min="0" max="600" inputmode="numeric"></div>
+        <div class="fld"><label for="hweight">Weight <small>lb</small></label><input id="hweight" type="number" step="0.1" min="50" max="400" inputmode="decimal"></div>
+        <div class="fld"><label for="hvo2">Cardio fitness <small>VO₂ max, when it changes</small></label><input id="hvo2" type="number" step="0.1" min="10" max="80" inputmode="decimal"></div>
+        <div class="saved" id="hsaved"></div>
+        <div class="sync"><span id="syncs">Phone sync</span><button class="btn" id="syncb">Sync now</button></div>
+      </div>
+      <div class="charts">
+        <div class="kpis card" id="kpis"></div>
+        <div class="chrow">
+          <div class="card ch"><h3>Sleep</h3><div class="s" id="sl-s">Last 30 nights</div><svg id="c-sleep"></svg></div>
+          <div class="card ch"><h3>Active minutes</h3><div class="s" id="ac-s">Last 30 days</div><svg id="c-active"></svg></div>
+        </div>
+        <div class="card ch"><h3>Weight</h3><div class="s" id="wt-s">Last 90 days · dashed = 1 lb a week plan</div><svg id="c-weight" style="height:180px"></svg></div>
+      </div>
+    </div>
+  </section>
+
+<style>
+.heat{display:grid;gap:4px;min-width:520px}
+.heat .r{display:grid;grid-template-columns:9em repeat(12,minmax(0,1fr)) 4.5em;gap:4px;align-items:center;font-size:13px}
+.heat .r>span:first-child{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.heat .c{height:26px;border-radius:6px;background:var(--line)}
+.heat .hd{color:var(--mute);font-size:11px;text-align:center}
+.heat .st{text-align:right;color:var(--mute);font-size:12px}
+</style>
+  <section class="sec">
+    <h2>Twelve weeks</h2>
+    <p>Each square is a week – full colour means the target was hit. Streak = weeks in a row on target.</p>
+    <div class="card gw"><div class="heat" id="heat"></div></div>
+  </section>
+</section>
+
+<style>
+.soon{max-width:640px;padding-top:40px}
+.soon h1{font-size:clamp(34px,5vw,52px);margin-bottom:14px}
+.soon p{font-size:17px}
+</style>
+<section id="pg-setup" class="soon" hidden>
+  <h1>Connect <em>your data</em></h1>
+  <p>Your habits and health live in your private <b>life-os-data</b> repo on GitHub. Paste the access token once on each device – it stays in this browser only.</p>
+  <form id="setupf" class="card" style="display:grid;gap:12px;max-width:520px">
+    <label>GitHub username<input id="s-owner" value="angie-xiao" autocomplete="off" required style="display:block;width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);min-height:44px"></label>
+    <label>Data repo<input id="s-repo" value="life-os-data" autocomplete="off" required style="display:block;width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);min-height:44px"></label>
+    <label>Access token<input id="s-token" type="password" autocomplete="off" required placeholder="github_pat_…" style="display:block;width:100%;margin-top:4px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);min-height:44px"></label>
+    <button class="btn pri" type="submit">Connect</button>
+    <div id="s-msg" class="mute" style="font-size:14px"></div>
+  </form>
+</section>
+<section id="pg-soon" class="soon" hidden>
+  <h1 id="soon-h"></h1>
+  <p id="soon-p"></p>
+  <p class="mute">Coming soon.</p>
+</section>
+</main>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(30,36,28,.45);display:grid;place-items:center;padding:16px;z-index:20}
+.ov[hidden]{display:none}
+.mod{background:var(--card);border-radius:20px;max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:24px}
+.mod h2{font-size:26px;margin-bottom:4px}
+.hr{display:grid;grid-template-columns:minmax(0,1.6fr) 4.5em minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.hr input,.hr select{width:100%;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);min-height:44px;font-size:16px}
+.hr .acts{display:flex;gap:4px}
+.hr .acts button{width:40px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.hr .acts .del.arm{background:var(--bad);color:#fff;border-color:var(--bad);width:auto;padding:0 10px}
+.mh{font-size:12px;color:var(--mute)}
+@media(max-width:600px){.hr{grid-template-columns:minmax(0,1fr) 4.5em;}.hr select{grid-column:span 1}.hr .acts{grid-column:1/-1}}
+.mfoot{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+</style>
+<div class="ov" id="ov" hidden>
+  <div class="mod" role="dialog" aria-modal="true" aria-labelledby="mt">
+    <h2 id="mt">Edit habits</h2>
+    <p class="mute" style="margin:0 0 12px;font-size:14px">Weekly target · Build = do at least · Limit = stay at or under · Tier sets what's in focus. Changes save as you go.</p>
+    <div class="hr mh" style="border:0"><span>Habit</span><span>Per week</span><span>Type</span><span>Tier</span><span></span></div>
+    <div id="mlist"></div>
+    <div class="mfoot"><button class="btn" id="madd">+ Add habit</button><button class="btn pri" id="mclose">Done</button></div>
+  </div>
+</div>
+
+<script>
+{
+const DAY=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const DAYL=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const TIERS={focus:'Focus',ongoing:'Ongoing',minimum:'Keep at minimum'};
+const DEF={sleepGoal:7.5,activeGoal:60,bedGoal:'23:30',wakeGoal:'07:30',weightStart:130,weightStartDate:'2026-10-26',weightRate:1};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());return add(x,-((x.getDay()+6)%7))};
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+
+const S={habits:{},days:{},settings:{...DEF},week:monday(today()),loaded:{h:false,d:false}};
+
+/* ---------- storage: your private GitHub repo ---------- */
+const CK='lifeos-gh';
+let cfg=null;try{cfg=JSON.parse(localStorage.getItem(CK)||'null')}catch(e){}
+const b64e=x=>btoa(unescape(encodeURIComponent(x)));
+const b64d=x=>decodeURIComponent(escape(atob(String(x).replace(/\s/g,''))));
+function gh(path,opt={}){return fetch(`https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${path}`,{cache:'no-store',...opt,
+  headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})}})}
+const F={};/* path -> sha */
+async function readJSON(path){const r=await gh(path);if(r.status===404){F[path]=null;return null}
+  if(!r.ok)throw new Error(r.status===401||r.status===403?'auth':'http '+r.status);const j=await r.json();F[path]=j.sha;return JSON.parse(b64d(j.content)||'null')}
+const yearFile=y=>`data/days/${y}.json`;
+const dirty=new Map();/* path -> Set of day keys (or true) */
+let flushT=null,busy=false;
+function mark(path,k){if(!dirty.has(path))dirty.set(path,new Set());if(k)dirty.get(path).add(k);clearTimeout(flushT);flushT=setTimeout(flush,1200);setStatus('Saving…')}
+function fileData(path){if(path==='data/habits.json')return S.habits;if(path==='data/settings.json')return S.settings;
+  const y=path.match(/(\d{4})\.json$/)[1];const o={};Object.keys(S.days).sort().forEach(k=>{if(k.startsWith(y))o[k]=S.days[k]});return o}
+async function put(path){const body=JSON.stringify({message:'Update '+path.replace('data/',''),content:b64e(JSON.stringify(fileData(path),null,1)),...(F[path]?{sha:F[path]}:{})});
+  return gh(path,{method:'PUT',body})}
+async function flush(){
+  if(busy){clearTimeout(flushT);flushT=setTimeout(flush,800);return}
+  busy=true;let ok=true;
+  for(const[path,keys]of[...dirty]){dirty.delete(path);
+    try{let r=await put(path);
+      if(r.status===409||r.status===422){/* changed on another device: take theirs, keep this device's edits */
+        const remote=await readJSON(path)||{};
+        if(path.includes('/days/')){for(const[k,v]of Object.entries(remote))if(!keys.has(k))S.days[k]=v}
+        r=await put(path)}
+      if(!r.ok)throw new Error('http '+r.status);F[path]=(await r.json()).content.sha;
+    }catch(e){console.error(e);ok=false;const ks=dirty.get(path)||new Set();keys.forEach(k=>ks.add(k));dirty.set(path,ks)}}
+  busy=false;
+  if(!ok){setStatus('Couldn’t save to GitHub – retrying…');clearTimeout(flushT);flushT=setTimeout(flush,8000)}
+  else if(!dirty.size)setStatus('')
+}
+window.addEventListener('beforeunload',e=>{if(dirty.size){e.preventDefault();e.returnValue=''}});
+function putDoc(coll,id,data){
+  if(coll==='habits'){S.habits[id]=data;mark('data/habits.json')}
+  else if(coll==='days'){S.days[id]=data;mark(yearFile(id.slice(0,4)),id)}
+  else{Object.assign(S.settings,data);mark('data/settings.json')}
+}
+function delDoc(coll,id){if(coll==='habits'){delete S.habits[id];mark('data/habits.json')}}
+function setStatus(t){const s=$('status');s.textContent=t||'';s.hidden=!t}
+
+async function boot(){
+  $('disc').hidden=!cfg;
+  render();
+  if(!cfg){showSetup();return}
+  setStatus('Loading from GitHub…');
+  try{
+    const y=today().getFullYear();
+    const [h,st,d1,d0]=await Promise.all([readJSON('data/habits.json'),readJSON('data/settings.json'),readJSON(yearFile(y)),readJSON(yearFile(y-1))]);
+    S.habits=h||{};Object.assign(S.settings,st||{});S.days={...(d0||{}),...(d1||{})};
+    S.loaded.h=S.loaded.d=true;setStatus('');render();fillHealth();
+    syncPhone();
+  }catch(e){console.error(e);setStatus(e.message==='auth'?'GitHub rejected the token – reconnect from the sidebar.':'Couldn’t reach GitHub. Check your connection and reload.')}
+}
+
+/* ---------- setup ---------- */
+function showSetup(){$('pg-habits').hidden=true;$('pg-soon').hidden=true;$('pg-setup').hidden=false}
+$('setupf').addEventListener('submit',async e=>{e.preventDefault();
+  const c={owner:$('s-owner').value.trim(),repo:$('s-repo').value.trim(),token:$('s-token').value.trim()};
+  $('s-msg').textContent='Checking…';
+  try{const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}`,{cache:'no-store',headers:{Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json'}});
+    if(!r.ok){$('s-msg').textContent=r.status===404?'Repo not found – check the name, and that the token can see it.':'GitHub said no ('+r.status+') – check the token.';return}
+    localStorage.setItem(CK,JSON.stringify(c));location.reload();
+  }catch(err){$('s-msg').textContent='Couldn’t reach GitHub.'}});
+$('disc').onclick=()=>{if($('disc').dataset.arm){localStorage.removeItem(CK);location.reload();return}
+  $('disc').dataset.arm=1;$('disc').textContent='Tap again to disconnect';setTimeout(()=>{delete $('disc').dataset.arm;$('disc').textContent='Disconnect this device'},3000)};
+
+/* ---------- derived ---------- */
+const list=()=>Object.entries(S.habits).map(([id,h])=>({id,...h})).sort((a,b)=>{const t={focus:0,ongoing:1,minimum:2};return(t[a.tier]??1)-(t[b.tier]??1)||(a.order??0)-(b.order??0)});
+const done=(k,id)=>!!S.days[k]?.checks?.[id];
+const weekKeys=m=>Array.from({length:7},(_,i)=>key(add(m,i)));
+const countWeek=(m,id)=>weekKeys(m).filter(k=>done(k,id)).length;
+const hit=(h,n)=>h.kind==='limit'?n<=h.target:n>=h.target;
+function streak(h){let m=monday(today()),s=0;const cur=countWeek(m,h.id);
+  if(h.kind!=='limit'&&hit(h,cur))s=1; m=add(m,-7);
+  const created=h.created?monday(parse(h.created)):null;
+  for(let i=0;i<104;i++){if(created&&m<created)break;if(hit(h,countWeek(m,h.id)))s++;else break;m=add(m,-7)}return s}
+
+function toggle(k,id){
+  const day={...(S.days[k]||{})};const c={...(day.checks||{})};
+  if(c[id])delete c[id];else c[id]=true;day.checks=c;putDoc('days',k,day);render();
+}
+
+/* ---------- render ---------- */
+function render(){
+  const r=(location.hash||'#habits').slice(1);
+  document.querySelectorAll('.nl').forEach(a=>a.classList.toggle('on',a.dataset.r===r));
+  const soon={todo:['To-do','Up next: a week board like your planner – priorities for the week, main and optional tasks per day, and a separate work board fed by your daily inbox digest.'],
+    goals:['Goals → roadmap','Each big goal broken into milestones, and each milestone into the daily tasks it needs – with progress rolling up from the bottom.'],
+    finance:['Finances','Zero-based budget, safe-to-spend per week, recurring charges to cut or keep.'],
+    airbnb:['Airbnb · Mérida','Renovation board, critical next steps and the Casa ledger in one place.'],
+    career:['Career','Job search pipeline: roles scored, status from resume ready to interviewing.']};
+  if(!cfg){showSetup();return}
+  $('pg-setup').hidden=true;
+  const isH=!soon[r];$('pg-habits').hidden=!isH;$('pg-soon').hidden=isH;
+  if(!isH){$('soon-h').textContent=soon[r][0];$('soon-p').textContent=soon[r][1];return}
+  const hs=list(),m=S.week,keys=weekKeys(m),tk=key(today()),cur=key(m)===key(monday(today()));
+  $('wklbl').textContent=`${m.getDate()} ${MON[m.getMonth()]} to ${add(m,6).getDate()} ${MON[add(m,6).getMonth()]}`;
+  $('next').disabled=cur;
+  const builds=hs.filter(h=>h.kind!=='limit');
+  const tot=builds.reduce((a,h)=>a+h.target,0),got=builds.reduce((a,h)=>a+Math.min(h.target,countWeek(m,h.id)),0);
+  $('ptxt').textContent=tot?`${got} of ${tot} ticks`:'';$('pfill').style.width=tot?(100*got/tot)+'%':'0';
+
+  if(S.loaded.h&&!hs.length){
+    $('chips').innerHTML='<p style="margin:0">No habits yet.</p><button class="btn pri" id="starter" style="margin-top:10px">Add a habit</button>';
+    $('starter').onclick=()=>{$('manage').click();$('madd').click()};
+    $('grid').innerHTML='';$('nudge').hidden=true;heat(hs);charts();return}
+
+  /* today */
+  const vd=cur?tk:keys[6],vdi=keys.indexOf(vd);
+  $('tdh').textContent=cur?`Today · ${DAYL[vdi]}`:`${DAYL[6]} ${add(m,6).getDate()} ${MON[add(m,6).getMonth()]}`;
+  $('tds').textContent=cur?'One tap to log':'Viewing a past week';
+  let html='',lastT='';
+  hs.forEach(h=>{if(h.tier!==lastT){html+=`<div class="tierhd">${esc(TIERS[h.tier]||'')}</div>`;lastT=h.tier}
+    const n=countWeek(m,h.id),on=done(vd,h.id);
+    html+=`<button class="chip ${on?'on':''} ${h.kind==='limit'?'lim':''}" data-k="${vd}" data-h="${esc(h.id)}" aria-pressed="${on}"><span class="bx">${on?'✓':''}</span><span class="nm">${h.kind==='limit'?esc(h.name)+' today':esc(h.name)}</span><span class="ct">${n} / ${h.kind==='limit'?'≤':''}${h.target}</span></button>`});
+  $('chips').innerHTML=html;
+
+  /* grid */
+  let g=`<colgroup><col class="c1">${'<col>'.repeat(7)}<col class="cw"></colgroup><thead><tr><th>Habit</th>${keys.map((k,i)=>`<th class="${k===tk?'td':''}">${DAY[i]}<br>${parse(k).getDate()}</th>`).join('')}<th>Week</th></tr></thead><tbody>`;
+  hs.forEach(h=>{const n=countWeek(m,h.id),lim=h.kind==='limit';
+    const tg=lim?(n>h.target?`<span class="tag over">${n} / ≤${h.target}</span>`:`<span class="tag ${n===h.target?'go':'hit'}">${n} / ≤${h.target}</span>`):(n>=h.target?`<span class="tag hit">${n} / ${h.target} ✓</span>`:`<span class="tag go">${n} / ${h.target}</span>`);
+    g+=`<tr><td class="n"><span class="dot ${esc(h.tier)}"></span>${esc(h.name)}</td>${keys.map(k=>{const on=done(k,h.id),fut=k>tk;
+      return`<td><button class="cell ${on?'on':''} ${lim?'lim':''} ${k===tk?'tdy':''}" data-k="${k}" data-h="${esc(h.id)}" ${fut?'disabled':''} aria-label="${esc(h.name)} ${k}" aria-pressed="${on}">${on?'✓':''}</button></td>`}).join('')}<td>${tg}</td></tr>`});
+  $('grid').innerHTML=g+'</tbody>';
+
+  nudge(hs,m,keys,tk,cur);heat(hs);charts();
+}
+
+function nudge(hs,m,keys,tk,cur){
+  const el=$('nudge');if(!hs.length){el.hidden=true;return}
+  const ti=keys.indexOf(tk);const lines=[];let head='';
+  if(cur){
+    const behind=[],tight=[],ok=[];
+    hs.forEach(h=>{const n=countWeek(m,h.id);
+      if(h.kind==='limit'){if(n>h.target)lines.push(`${esc(h.name)}: ${n} days, over your ≤${h.target} budget – swap in a book tonight.`);else if(n===h.target)lines.push(`${esc(h.name)}: budget used up for the week.`);return}
+      const need=h.target-n;if(need<=0){ok.push(h);return}
+      const free=keys.filter((k,i)=>i>=ti&&!done(k,h.id)).length;
+      if(free===0)behind.push(`${esc(h.name)}: ${n} of ${h.target} – fresh start Monday.`);
+      else if(need>free)behind.push(`${esc(h.name)}: ${need} more but only ${free} day${free===1?'':'s'} left – do what you can, it still counts.`);
+      else if(need===free)tight.push(`${esc(h.name)}: needs every day from now to Sunday (${need}).`);
+      else if(h.tier==='focus'||need>=2)tight.push(`${esc(h.name)}: ${need} more in ${free} days.`)});
+    lines.unshift(...behind,...tight);
+    const wkend=ti>=4&&behind.length+tight.length?' Use the weekend to catch up.':'';
+    head=ok.length===hs.filter(h=>h.kind!=='limit').length?'Every target hit this week.':ti===6?'Sunday review: last chance for this week.':(behind.length?`Behind on ${behind.length}.`+wkend:tight.length?'On track – a few to fit in.'+wkend:'On track.');
+  }else{
+    const b=hs.filter(h=>h.kind!=='limit');const n=b.filter(h=>hit(h,countWeek(m,h.id))).length;
+    head=`Hit ${n} of ${b.length} targets that week.`;
+    const miss=b.filter(h=>!hit(h,countWeek(m,h.id))).map(h=>esc(h.name));if(miss.length)lines.push('Missed: '+miss.join(', '));
+  }
+  el.hidden=false;el.innerHTML=`<div><b>${head}</b>${lines.length?`<ul>${lines.slice(0,5).map(l=>`<li>${l}</li>`).join('')}</ul>`:''}</div>`;
+}
+
+function heat(hs){
+  const m0=monday(today());const ws=Array.from({length:12},(_,i)=>add(m0,-7*(11-i)));
+  let h=`<div class="r"><span></span>${ws.map(w=>`<span class="hd">${w.getDate()} ${MON[w.getMonth()]}</span>`).join('')}<span class="st">Streak</span></div>`;
+  hs.forEach(x=>{h+=`<div class="r"><span title="${esc(x.name)}">${esc(x.name)}</span>${ws.map(w=>{const n=countWeek(w,x.id);
+      const pre=x.created&&w<monday(parse(x.created));let bg,op;if(pre)op=0;else if(x.kind==='limit'){bg=n>x.target?'var(--bad)':'var(--berry)';op=n>x.target?1:(n===0?.2:.6)}else{bg='var(--berry)';op=n?Math.max(.18,Math.min(1,n/x.target)):0}
+      return`<span class="c" title="${n} of ${x.target}" style="${op?`background:${bg};opacity:${op}`:''}"></span>`}).join('')}<span class="st">${streak(x)} wk</span></div>`});
+  $('heat').innerHTML=hs.length?h:'<p class="mute">Your weeks will fill in here.</p>';
+}
+
+/* ---------- health ---------- */
+const HF={hsleep:'sleep',hbed:'bed',hwake:'wake',hactive:'active',hweight:'weight',hvo2:'vo2'};
+function fillHealth(force){
+  const k=$('hdate').value||key(today());const d=S.days[k]||{};
+  Object.entries(HF).forEach(([id,f])=>{const el=$(id);if(force||document.activeElement!==el)el.value=d[f]??''});
+}
+function saveHealth(e){
+  const k=$('hdate').value;if(!k)return;const f=HF[e.target.id];const raw=e.target.value;
+  const day={...(S.days[k]||{})};
+  if(raw===''){delete day[f]}else day[f]=e.target.type==='number'?Number(raw):raw;
+  putDoc('days',k,day);$('hsaved').textContent='Saved';clearTimeout(saveHealth.t);saveHealth.t=setTimeout(()=>$('hsaved').textContent='',1600);charts();
+}
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const lastN=(n,f)=>Array.from({length:n},(_,i)=>key(add(today(),i-n+1))).map(k=>({k,v:S.days[k]?.[f]}));
+function fmtT(h){if(h==null)return'–';let m=Math.round(h*60)%1440;const hh=Math.floor(m/60),mm=m%60;return`${(hh%12)||12}:${String(mm).padStart(2,'0')} ${hh<12?'am':'pm'}`}
+const tnum=t=>{if(!t)return null;const[a,b]=t.split(':').map(Number);return a+b/60};
+
+function charts(){
+  const st=S.settings;
+  const s7=lastN(7,'sleep').map(x=>x.v).filter(v=>v!=null),a7=lastN(7,'active').map(x=>x.v).filter(v=>v!=null);
+  const bed7=lastN(7,'bed').map(x=>tnum(x.v)).filter(v=>v!=null).map(v=>v<12?v+24:v);
+  const wts=Object.entries(S.days).filter(([k,d])=>d.weight!=null).sort(([a],[b])=>a<b?-1:1);
+  const lw=wts.length?wts[wts.length-1]:null;
+  const plan=k=>st.weightStart-st.weightRate*((parse(k)-parse(st.weightStartDate))/864e5)/7;
+  const vo=Object.entries(S.days).filter(([k,d])=>d.vo2!=null).sort(([a],[b])=>a<b?-1:1).pop();
+  const sa=avg(s7),aa=avg(a7),ba=avg(bed7);
+  const kp=[
+    ['Sleep · 7-day avg',sa==null?'–':sa.toFixed(1),'h',sa==null?'':sa>=st.sleepGoal?`<span style="color:var(--ok)">at goal ${st.sleepGoal} h</span>`:`${(st.sleepGoal-sa).toFixed(1)} h under ${st.sleepGoal} h goal`],
+    ['Active · 7-day avg',aa==null?'–':Math.round(aa),'min',aa==null?'':aa>=st.activeGoal?`<span style="color:var(--ok)">at goal ${st.activeGoal}</span>`:`${Math.round(st.activeGoal-aa)} under ${st.activeGoal} goal`],
+    ['Asleep by · 7-day avg',ba==null?'–':fmtT(ba).replace(/ (am|pm)/,''),ba==null?'':fmtT(ba).slice(-2),ba==null?'':ba<=tnum(st.bedGoal)+(tnum(st.bedGoal)<12?24:0)?`<span style="color:var(--ok)">before ${fmtT(tnum(st.bedGoal))}</span>`:`goal ${fmtT(tnum(st.bedGoal))}`],
+    ['Weight · latest',lw?lw[1].weight:'–','lb',lw?(()=>{const d=lw[1].weight-plan(lw[0]);return Math.abs(d)<.3?'<span style="color:var(--ok)">on plan</span>':d<0?`<span style="color:var(--ok)">${(-d).toFixed(1)} lb ahead of plan</span>`:`${d.toFixed(1)} lb behind plan`})():'']];
+  if(vo)kp.push(['Cardio fitness',vo[1].vo2,'VO₂',vo[1].vo2>=42?'high':vo[1].vo2>=32?'above average':'below average']);
+  $('kpis').innerHTML=kp.map(([l,v,u,d])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${esc(v)} <small>${esc(u)}</small></div><div class="d mute">${d}</div></div>`).join('');
+  bars('c-sleep',lastN(30,'sleep'),st.sleepGoal,'h');
+  bars('c-active',lastN(30,'active'),st.activeGoal,'');
+  line('c-weight',90,plan);
+}
+function bars(id,data,goal,u){
+  const svg=$(id),W=svg.clientWidth||300,H=svg.clientHeight||150,p=22;
+  const max=Math.max(goal*1.3,...data.map(d=>d.v||0));const y=v=>H-p-(v/max)*(H-p-8);const bw=(W-28)/data.length;
+  let s=`<line x1="28" x2="${W}" y1="${y(goal)}" y2="${y(goal)}" stroke="var(--mute)" stroke-dasharray="4 4"/><text x="0" y="${y(goal)+4}" font-size="11" fill="var(--mute)">${goal}${u}</text>`;
+  data.forEach((d,i)=>{if(d.v==null)return;const x=28+i*bw+1;s+=`<rect x="${x}" y="${y(d.v)}" width="${Math.max(2,bw-3)}" height="${H-p-y(d.v)}" rx="3" fill="var(--berry)" opacity="${d.v>=goal?1:.45}"><title>${d.k}: ${d.v}</title></rect>`});
+  const f=parse(data[0].k),l=parse(data[data.length-1].k);
+  s+=`<text x="28" y="${H-4}" font-size="11" fill="var(--mute)">${f.getDate()} ${MON[f.getMonth()]}</text><text x="${W}" y="${H-4}" font-size="11" fill="var(--mute)" text-anchor="end">${l.getDate()} ${MON[l.getMonth()]}</text>`;
+  if(!data.some(d=>d.v!=null))s+=`<text x="${W/2}" y="${H/2}" font-size="13" fill="var(--mute)" text-anchor="middle">Nothing logged yet</text>`;
+  svg.innerHTML=s;
+}
+function line(id,n,plan){
+  const svg=$(id),W=svg.clientWidth||300,H=svg.clientHeight||180,p=22;
+  const ks=Array.from({length:n},(_,i)=>key(add(today(),i-n+1)));
+  const pts=ks.map((k,i)=>({i,k,v:S.days[k]?.weight})).filter(d=>d.v!=null);
+  const pl=ks.map(plan);const vals=[...pts.map(d=>d.v),...pl];
+  const lo=Math.floor(Math.min(...vals)-1),hi=Math.ceil(Math.max(...vals)+1);
+  const x=i=>34+i*(W-40)/(n-1),y=v=>8+(hi-v)/(hi-lo)*(H-p-8);
+  let s=`<text x="0" y="${y(hi)+10}" font-size="11" fill="var(--mute)">${hi}</text><text x="0" y="${y(lo)}" font-size="11" fill="var(--mute)">${lo}</text>`;
+  s+=`<path d="${pl.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join('')}" fill="none" stroke="var(--mute)" stroke-dasharray="5 5"/>`;
+  if(pts.length)s+=`<path d="${pts.map((d,j)=>(j?'L':'M')+x(d.i)+' '+y(d.v)).join('')}" fill="none" stroke="var(--berry)" stroke-width="2.5"/>`+pts.map(d=>`<circle cx="${x(d.i)}" cy="${y(d.v)}" r="3.5" fill="var(--berry)"><title>${d.k}: ${d.v} lb</title></circle>`).join('');
+  else s+=`<text x="${W/2}" y="${H/2}" font-size="13" fill="var(--mute)" text-anchor="middle">Log a weight to start the line</text>`;
+  const f=parse(ks[0]);s+=`<text x="34" y="${H-4}" font-size="11" fill="var(--mute)">${f.getDate()} ${MON[f.getMonth()]}</text><text x="${W}" y="${H-4}" font-size="11" fill="var(--mute)" text-anchor="end">Today</text>`;
+  svg.innerHTML=s;
+}
+
+/* ---------- phone sync: iPhone Shortcut drops data/phone/YYYY-MM-DD-HHmm.json ---------- */
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:null};
+const hhmm=v=>{const m=String(v??'').match(/(\d{1,2})[:.](\d{2})\s*(AM|PM)?/i);if(!m)return null;let h=+m[1];if(m[3]){h%=12;if(/pm/i.test(m[3]))h+=12}return String(h).padStart(2,'0')+':'+m[2]};
+async function syncPhone(){
+  const el=$('syncs');if(!cfg){el.textContent='Connect GitHub first';return}
+  el.textContent='Checking phone data…';
+  try{const r=await gh('data/phone');
+    if(r.status===404){el.textContent='Phone sync: nothing from your phone yet';return}
+    if(!r.ok)throw new Error(r.status);
+    const since=key(add(today(),-14));
+    const files=(await r.json()).filter(f=>/^\d{4}-\d{2}-\d{2}.*\.json$/.test(f.name)&&f.name.slice(0,10)>=since).sort((a,b)=>a.name<b.name?-1:1);
+    let n=0,last='';
+    for(const f of files){const x=await readJSON(f.path);delete F[f.path];if(!x)continue;
+      const k=String(x.date||f.name).slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;last=k;
+      const got={sleep:num(x.sleep),bed:hhmm(x.bed),wake:hhmm(x.wake),active:num(x.active),vo2:num(x.vo2),weight:num(x.weight)};
+      if(got.sleep!=null)got.sleep=Math.round(got.sleep*10)/10;if(got.active!=null)got.active=Math.round(got.active);
+      const day={...(S.days[k]||{})};let ch=false;
+      for(const[fld,v]of Object.entries(got))if(v!=null&&v!==0&&day[fld]==null){day[fld]=v;ch=true}
+      if(ch){putDoc('days',k,day);n++}}
+    el.textContent=last?`Phone: latest ${parse(last).getDate()} ${MON[parse(last).getMonth()]}${n?` · added ${n} day${n===1?'':'s'}`:''}`:'Phone sync: nothing in the last 2 weeks';
+    render();fillHealth();
+  }catch(e){console.error(e);el.textContent='Phone sync failed – tap Sync now'}
+}
+$('syncb').onclick=syncPhone;
+
+/* ---------- manage ---------- */
+function mrender(){
+  const hs=list();
+  $('mlist').innerHTML=hs.map((h,i)=>`<div class="hr" data-id="${esc(h.id)}">
+    <input data-f="name" value="${esc(h.name)}" aria-label="Habit name">
+    <input data-f="target" type="number" min="1" max="7" value="${h.target}" aria-label="Per week">
+    <select data-f="kind" aria-label="Type"><option value="build" ${h.kind!=='limit'?'selected':''}>Build</option><option value="limit" ${h.kind==='limit'?'selected':''}>Limit</option></select>
+    <select data-f="tier" aria-label="Tier">${Object.entries(TIERS).map(([v,l])=>`<option value="${v}" ${h.tier===v?'selected':''}>${l}</option>`).join('')}</select>
+    <span class="acts"><button data-a="up" aria-label="Move up" ${i?'':'disabled'}>↑</button><button data-a="dn" aria-label="Move down" ${i<hs.length-1?'':'disabled'}>↓</button><button class="del" data-a="del" aria-label="Delete">✕</button></span></div>`).join('');
+}
+$('mlist').addEventListener('change',e=>{const r=e.target.closest('.hr');if(!r)return;const id=r.dataset.id,f=e.target.dataset.f;
+  const h={...S.habits[id]};let v=e.target.value;if(f==='target')v=Math.max(1,Math.min(7,Number(v)||1));if(f==='name'&&!v.trim())return;h[f]=v;putDoc('habits',id,h);if(f==='tier')mrender();render()});
+$('mlist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('.hr').dataset.id,a=b.dataset.a;
+  if(a==='del'){if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Delete?';setTimeout(()=>{b.classList.remove('arm');b.textContent='✕'},3000);return}delDoc('habits',id);mrender();render();return}
+  const hs=list().filter(x=>x.tier===S.habits[id].tier);const i=hs.findIndex(x=>x.id===id),j=a==='up'?i-1:i+1;
+  if(j<0||j>=hs.length){const all=Object.keys(TIERS);const t=all.indexOf(S.habits[id].tier)+(a==='up'?-1:1);if(t<0||t>=all.length)return;putDoc('habits',id,{...S.habits[id],tier:all[t]})}
+  else{hs.forEach((x,k)=>{const o=k===i?j:k===j?i:k;if((x.order??-1)!==o)putDoc('habits',x.id,{...S.habits[x.id],order:o})})}
+  mrender();render()});
+$('madd').onclick=()=>{const id=uid();putDoc('habits',id,{name:'New habit',target:3,kind:'build',tier:'ongoing',order:99,created:key(monday(today()))});mrender();render();
+  const r=$('mlist').querySelector(`[data-id="${id}"] input`);if(r){r.focus();r.select()}};
+$('manage').onclick=()=>{mrender();$('ov').hidden=false;$('mclose').focus()};
+const closeM=()=>{$('ov').hidden=true;$('manage').focus()};
+$('mclose').onclick=closeM;
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeM()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeM()});
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('.chip[data-h],.cell[data-h]');if(b&&!b.disabled)toggle(b.dataset.k,b.dataset.h)});
+$('prev').onclick=()=>{S.week=add(S.week,-7);render()};
+$('next').onclick=()=>{S.week=add(S.week,7);render()};
+$('hdate').value=key(today());$('hdate').max=key(today());
+$('hdate').addEventListener('change',()=>fillHealth(true));
+Object.keys(HF).forEach(id=>$(id).addEventListener('change',saveHealth));
+window.addEventListener('hashchange',render);
+const ro=new ResizeObserver(()=>charts());ro.observe($('c-weight'));
+boot();
+}
+</script>
+</body>
+</html>
