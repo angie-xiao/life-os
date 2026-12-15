@@ -159,6 +159,15 @@ main{padding:32px clamp(16px,4vw,48px) 64px;max-width:1240px;width:100%}
 .fld label small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
 .fld input{width:100%;font-size:16px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);min-height:44px}
 .sync{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.pt{display:grid;gap:2px}
+.pt .r{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:baseline}
+.pt .r:first-child{border-top:0}
+.pt .r b{font:600 22px/1.1 Fraunces,serif}
+.pt .r small{display:block;font-size:12px;color:var(--mute)}
+.pt .r .w{color:var(--mute);font-size:14px}
+.wt{border-top:1px solid var(--line);margin-top:10px;padding-top:12px}
+.fix{margin-top:14px;font-size:14px}
+.fix summary{cursor:pointer;color:var(--mute);min-height:32px}
 .saved{font-size:13px;color:var(--ok);height:20px;margin-top:6px}
 .charts{display:grid;gap:20px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px}
@@ -173,19 +182,23 @@ main{padding:32px clamp(16px,4vw,48px) 64px;max-width:1240px;width:100%}
 </style>
   <section class="sec" id="health">
     <h2>Health</h2>
-    <p>Your iPhone fills in sleep, active minutes and cardio fitness each night – type anything else, or fix a day, here.</p>
+    <p>Sleep, active minutes and cardio fitness come from your iPhone automatically. Weight is the only thing to type.</p>
     <div class="health">
       <div class="card log">
-        <h3>Log a day</h3>
-        <div class="fld"><label for="hdate">Day</label><input type="date" id="hdate"></div>
-        <div class="fld"><label for="hsleep">Sleep <small>hours</small></label><input id="hsleep" type="number" step="0.1" min="0" max="16" inputmode="decimal"></div>
-        <div class="fld"><label for="hbed">Fell asleep</label><input id="hbed" type="time"></div>
-        <div class="fld"><label for="hwake">Woke up</label><input id="hwake" type="time"></div>
-        <div class="fld"><label for="hactive">Active <small>minutes</small></label><input id="hactive" type="number" min="0" max="600" inputmode="numeric"></div>
-        <div class="fld"><label for="hweight">Weight <small>lb</small></label><input id="hweight" type="number" step="0.1" min="50" max="400" inputmode="decimal"></div>
-        <div class="fld"><label for="hvo2">Cardio fitness <small>VO₂ max, when it changes</small></label><input id="hvo2" type="number" step="0.1" min="10" max="80" inputmode="decimal"></div>
-        <div class="saved" id="hsaved"></div>
+        <h3>Today</h3>
+        <div class="pt" id="ptoday"></div>
         <div class="sync"><span id="syncs">Phone sync</span><button class="btn" id="syncb">Sync now</button></div>
+        <div class="fld wt"><label for="hweight">Weight <small>the one thing to type – lb, today</small></label><input id="hweight" type="number" step="0.1" min="50" max="400" inputmode="decimal"></div>
+        <div class="saved" id="hsaved"></div>
+        <details class="fix"><summary>Fix a missed day</summary>
+          <p class="mute" style="font-size:13px;margin:6px 0">Only for nights or days the phone didn't send. What you type here wins over the phone.</p>
+          <div class="fld"><label for="hdate">Day</label><input type="date" id="hdate"></div>
+          <div class="fld"><label for="hbed">Fell asleep</label><input id="hbed" type="time"></div>
+          <div class="fld"><label for="hwake">Woke up</label><input id="hwake" type="time"></div>
+          <div class="fld"><label for="hsleep">Sleep <small>hours – blank works it out</small></label><input id="hsleep" type="number" step="0.1" min="0" max="16" inputmode="decimal"></div>
+          <div class="fld"><label for="hactive">Active <small>minutes</small></label><input id="hactive" type="number" min="0" max="600" inputmode="numeric"></div>
+          <div class="fld"><label for="hvo2">Cardio fitness <small>VO₂ max</small></label><input id="hvo2" type="number" step="0.1" min="10" max="80" inputmode="decimal"></div>
+        </details>
       </div>
       <div class="charts">
         <div class="kpis card" id="kpis"></div>
@@ -444,16 +457,30 @@ function heat(hs){
 }
 
 /* ---------- health ---------- */
-const HF={hsleep:'sleep',hbed:'bed',hwake:'wake',hactive:'active',hweight:'weight',hvo2:'vo2'};
+const HF={hsleep:'sleep',hbed:'bed',hwake:'wake',hactive:'active',hvo2:'vo2'};
 function fillHealth(force){
+  const w=$('hweight');if(force||document.activeElement!==w)w.value=S.days[key(today())]?.weight??'';
+  phoneToday();
   const k=$('hdate').value||key(today());const d=S.days[k]||{};
   Object.entries(HF).forEach(([id,f])=>{const el=$(id);if(force||document.activeElement!==el)el.value=d[f]??''});
 }
+function phoneToday(){
+  const d=S.days[key(today())]||{},ph=d._phone||{},hr=new Date().getHours();
+  const src=f=>ph[f]?'from phone':'typed';
+  const rows=[
+    ['Sleep',d.sleep!=null?`<b>${esc(d.sleep)} h</b><small>${d.bed&&d.wake?`${fmtT(tnum(d.bed))} → ${fmtT(tnum(d.wake))} · `:''}${src('sleep')}</small>`:`<span class="w">${hr<11?'arrives after 10:30 am':'nothing yet – check the Sleep shortcut ran'}</span>`],
+    ['Active',d.active!=null?`<b>${esc(d.active)} min</b><small>goal ${S.settings.activeGoal} · ${src('active')}</small>`:`<span class="w">today's total arrives after 11 pm</span>`],
+    ['Cardio fitness',d.vo2!=null?`<b>${esc(d.vo2)}</b><small>VO₂ max · ${src('vo2')}</small>`:`<span class="w">arrives with activity</span>`]];
+  $('ptoday').innerHTML=rows.map(([l,v])=>`<div class="r"><span>${l}</span><span>${v}</span></div>`).join('');
+}
+function saveWeight(){const k=key(today()),raw=$('hweight').value;const day={...(S.days[k]||{})};
+  if(raw==='')delete day.weight;else day.weight=Number(raw);putDoc('days',k,day);$('hsaved').textContent='Saved';clearTimeout(saveHealth.t);saveHealth.t=setTimeout(()=>$('hsaved').textContent='',1600);charts()}
 function saveHealth(e){
   const k=$('hdate').value;if(!k)return;const f=HF[e.target.id];const raw=e.target.value;
   const day={...(S.days[k]||{})};
   if(raw===''){delete day[f]}else day[f]=e.target.type==='number'?Number(raw):raw;
   if(day._phone&&day._phone[f]){day._phone={...day._phone};delete day._phone[f]}
+  if((f==='bed'||f==='wake')&&day.bed&&day.wake&&(day.sleep==null||day._phone?.sleep)){let h=tnum(day.wake)-tnum(day.bed);if(h<0)h+=24;if(h>2&&h<16){day.sleep=Math.round(h*10)/10;if(day._phone){day._phone={...day._phone};delete day._phone.sleep}}}
   putDoc('days',k,day);$('hsaved').textContent='Saved';clearTimeout(saveHealth.t);saveHealth.t=setTimeout(()=>$('hsaved').textContent='',1600);charts();
 }
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
@@ -462,7 +489,7 @@ function fmtT(h){if(h==null)return'–';let m=Math.round(h*60)%1440;const hh=Mat
 const tnum=t=>{if(!t)return null;const[a,b]=t.split(':').map(Number);return a+b/60};
 
 function charts(){
-  const st=S.settings;
+  const st=S.settings;try{phoneToday()}catch(e){}
   const s7=lastN(7,'sleep').map(x=>x.v).filter(v=>v!=null),a7=lastN(7,'active').map(x=>x.v).filter(v=>v!=null);
   const bed7=lastN(7,'bed').map(x=>tnum(x.v)).filter(v=>v!=null).map(v=>v<12?v+24:v);
   const wts=Object.entries(S.days).filter(([k,d])=>d.weight!=null).sort(([a],[b])=>a<b?-1:1);
@@ -573,6 +600,7 @@ $('next').onclick=()=>{S.week=add(S.week,7);render()};
 $('hdate').value=key(today());$('hdate').max=key(today());
 $('hdate').addEventListener('change',()=>fillHealth(true));
 Object.keys(HF).forEach(id=>$(id).addEventListener('change',saveHealth));
+$('hweight').addEventListener('change',saveWeight);
 window.addEventListener('hashchange',render);
 const ro=new ResizeObserver(()=>charts());ro.observe($('c-weight'));
 boot();
