@@ -6,17 +6,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Life OS">
 <meta name="theme-color" content="#6f7d6a">
+<meta name="color-scheme" content="light">
 <title>Life OS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Outfit:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 --bg:light-dark(#f1dee2,#1b1e1a);--card:light-dark(#fffbf8,#252923);--ink:light-dark(#2e332d,#eef0ea);--mute:light-dark(#77806f,#a9b3a3);
 --line:light-dark(#e6d6da,#363c33);--berry:light-dark(#6f7d6a,#b2c4ab);--side:light-dark(#6f7d6a,#3a4436);--soft:light-dark(#cdd9c5,#37432f);
 --lav:light-dark(#d9cce0,#3a3242);--sun:light-dark(#f8e6ce,#463b2a);--sunink:light-dark(#4a3f2c,#f8e6ce);--bad:light-dark(#b0685f,#e29a8f);--ok:light-dark(#4f6b47,#b2c4ab);
 --glass:light-dark(rgba(255,252,249,.66),rgba(40,44,38,.72));--glassln:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.07));--sand:light-dark(#efe3cf,#3b3528);--shadow:light-dark(0 10px 30px rgba(96,72,72,.08),0 10px 30px rgba(0,0,0,.3));
 --wash:light-dark(linear-gradient(140deg,#f7efea 0%,#f1dee2 42%,#f6ece0 100%),linear-gradient(140deg,#1b1e1a,#221f22 60%,#1f1d18))}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--wash);background-attachment:fixed;color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
@@ -37,7 +38,6 @@ button{cursor:pointer}
 .app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
 nav{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px;overflow:auto;padding:30px 18px;color:#fff;
  background:radial-gradient(circle at 18% 6%,rgba(255,255,255,.14) 0 70px,transparent 71px),radial-gradient(circle at 30% 96%,rgba(255,255,255,.08) 0 110px,transparent 111px),linear-gradient(170deg,#7c8a76,#66735f)}
-:root[data-theme=dark] nav{background:linear-gradient(170deg,#3e4a3a,#2f382c)}
 .brand{font:600 30px/.95 Fraunces,serif;margin:0 12px 26px;letter-spacing:-.01em}
 .brand em{display:block;font-weight:400;opacity:.9}
 .grp{font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;opacity:.72;margin:18px 12px 4px}
@@ -127,12 +127,10 @@ main{padding:34px clamp(16px,3.5vw,44px) 64px;max-width:1320px;width:100%}
 .pl:disabled{cursor:default}
 .focus{background:linear-gradient(160deg,color-mix(in srgb,var(--sun) 92%,#fff),var(--sun));color:var(--sunink);border-color:transparent}
 .focus .dh{background:rgba(255,255,255,.55)}
-:root[data-theme=dark] .focus .dh{background:rgba(0,0,0,.18)}
 .fr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:7px 4px;font-size:14px}
 .fr i{grid-column:1/-1;height:4px;border-radius:4px;background:rgba(0,0,0,.08);overflow:hidden}.fr i b{display:block;height:100%;background:var(--berry)}
 .fr .n{font-weight:600}.fr .c{font-size:12px;opacity:.8}
 .nudge{margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.5);font-size:13px;line-height:1.45}
-:root[data-theme=dark] .nudge{background:rgba(0,0,0,.18)}
 .nudge b{display:block;font-family:Fraunces,serif;font-size:16px;margin-bottom:2px}
 .nudge ul{margin:4px 0 0;padding-left:16px}
 .addh{border:0;background:transparent;color:var(--mute);font-size:13px;padding:8px 4px 2px;min-height:32px}
