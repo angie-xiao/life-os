@@ -34,7 +34,7 @@ button{cursor:pointer}
 :focus-visible{outline:2px solid var(--ice);outline-offset:2px;border-radius:10px}
 .mute{color:var(--mute)}
 .lbl{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
-.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:clamp(20px,2vw,28px)}
 .btn{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:9px 18px;min-height:40px;font-weight:550;font-size:14px;transition:background .2s}
 .btn:hover{background:var(--panel2)}
 .btn.pri{background:var(--ice);border-color:var(--ice);color:#14121c}
@@ -68,8 +68,8 @@ nav.top{display:flex;gap:2px;margin-left:12px;overflow-x:auto;scrollbar-width:no
 .brief b{color:var(--ink);font-weight:600}
 .brief a{color:inherit;text-decoration:none}.brief a:hover b{color:var(--ice)}
 .brief .dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:7px;vertical-align:middle}
-main{padding:28px clamp(16px,3.5vw,40px) 110px;max-width:1400px;margin:0 auto}
-.ph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px}
+main{padding:clamp(28px,4vw,48px) clamp(16px,3.5vw,44px) 120px;max-width:1400px;margin:0 auto}
+.ph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:clamp(24px,3vw,36px)}
 .ph h1{font-size:clamp(40px,5.4vw,68px)}
 .ph p{margin:10px 0 0;color:var(--mute);max-width:620px}
 .wk{display:flex;align-items:center;gap:8px}
@@ -151,12 +151,12 @@ main{padding:28px clamp(16px,3.5vw,40px) 110px;max-width:1400px;margin:0 auto}
 
 <!-- ======================= HABITS & HEALTH ======================= -->
 <style>
-.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(14px,1.6vw,20px)}
 .s7{grid-column:span 7}.s5{grid-column:span 5}.s12{grid-column:span 12}.s2{grid-column:span 2}
 @media(max-width:1180px){.s2{grid-column:span 4}}
 @media(max-width:980px){.s7,.s5{grid-column:span 12}.s2{grid-column:span 6}}
 @media(max-width:520px){.s2{grid-column:span 12}}
-.chd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
+.chd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:20px}
 .chd h2{font-size:24px;margin-top:6px}
 .lnk{border:0;background:transparent;color:var(--mute);font-size:13px;font-weight:550;padding:6px 8px;border-radius:8px}
 .lnk:hover{color:var(--ink);background:var(--panel2)}
@@ -198,8 +198,25 @@ main{padding:28px clamp(16px,3.5vw,40px) 110px;max-width:1400px;margin:0 auto}
 .ar .tr u{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;border:2px solid #fff;background:var(--bg)}
 .ar .why{grid-column:1/-1;font-size:12px;color:var(--dim)}
 
+/* check-in */
+.ci{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,3vw,40px);align-items:start}
+@media(max-width:860px){.ci{grid-template-columns:1fr}}
+.moods{display:flex;gap:8px;margin:18px 0 6px;max-width:440px}
+.mo{flex:1;display:grid;justify-items:center;gap:9px;border:0;background:transparent;color:var(--mute);font-size:12px;font-weight:550;padding:4px 0}
+.mo i{width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.75),var(--c) 42%,color-mix(in srgb,var(--c) 35%,#0f0b0d) 100%);opacity:.3;transition:transform .35s var(--ease),opacity .3s,box-shadow .3s;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.mo:hover i{opacity:.65}
+.mo.on{color:var(--ink)}
+.mo.on i{opacity:1;transform:scale(1.14);box-shadow:0 0 26px color-mix(in srgb,var(--c) 70%,transparent),inset 0 0 0 1px rgba(255,255,255,.4)}
+.ci .chips{margin-top:16px}
+.ci .chip.on{color:var(--ink);border-color:color-mix(in srgb,var(--mc) 60%,transparent);background:color-mix(in srgb,var(--mc) 16%,transparent)}
+.cirow{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:10px;margin-top:18px}
+.cirow label{display:grid;gap:5px;font-size:12px;color:var(--mute)}
+.cirow input{padding:9px 11px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.28);font-size:16px;width:100%}
+.cirow input:focus{border-color:rgba(201,212,255,.5);outline:none}
+.cav{display:flex;gap:26px;font-size:12.5px;color:var(--mute)}.cav b{color:var(--ink);font-size:22px;font-weight:650;letter-spacing:-.03em;display:block}
+#c-mood{width:100%;height:190px;display:block;margin-top:14px}
 /* metric tiles */
-.tile{cursor:pointer;display:grid;gap:2px;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:16px 16px 10px;transition:border-color .2s,transform .2s var(--ease),background .2s;color:inherit;width:100%}
+.tile{cursor:pointer;display:grid;gap:2px;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:20px 18px 14px;transition:border-color .2s,transform .2s var(--ease),background .2s;color:inherit;width:100%}
 .tile:hover{border-color:var(--line2);transform:translateY(-2px);background:var(--panel2)}
 .tile .hd{display:flex;justify-content:space-between;align-items:center}
 .tile .hd span:last-child{color:var(--dim);font-size:15px}
@@ -241,6 +258,7 @@ main{padding:28px clamp(16px,3.5vw,40px) 110px;max-width:1400px;margin:0 auto}
       <div class="life"><svg id="lflower" viewBox="0 0 240 240" role="img" aria-label="Chart of life"></svg><div id="lbars"></div></div>
       <div class="mute" style="font-size:12px">Filled = scored from your habits &amp; health this week · dotted = your target. Drag the white line to change a target.</div>
     </article>
+    <article class="card s12 rise" style="--i:2" id="checkin"></article>
     <div class="s12" style="display:contents" id="tiles"></div>
     <article class="card s7 rise" style="--i:8;display:flex;flex-direction:column">
       <div class="chd"><div><div class="lbl">Sleep window · 14 nights</div><h2>When you <span class="sf">sleep</span></h2></div><button class="lnk" data-met="bed">Details ›</button></div>
@@ -472,6 +490,8 @@ const MET={
   sleep:{label:'Sleep',unit:'h',kind:'bar',get:d=>d.sleep,goal:()=>S.settings.sleepGoal,good:'high',fmt:v=>v.toFixed(1),links:['gym','gaming'],shift:1,src:'Sleep shortcut, each morning'},
   active:{label:'Active calories',unit:'kcal',kind:'bar',get:d=>d.active,goal:()=>S.settings.activeGoal,good:'high',fmt:v=>String(Math.round(v)),links:['gym'],shift:0,src:'Activity shortcut, each night'},
   vo2:{label:'Cardio fitness',unit:'VO₂',kind:'line',get:d=>d.vo2,goal:()=>null,good:'high',fmt:v=>v.toFixed(1),links:['gym'],shift:0,src:'Activity shortcut, when your Watch updates it'},
+  mood:{label:'Mood',unit:'/ 5',kind:'line',get:d=>d.mood,goal:()=>null,good:'high',fmt:v=>v.toFixed(1),links:['gym','friends','gaming'],shift:0,src:'morning check-in'},
+  score:{label:'Sleep score',unit:'%',kind:'bar',get:d=>d.score,goal:()=>80,good:'high',fmt:v=>String(Math.round(v)),links:['gaming','read','gym'],shift:1,src:'Sleep Cycle score, typed in your check-in'},
   weight:{label:'Weight',unit:'lb',kind:'line',get:d=>d.weight,goal:k=>plan(k),good:'low',fmt:v=>v.toFixed(1),links:['food','gym'],shift:0,src:'typed here, any morning'}};
 const series=(m,n,end=today())=>Array.from({length:n},(_,i)=>{const k=key(add(end,i-n+1)),d=S.days[k];return{k,v:d?MET[m].get(d)??null:null}});
 const atGoal=(m,v,k)=>{const g=MET[m].goal(k);if(g==null||v==null)return null;return MET[m].good==='low'?v<=g+(MET[m].kind==='time'?1/6:0):v>=g};
@@ -517,6 +537,8 @@ function brief(){
     bits.push(`<a href="#habits"><span class="dot" style="background:var(--lav)"></span>Slept <b>${d.sleep} h</b>${d.bed&&d.wake?` · ${fmtT(tnum(d.bed))} → ${fmtT(tnum(d.wake))}`:''}${lateBy!=null&&lateBy>10?` · <span class="bad">${lateBy} min past bedtime</span>`:''}</a>`)}
   else bits.push(`<a href="#habits"><span class="dot" style="background:var(--dim)"></span>Last night's sleep arrives after 10:30 am</a>`);
   bits.push(`<a href="#habits"><span class="dot" style="background:var(--ice)"></span><b>${doneT}/${hs.length}</b> habits today</a>`);
+  if(d.mood)bits.push(`<a href="#habits"><span class="dot" style="background:${MOODS[d.mood-1][2]}"></span>Feeling <b>${MOODS[d.mood-1][1].toLowerCase()}</b>${d.score!=null?` · sleep score <b>${d.score}%</b>`:''}</a>`);
+  else bits.push(`<a href="#habits"><span class="dot" style="background:var(--dim)"></span>No check-in yet</a>`);
   if(d.active!=null)bits.push(`<a href="#habits"><span class="dot" style="background:var(--mint)"></span><b>${d.active}</b> active kcal</a>`);
   bits.push(`<a href="#todo"><span class="dot" style="background:${late?'var(--coral)':'var(--amber)'}"></span>${late?`<b class="bad">${late}</b> tasks overdue`:'Nothing overdue'}${dueT?` · <b>${dueT}</b> due today`:''}</a>`);
   $('brief').innerHTML=bits.join('');
@@ -547,8 +569,7 @@ function habits(){
       <div class="dchs">${keys.map((k,i)=>`<button class="dch ${k===sel?'sel':''} ${builds.some(h=>done(k,h.id))?'has':''}" data-sel="${k}" ${k>tk?'disabled':''} aria-label="Log ${DAYL[i]}">${DAY[i][0]}</button>`).join('')}<small>tap a day to back-fill</small></div>
     </div>`:`<div><h2>No habits yet</h2><p class="mute">Add the habits you want to track.</p><button class="btn pri" id="starter">Add a habit</button></div>`;
   if($('starter'))$('starter').onclick=()=>{$('manage').click();$('madd').click()};
-  /* metric tiles */
-  tiles();
+  checkin();tiles();
   /* habits this week */
   $('hgot').textContent=`${builds.filter(h=>countWeek(m,h.id)>=h.target).length}/${builds.length}`;
   $('ptxt').textContent=tot?`${got} of ${tot} ticks`:'';
@@ -584,6 +605,44 @@ function tiles(){
   const html=out.join('');if(document.activeElement?.id!=='hweight'&&html!==tiles.last){$('tiles').innerHTML=html;tiles.last=html}
   if(S.loaded.d)S.anim=true;
 }
+const MOODS=[[1,'Rough','#ff9b8f'],[2,'Low','#f6c97a'],[3,'Okay','#c4b5fd'],[4,'Good','#9fd8f0'],[5,'Great','#8fe3c0']];
+const MTAGS=['Calm','Focused','Energized','Grateful','Social','Tired','Anxious','Stressed','Irritable','Sick'];
+function setDay(k,patch){const d={...(S.days[k]||{})};for(const[f,v]of Object.entries(patch)){if(v==null||v===''||(Array.isArray(v)&&!v.length))delete d[f];else d[f]=v}putDoc('days',k,d)}
+function checkin(){
+  const k=S.sel||key(today()),d=S.days[k]||{},dt=parse(k),tk=key(today()),mc=MOODS.find(m=>m[0]===d.mood)?.[2]||'#c9d4ff';
+  const last=Array.from({length:14},(_,i)=>S.days[key(add(today(),i-13))]||{});
+  const am=avg(last.map(x=>x.mood).filter(x=>x!=null)),as=avg(last.map(x=>x.score).filter(x=>x!=null));
+  $('checkin').innerHTML=`<div class="ci">
+    <div>
+      <div class="lbl">Check-in · ${k===tk?'today':DAYL[(dt.getDay()+6)%7]+' '+dt.getDate()+' '+MON[dt.getMonth()]}</div>
+      <h2 style="font-size:24px;margin-top:6px">How are you <span class="sf">feeling?</span></h2>
+      <div class="moods" role="radiogroup" aria-label="Mood">${MOODS.map(([v,l,c])=>`<button class="mo ${d.mood===v?'on':''}" style="--c:${c}" data-mood="${v}" role="radio" aria-checked="${d.mood===v}"><i></i>${l}</button>`).join('')}</div>
+      <div class="chips" style="--mc:${mc}">${MTAGS.map(t=>`<button class="chip ${(d.tags||[]).includes(t)?'on':''}" data-tag="${t}" aria-pressed="${(d.tags||[]).includes(t)}">${t}</button>`).join('')}</div>
+      <div class="cirow"><label>Sleep Cycle score<input id="ci-score" type="number" min="0" max="100" inputmode="numeric" placeholder="e.g. 72" value="${esc(d.score??'')}"></label>
+        <label>Note<input id="ci-note" type="text" maxlength="200" placeholder="Anything worth remembering?" value="${esc(d.note??'')}"></label></div>
+    </div>
+    <div>
+      <div class="chd" style="margin-bottom:12px"><div class="lbl">Mood &amp; sleep score · 14 days</div><span><button class="lnk" data-met="mood">Mood ›</button><button class="lnk" data-met="score">Score ›</button></span></div>
+      <div class="cav"><span><b class="num">${am==null?'–':am.toFixed(1)}</b>avg mood</span><span><b class="num">${as==null?'–':Math.round(as)+'%'}</b>avg sleep score</span></div>
+      <svg id="c-mood" role="img" aria-label="Mood and sleep score, last 14 days"></svg>
+    </div></div>`;
+  requestAnimationFrame(moodChart)}
+function moodChart(){const svg=$('c-mood');if(!svg||svg.closest('[hidden]'))return;const W=svg.clientWidth||520,H=190,L=6,R=6,T=12,B=22;
+  const ks=Array.from({length:14},(_,i)=>key(add(today(),i-13))),bw=(W-L-R)/14,x=i=>L+bw*(i+.5),ym=v=>T+(5-v)/4*(H-T-B),ys=v=>H-B-(v/100)*(H-T-B);let g='';
+  [1,3,5].forEach(v=>g+=`<line x1="${L}" x2="${W-R}" y1="${ym(v)}" y2="${ym(v)}" stroke="rgba(255,255,255,.05)"/>`);
+  ks.forEach((k,i)=>{const d=S.days[k]||{};if(d.score!=null)g+=`<rect x="${x(i)-bw*.3}" y="${ys(d.score)}" width="${bw*.6}" height="${ys(0)-ys(d.score)}" rx="5" fill="#c4b5fd" fill-opacity=".16"><title>${dshort(k)}: sleep score ${d.score}%</title></rect>`;
+    const dd=parse(k);g+=`<text x="${x(i)}" y="${H-6}" font-size="9.5" fill="${k===key(today())?'#f3eee9':'#6f6469'}" text-anchor="middle">${DAY[(dd.getDay()+6)%7][0]}</text>`});
+  let p='',pen=false;ks.forEach((k,i)=>{const m=S.days[k]?.mood;if(m==null){pen=false;return}p+=`${pen?'L':'M'}${x(i).toFixed(1)} ${ym(m).toFixed(1)}`;pen=true});
+  if(p)g+=`<path d="${p}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5" pathLength="600" style="stroke-dasharray:600;animation:draw 1.1s var(--ease) both"/>`;
+  ks.forEach((k,i)=>{const m=S.days[k]?.mood;if(m==null)return;const c=MOODS[m-1][2];g+=`<circle cx="${x(i)}" cy="${ym(m)}" r="6" fill="${c}" style="filter:drop-shadow(0 0 6px ${c})"><title>${dshort(k)}: ${MOODS[m-1][1]}</title></circle>`});
+  if(!ks.some(k=>S.days[k]?.mood!=null||S.days[k]?.score!=null))g+=`<text x="${W/2}" y="${H/2}" font-size="13" fill="#a1949a" text-anchor="middle">Your check-ins will chart here</text>`;
+  svg.innerHTML=g}
+$('checkin').addEventListener('click',e=>{const k=S.sel||key(today());
+  const m=e.target.closest('[data-mood]');if(m){const v=+m.dataset.mood;setDay(k,{mood:S.days[k]?.mood===v?null:v});checkin();brief();return}
+  const t=e.target.closest('[data-tag]');if(t){const st=new Set(S.days[k]?.tags||[]);st.has(t.dataset.tag)?st.delete(t.dataset.tag):st.add(t.dataset.tag);setDay(k,{tags:[...st]});checkin()}});
+$('checkin').addEventListener('change',e=>{const k=S.sel||key(today());
+  if(e.target.id==='ci-score'){const v=e.target.value;setDay(k,{score:v===''?null:Math.max(0,Math.min(100,Math.round(+v)))});flash('Sleep score saved');checkin();brief()}
+  if(e.target.id==='ci-note'){setDay(k,{note:e.target.value.trim()||null});flash('Note saved')}});
 function heat(hs){
   const m0=monday(today()),ws=Array.from({length:12},(_,i)=>add(m0,-7*(11-i)));
   let h=`<div class="r"><span></span>${ws.map(w=>`<span class="hd">${w.getDate()} ${MON[w.getMonth()]}</span>`).join('')}<span class="stk">Streak</span></div>`;
@@ -730,7 +789,7 @@ async function syncPhone(){const el=$('syncs');if(!cfg){el.textContent='Connect 
     const merged={};let last='';
     for(const f of files){let x=null;try{const r2=await gh(f.path);if(!r2.ok)continue;const j=await r2.json();const raw=b64d(j.content||'').replace(/[\r\n]+/g,' ').trim();if(!raw)continue;x=JSON.parse(raw)}catch(e){continue}if(!x)continue;
       let k=String(x.date||'').trim().slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(k))k=f.name.slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;if(k>last)last=k;
-      const got={sleep:num(x.sleep),bed:hhmm(x.bed),wake:hhmm(x.wake),active:num(x.active),vo2:num(x.vo2),weight:num(x.weight)};
+      const got={sleep:num(x.sleep),bed:hhmm(x.bed),wake:hhmm(x.wake),active:num(x.active),vo2:num(x.vo2),weight:num(x.weight),score:num(x.score)};
       const mm=merged[k]||(merged[k]={});for(const[fld,v]of Object.entries(got))if(v!=null&&(v!==0||fld==='active'))mm[fld]=v}
     let n=0;
     for(const[k,g]of Object.entries(merged)){
@@ -856,7 +915,7 @@ Object.keys(HF).forEach(id=>$(id).addEventListener('change',saveHealth));
 $('tiles').addEventListener('change',e=>{if(e.target.id==='hweight')saveWeight()});
 $('tiles').addEventListener('keydown',e=>{if(e.target.id==='hweight'){if(e.key==='Enter')saveWeight();return}const t=e.target.closest('[data-met]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openMet(t.dataset.met)}});
 window.addEventListener('hashchange',()=>{window.scrollTo(0,0);render()});
-const ro=new ResizeObserver(()=>{win();if(S.met)detailChart(S.met)});ro.observe($('c-win'));
+const ro=new ResizeObserver(()=>{win();moodChart();if(S.met)detailChart(S.met)});ro.observe($('c-win'));
 setInterval(brief,60000);
 boot();
 }
