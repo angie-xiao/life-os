@@ -13,38 +13,43 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#f1dee2,#1b1e1a);--card:light-dark(#fffbf8,#252923);--ink:light-dark(#2e332d,#eef0ea);--mute:light-dark(#77806f,#a9b3a3);
 --line:light-dark(#e6d6da,#363c33);--berry:light-dark(#6f7d6a,#b2c4ab);--side:light-dark(#6f7d6a,#3a4436);--soft:light-dark(#cdd9c5,#37432f);
---lav:light-dark(#d9cce0,#3a3242);--sun:light-dark(#f8e6ce,#463b2a);--sunink:light-dark(#4a3f2c,#f8e6ce);--bad:light-dark(#b0685f,#e29a8f);--ok:light-dark(#4f6b47,#b2c4ab)}
+--lav:light-dark(#d9cce0,#3a3242);--sun:light-dark(#f8e6ce,#463b2a);--sunink:light-dark(#4a3f2c,#f8e6ce);--bad:light-dark(#b0685f,#e29a8f);--ok:light-dark(#4f6b47,#b2c4ab);
+--glass:light-dark(rgba(255,252,249,.66),rgba(40,44,38,.72));--glassln:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.07));--sand:light-dark(#efe3cf,#3b3528);--shadow:light-dark(0 10px 30px rgba(96,72,72,.08),0 10px 30px rgba(0,0,0,.3));
+--wash:light-dark(linear-gradient(140deg,#f7efea 0%,#f1dee2 42%,#f6ece0 100%),linear-gradient(140deg,#1b1e1a,#221f22 60%,#1f1d18))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--wash);background-attachment:fixed;color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;margin:0;line-height:1.1}
 em{font-style:italic;font-weight:400}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--berry);outline-offset:2px}
 .mute{color:var(--mute)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card{background:var(--glass);border:1px solid var(--glassln);border-radius:22px;padding:20px;box-shadow:var(--shadow);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.lbl{font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
-nav{background:var(--side);color:#fff;padding:28px 18px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px;overflow:auto}
-.brand{font:600 26px/1 Fraunces,serif;margin:0 10px 22px}
-.brand em{opacity:.85}
-.grp{font-size:12px;opacity:.7;margin:18px 10px 4px}
-.nl{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;color:#fff;text-decoration:none;font-weight:500;min-height:44px}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+nav{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px;overflow:auto;padding:30px 18px;color:#fff;
+ background:radial-gradient(circle at 18% 6%,rgba(255,255,255,.14) 0 70px,transparent 71px),radial-gradient(circle at 30% 96%,rgba(255,255,255,.08) 0 110px,transparent 111px),linear-gradient(170deg,#7c8a76,#66735f)}
+:root[data-theme=dark] nav{background:linear-gradient(170deg,#3e4a3a,#2f382c)}
+.brand{font:600 30px/.95 Fraunces,serif;margin:0 12px 26px;letter-spacing:-.01em}
+.brand em{display:block;font-weight:400;opacity:.9}
+.grp{font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;opacity:.72;margin:18px 12px 4px}
+.nl{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:12px;color:#fff;text-decoration:none;font-weight:500;font-size:15px;min-height:42px}
 .nl:hover{background:rgba(255,255,255,.1)}
-.nl.on{background:rgba(255,255,255,.2)}
-.nl small{font-size:11px;opacity:.65;font-weight:400}
+.nl.on{background:rgba(255,255,255,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.nl small{font-size:10px;opacity:.6;font-weight:500;letter-spacing:.08em;text-transform:uppercase}
 .navfoot{margin-top:auto;padding-top:20px}
-.navfoot button{width:100%;background:rgba(255,255,255,.15);border:0;color:#fff;border-radius:12px;padding:10px;min-height:44px}
+.navfoot button{width:100%;background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:12px;padding:10px;min-height:44px;font-size:14px}
 @media(max-width:820px){.app{grid-template-columns:1fr}
 nav{position:sticky;height:auto;flex-direction:row;padding:10px 12px;overflow-x:auto;gap:4px;z-index:5;align-items:center}
-.brand{font-size:20px;margin:0 10px 0 4px;flex:none}.grp,.navfoot{display:none}.nl{flex:none}.nl small{display:none}}
+.brand{font-size:20px;margin:0 10px 0 4px;flex:none}.brand em{display:inline}.grp,.navfoot{display:none}.nl{flex:none}.nl small{display:none}}
 </style>
 <div class="app">
 <nav id="nav">
@@ -63,91 +68,79 @@ nav{position:sticky;height:auto;flex-direction:row;padding:10px 12px;overflow-x:
 
 <main id="main">
 <style>
-main{padding:32px clamp(16px,4vw,48px) 64px;max-width:1240px;width:100%}
-.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px}
-.top .eb{font-size:13px;color:var(--mute);margin-bottom:6px}
-.top h1{font-size:clamp(34px,5vw,52px)}
-.wk{display:flex;align-items:center;gap:6px}
-.wk button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card)}
-.wk span{font:400 20px Fraunces,serif;min-width:9.5em;text-align:center}
-.pbar{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);width:100%;max-width:340px}
-.pbar i{flex:1;height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+main{padding:34px clamp(16px,3.5vw,44px) 64px;max-width:1320px;width:100%}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}
+.top h1{font-size:clamp(36px,5vw,54px);letter-spacing:-.015em;margin-top:8px}
+.top h1 em{color:var(--berry)}
+.wk{display:flex;align-items:center;gap:10px;margin-top:14px}
+.wk button{width:36px;height:36px;border-radius:50%;border:1px solid var(--glassln);background:var(--glass);box-shadow:var(--shadow);font-size:18px;line-height:1}
+.wk button:disabled{opacity:.35}
+.wk span{font:400 21px Fraunces,serif;min-width:9em;text-align:center}
+.tools{display:grid;gap:14px;justify-items:end}
+.seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--glass);border:1px solid var(--glassln);box-shadow:var(--shadow);align-items:center}
+.seg button{border:0;background:transparent;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:600;min-height:34px;color:var(--mute)}
+.seg button.on{background:var(--berry);color:var(--card)}
+.seg .gear{width:34px;padding:0;font-size:16px}
+.pbar{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute);width:260px}
+.pbar i{flex:1;height:5px;border-radius:6px;background:var(--line);overflow:hidden}
 .pbar b{display:block;height:100%;background:var(--berry);border-radius:6px}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:10px 18px;min-height:44px;font-weight:500}
 .btn.pri{background:var(--berry);border-color:var(--berry);color:var(--card)}
-.nudge{background:var(--lav);border-radius:18px;padding:16px 20px;margin-bottom:20px;display:flex;gap:14px;align-items:flex-start}
-.nudge b{font-family:Fraunces,serif;font-size:19px;font-weight:600;display:block;margin-bottom:2px}
-.nudge ul{margin:6px 0 0;padding-left:18px}
-.status{font-size:13px;color:var(--mute);margin:-8px 0 16px}
+.status{font-size:13px;color:var(--mute);margin:-6px 0 14px}
 </style>
 <section id="pg-habits">
   <div class="top">
     <div>
-      <div class="eb">Habits &amp; health</div>
+      <div class="lbl">Habit tracker</div>
       <h1>Habits <em>this week</em></h1>
-    </div>
-    <div style="display:grid;gap:10px;justify-items:end">
       <div class="wk"><button id="prev" aria-label="Previous week">‹</button><span id="wklbl"></span><button id="next" aria-label="Next week">›</button></div>
+    </div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="View"><button class="on" data-v="week">Week</button><button data-v="trends">12 weeks</button><button data-v="health">Health</button><button class="gear" id="manage" aria-label="Edit habits" title="Edit habits">⚙︎</button></div>
       <div class="pbar"><span id="ptxt"></span><i><b id="pfill" style="width:0"></b></i></div>
     </div>
   </div>
   <div class="status" id="status">Loading your habits…</div>
-  <div class="nudge" id="nudge" hidden></div>
 
 <style>
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:20px;align-items:start}
-@media(max-width:1060px){.two{grid-template-columns:1fr}}
-.today{background:var(--sun);border:0;color:var(--sunink)}
-.today h2,.wkc h2{font-size:22px;margin-bottom:4px}
-.today .sub{font-size:13px;opacity:.75;margin-bottom:14px}
-.chips{display:grid;gap:8px}
-.chip{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(255,255,255,.55);border:0;border-radius:14px;padding:10px 12px;min-height:48px;color:inherit}
-:root[data-theme=dark] .chip{background:rgba(0,0,0,.2)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip{background:rgba(0,0,0,.2)}}
-.chip .bx{width:24px;height:24px;border-radius:7px;border:2px solid currentColor;flex:none;display:grid;place-items:center;opacity:.7}
-.chip.on .bx{background:var(--berry);border-color:var(--berry);opacity:1;color:var(--card)}
-.chip.on .nm{text-decoration:line-through;opacity:.6}
-.chip .nm{flex:1;font-weight:500}
-.chip .ct{font-size:13px;opacity:.75;white-space:nowrap}
-.chip.lim.on .bx{background:var(--bad);border-color:var(--bad)}
-.tierhd{font-size:12px;opacity:.7;margin:12px 0 2px}
-.tierhd:first-child{margin-top:0}
-.wkc .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.grid{width:100%;border-collapse:collapse;table-layout:fixed}
-.grid col.c1{width:9.5em}.grid col.cw{width:5.5em}
-.grid th{font-size:12px;font-weight:500;color:var(--mute);padding:4px 2px;text-align:center}
-.grid th:first-child{text-align:left}
-.grid td{padding:3px 2px;text-align:center;border-top:1px solid var(--line)}
-.grid td.n{text-align:left;font-weight:500;padding-right:8px}
-.grid td.n small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
-.grid th.td{color:var(--berry);font-weight:600}
-.cell{width:100%;max-width:44px;height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;display:inline-grid;place-items:center;color:var(--card);font-size:15px}
-.cell.on{background:var(--berry);border-color:var(--berry)}
-.cell.lim.on{background:var(--bad);border-color:var(--bad)}
-.cell.tdy{border-color:var(--berry);border-width:2px}
-.cell:disabled{opacity:.35;cursor:default}
-.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;white-space:nowrap}
-.tag.hit{background:var(--berry);color:var(--card)}.tag.go{background:var(--soft);color:var(--ink)}.tag.over{background:var(--bad);color:#fff}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
-.dot.focus{background:var(--berry)}.dot.ongoing{background:var(--mute)}.dot.minimum{border:1.5px solid var(--mute)}
-.gw{overflow-x:auto}
-.grid{min-width:560px}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;align-items:start}
+@media(max-width:1180px){.board{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:860px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.board{grid-template-columns:1fr}}
+.dc{padding:14px 14px 12px;border-radius:22px}
+.dh{display:flex;justify-content:space-between;align-items:center;background:var(--sand);border-radius:12px;padding:8px 12px;margin-bottom:10px}
+.dh b{font-weight:600;font-size:15px}.dh small{font-size:11px;color:var(--mute)}
+.dc.tdy{border:1.5px solid color-mix(in srgb,var(--ink) 55%,transparent);transform:translateY(-3px)}
+.dc.tdy .dh{background:var(--lav)}
+.dc.fut{opacity:.55}
+.dc .lbl{margin:10px 4px 2px}
+.hb{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;padding:6px 4px;min-height:36px;border-radius:10px;font-size:14px;color:inherit}
+.hb:hover:not(:disabled){background:color-mix(in srgb,var(--berry) 9%,transparent)}
+.hb:disabled{cursor:default}
+.hb .bx{width:18px;height:18px;border-radius:5px;border:1.5px solid color-mix(in srgb,var(--ink) 35%,transparent);flex:none;display:grid;place-items:center;font-size:11px;color:var(--card)}
+.hb.on .bx{background:var(--berry);border-color:var(--berry)}
+.hb.on .nm{text-decoration:line-through;color:var(--mute)}
+.hb.lim.on .bx{background:var(--bad);border-color:var(--bad)}
+.pills{display:flex;flex-wrap:wrap;gap:6px;padding:4px 2px}
+.pl{border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);background:transparent;border-radius:999px;padding:4px 10px;font-size:12.5px;min-height:30px;color:inherit}
+.pl.on{background:var(--soft);border-color:var(--soft);text-decoration:line-through;color:var(--mute)}
+.pl:disabled{cursor:default}
+.focus{background:linear-gradient(160deg,color-mix(in srgb,var(--sun) 92%,#fff),var(--sun));color:var(--sunink);border-color:transparent}
+.focus .dh{background:rgba(255,255,255,.55)}
+:root[data-theme=dark] .focus .dh{background:rgba(0,0,0,.18)}
+.fr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:7px 4px;font-size:14px}
+.fr i{grid-column:1/-1;height:4px;border-radius:4px;background:rgba(0,0,0,.08);overflow:hidden}.fr i b{display:block;height:100%;background:var(--berry)}
+.fr .n{font-weight:600}.fr .c{font-size:12px;opacity:.8}
+.nudge{margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.5);font-size:13px;line-height:1.45}
+:root[data-theme=dark] .nudge{background:rgba(0,0,0,.18)}
+.nudge b{display:block;font-family:Fraunces,serif;font-size:16px;margin-bottom:2px}
+.nudge ul{margin:4px 0 0;padding-left:16px}
+.addh{border:0;background:transparent;color:var(--mute);font-size:13px;padding:8px 4px 2px;min-height:32px}
 </style>
-  <div class="two">
-    <div class="card today">
-      <h2 id="tdh">Today</h2>
-      <div class="sub" id="tds">One tap to log</div>
-      <div class="chips" id="chips"></div>
-    </div>
-    <div class="card wkc">
-      <div class="hd"><h2>The week</h2><button class="btn" id="manage">Edit habits</button></div>
-      <div class="gw"><table class="grid" id="grid"></table></div>
-      <p class="mute" style="font-size:13px;margin:10px 0 0"><span class="dot focus"></span>Focus <span class="dot ongoing" style="margin-left:12px"></span>Ongoing <span class="dot minimum" style="margin-left:12px"></span>Keep at minimum · red = a limit (stay at or under)</p>
-    </div>
-  </div>
+  <div class="board" id="board"></div>
 
 <style>
-.sec{margin-top:44px}
+.sec{margin-top:8px}
 .sec>h2{font-size:clamp(28px,3.5vw,38px);margin-bottom:6px}
 .sec>p{margin:0 0 18px;color:var(--mute)}
 .health{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:20px;align-items:start}
@@ -219,7 +212,7 @@ main{padding:32px clamp(16px,4vw,48px) 64px;max-width:1240px;width:100%}
 .heat .hd{color:var(--mute);font-size:11px;text-align:center}
 .heat .st{text-align:right;color:var(--mute);font-size:12px}
 </style>
-  <section class="sec">
+  <section class="sec" id="trends">
     <h2>Twelve weeks</h2>
     <p>Each square is a week – full colour means the target was hit. Streak = weeks in a row on target.</p>
     <div class="card gw"><div class="heat" id="heat"></div></div>
@@ -398,31 +391,30 @@ function render(){
   $('ptxt').textContent=tot?`${got} of ${tot} ticks`:'';$('pfill').style.width=tot?(100*got/tot)+'%':'0';
 
   if(S.loaded.h&&!hs.length){
-    $('chips').innerHTML='<p style="margin:0">No habits yet.</p><button class="btn pri" id="starter" style="margin-top:10px">Add a habit</button>';
-    $('starter').onclick=()=>{$('manage').click();$('madd').click()};
-    $('grid').innerHTML='';$('nudge').hidden=true;heat(hs);charts();return}
+    $('board').innerHTML='<div class="card dc focus"><div class="dh"><b>No habits yet</b></div><button class="btn pri" id="starter">Add a habit</button></div>';
+    $('starter').onclick=()=>{$('manage').click();$('madd').click()};heat(hs);charts();return}
 
-  /* today */
-  const vd=cur?tk:keys[6],vdi=keys.indexOf(vd);
-  $('tdh').textContent=cur?`Today · ${DAYL[vdi]}`:`${DAYL[6]} ${add(m,6).getDate()} ${MON[add(m,6).getMonth()]}`;
-  $('tds').textContent=cur?'One tap to log':'Viewing a past week';
-  let html='',lastT='';
-  hs.forEach(h=>{if(h.tier!==lastT){html+=`<div class="tierhd">${esc(TIERS[h.tier]||'')}</div>`;lastT=h.tier}
-    const n=countWeek(m,h.id),on=done(vd,h.id);
-    html+=`<button class="chip ${on?'on':''} ${h.kind==='limit'?'lim':''}" data-k="${vd}" data-h="${esc(h.id)}" aria-pressed="${on}"><span class="bx">${on?'✓':''}</span><span class="nm">${h.kind==='limit'?esc(h.name)+' today':esc(h.name)}</span><span class="ct">${n} / ${h.kind==='limit'?'≤':''}${h.target}</span></button>`});
-  $('chips').innerHTML=html;
-
-  /* grid */
-  let g=`<colgroup><col class="c1">${'<col>'.repeat(7)}<col class="cw"></colgroup><thead><tr><th>Habit</th>${keys.map((k,i)=>`<th class="${k===tk?'td':''}">${DAY[i]}<br>${parse(k).getDate()}</th>`).join('')}<th>Week</th></tr></thead><tbody>`;
-  hs.forEach(h=>{const n=countWeek(m,h.id),lim=h.kind==='limit';
-    const tg=lim?(n>h.target?`<span class="tag over">${n} / ≤${h.target}</span>`:`<span class="tag ${n===h.target?'go':'hit'}">${n} / ≤${h.target}</span>`):(n>=h.target?`<span class="tag hit">${n} / ${h.target} ✓</span>`:`<span class="tag go">${n} / ${h.target}</span>`);
-    g+=`<tr><td class="n"><span class="dot ${esc(h.tier)}"></span>${esc(h.name)}</td>${keys.map(k=>{const on=done(k,h.id),fut=k>tk;
-      return`<td><button class="cell ${on?'on':''} ${lim?'lim':''} ${k===tk?'tdy':''}" data-k="${k}" data-h="${esc(h.id)}" ${fut?'disabled':''} aria-label="${esc(h.name)} ${k}" aria-pressed="${on}">${on?'✓':''}</button></td>`}).join('')}<td>${tg}</td></tr>`});
-  $('grid').innerHTML=g+'</tbody>';
-
+  /* board: focus card + one card per day */
+  const main=hs.filter(h=>h.tier!=='minimum'&&h.kind!=='limit'),mins=hs.filter(h=>h.tier==='minimum'&&h.kind!=='limit'),lims=hs.filter(h=>h.kind==='limit');
+  const row=(h,k,fut)=>{const on=done(k,h.id),lim=h.kind==='limit';return`<button class="hb ${on?'on':''} ${lim?'lim':''}" data-k="${k}" data-h="${esc(h.id)}" ${fut?'disabled':''} aria-pressed="${on}"><span class="bx">${on?'✓':''}</span><span class="nm">${esc(h.name)}${lim?` <small class="mute">(≤${h.target}/wk)</small>`:''}</span></button>`};
+  const focusRows=hs.filter(h=>h.kind!=='limit'&&(h.tier==='focus'||h.tier==='ongoing')).map(h=>{const n=countWeek(m,h.id);return`<div class="fr"><span class="n">${esc(h.name)}</span><span class="c">${n} / ${h.target}${n>=h.target?' ✓':''}</span><i><b style="width:${Math.min(100,100*n/h.target)}%"></b></i></div>`}).join('');
+  const limRows=lims.map(h=>{const n=countWeek(m,h.id);return`<div class="fr"><span class="n">${esc(h.name)}</span><span class="c" style="${n>h.target?'color:var(--bad)':''}">${n} / ≤${h.target}</span></div>`}).join('');
+  let b=`<div class="card dc focus"><div class="dh"><b>${cur?'This week':'That week'}</b><small>targets</small></div>${focusRows}${limRows}<div class="nudge" id="nudge" hidden></div></div>`;
+  keys.forEach((k,i)=>{const fut=k>tk,d=parse(k);
+    b+=`<div class="card dc ${k===tk?'tdy':''} ${fut?'fut':''}"><div class="dh"><b>${DAYL[i]}</b><small>${d.getDate()} ${MON[d.getMonth()]}</small></div>
+      <div class="lbl">Main</div>${main.map(h=>row(h,k,fut)).join('')}
+      ${lims.length?`<div class="lbl">Limit</div>${lims.map(h=>row(h,k,fut)).join('')}`:''}
+      ${mins.length?`<div class="lbl">Keep at minimum</div><div class="pills">${mins.map(h=>{const on=done(k,h.id);return`<button class="pl ${on?'on':''}" data-k="${k}" data-h="${esc(h.id)}" ${fut?'disabled':''} aria-pressed="${on}">${esc(h.name)}</button>`}).join('')}</div>`:''}
+    </div>`});
+  $('board').innerHTML=b;
+  view();
   nudge(hs,m,keys,tk,cur);heat(hs);charts();
 }
 
+function view(){const v=S.view||'week';
+  document.querySelectorAll('.seg [data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
+  $('board').hidden=v!=='week';$('trends').hidden=v!=='trends';$('health').hidden=v!=='health';
+  if(v==='health')charts()}
 function nudge(hs,m,keys,tk,cur){
   const el=$('nudge');if(!hs.length){el.hidden=true;return}
   const ti=keys.indexOf(tk);const lines=[];let head='';
@@ -594,7 +586,9 @@ $('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeM()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeM()});
 
 /* ---------- events ---------- */
-document.addEventListener('click',e=>{const b=e.target.closest('.chip[data-h],.cell[data-h]');if(b&&!b.disabled)toggle(b.dataset.k,b.dataset.h)});
+document.addEventListener('click',e=>{const b=e.target.closest('.hb[data-h],.pl[data-h]');if(b&&!b.disabled)toggle(b.dataset.k,b.dataset.h)});
+document.querySelectorAll('.seg [data-v]').forEach(x=>x.onclick=()=>{S.view=x.dataset.v;try{localStorage.setItem('lifeos-view',S.view)}catch(e){}view()});
+try{S.view=localStorage.getItem('lifeos-view')||'week'}catch(e){}
 $('prev').onclick=()=>{S.week=add(S.week,-7);render()};
 $('next').onclick=()=>{S.week=add(S.week,7);render()};
 $('hdate').value=key(today());$('hdate').max=key(today());
