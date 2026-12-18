@@ -254,7 +254,7 @@ main{padding:28px clamp(16px,3.5vw,40px) 110px;max-width:1400px;margin:0 auto}
     <div class="s12 strip"><span id="syncs">Phone sync</span><button class="btn" id="syncb">Sync now</button><span id="hsaved" class="ok"></span>
       <details style="flex-basis:100%"><summary style="cursor:pointer">Fix a missed night or day</summary>
         <div class="fixg"><label>Day<input type="date" id="hdate"></label><label>Fell asleep<input id="hbed" type="time"></label><label>Woke up<input id="hwake" type="time"></label>
-        <label>Sleep hours<input id="hsleep" type="number" step="0.1" min="0" max="16" inputmode="decimal"></label><label>Active min<input id="hactive" type="number" min="0" max="600" inputmode="numeric"></label><label>VO₂ max<input id="hvo2" type="number" step="0.1" min="10" max="80" inputmode="decimal"></label></div>
+        <label>Sleep hours<input id="hsleep" type="number" step="0.1" min="0" max="16" inputmode="decimal"></label><label>Active kcal<input id="hactive" type="number" min="0" max="5000" inputmode="numeric"></label><label>VO₂ max<input id="hvo2" type="number" step="0.1" min="10" max="80" inputmode="decimal"></label></div>
         <p style="margin:8px 0 0">Only for days the phone missed – what you type wins over the phone.</p></details></div>
   </div>
 </section>
@@ -371,7 +371,7 @@ const DAY=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const DAYL=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const TIERS={focus:'Focus',ongoing:'Ongoing',minimum:'Keep at minimum'};
-const DEF={sleepGoal:7.5,activeGoal:60,bedGoal:'23:30',wakeGoal:'07:30',weightStart:130,weightStartDate:'2026-10-26',weightRate:1};
+const DEF={sleepGoal:7.5,activeGoal:500,bedGoal:'23:30',wakeGoal:'07:30',weightStart:130,weightStartDate:'2026-10-26',weightRate:1};
 const DEF_AREAS=[{id:'work',name:'Work',color:'#c9d4ff',habits:['jobpost'],metrics:['todos'],target:8},
   {id:'health',name:'Health',color:'#8fe3c0',habits:['gym','food'],metrics:['sleep','active'],target:8},
   {id:'social',name:'Social',color:'#f4a5b8',habits:['friends','community'],metrics:[],target:7}];
@@ -470,7 +470,7 @@ const MET={
   bed:{label:'Asleep by',kind:'time',get:d=>night(tnum(d.bed)),goal:()=>night(tnum(S.settings.bedGoal)),good:'low',fmt:v=>fmtT(v),links:['gaming','read'],shift:1,src:'Sleep shortcut, each morning'},
   wake:{label:'Woke up',kind:'time',get:d=>tnum(d.wake),goal:()=>tnum(S.settings.wakeGoal),good:'low',fmt:v=>fmtT(v),links:['gym','read'],shift:1,src:'Sleep shortcut, each morning'},
   sleep:{label:'Sleep',unit:'h',kind:'bar',get:d=>d.sleep,goal:()=>S.settings.sleepGoal,good:'high',fmt:v=>v.toFixed(1),links:['gym','gaming'],shift:1,src:'Sleep shortcut, each morning'},
-  active:{label:'Active',unit:'min',kind:'bar',get:d=>d.active,goal:()=>S.settings.activeGoal,good:'high',fmt:v=>String(Math.round(v)),links:['gym'],shift:0,src:'Activity shortcut, each night'},
+  active:{label:'Active calories',unit:'kcal',kind:'bar',get:d=>d.active,goal:()=>S.settings.activeGoal,good:'high',fmt:v=>String(Math.round(v)),links:['gym'],shift:0,src:'Activity shortcut, each night'},
   vo2:{label:'Cardio fitness',unit:'VO₂',kind:'line',get:d=>d.vo2,goal:()=>null,good:'high',fmt:v=>v.toFixed(1),links:['gym'],shift:0,src:'Activity shortcut, when your Watch updates it'},
   weight:{label:'Weight',unit:'lb',kind:'line',get:d=>d.weight,goal:k=>plan(k),good:'low',fmt:v=>v.toFixed(1),links:['food','gym'],shift:0,src:'typed here, any morning'}};
 const series=(m,n,end=today())=>Array.from({length:n},(_,i)=>{const k=key(add(end,i-n+1)),d=S.days[k];return{k,v:d?MET[m].get(d)??null:null}});
@@ -517,7 +517,7 @@ function brief(){
     bits.push(`<a href="#habits"><span class="dot" style="background:var(--lav)"></span>Slept <b>${d.sleep} h</b>${d.bed&&d.wake?` · ${fmtT(tnum(d.bed))} → ${fmtT(tnum(d.wake))}`:''}${lateBy!=null&&lateBy>10?` · <span class="bad">${lateBy} min past bedtime</span>`:''}</a>`)}
   else bits.push(`<a href="#habits"><span class="dot" style="background:var(--dim)"></span>Last night's sleep arrives after 10:30 am</a>`);
   bits.push(`<a href="#habits"><span class="dot" style="background:var(--ice)"></span><b>${doneT}/${hs.length}</b> habits today</a>`);
-  if(d.active!=null)bits.push(`<a href="#habits"><span class="dot" style="background:var(--mint)"></span><b>${d.active}</b> active min</a>`);
+  if(d.active!=null)bits.push(`<a href="#habits"><span class="dot" style="background:var(--mint)"></span><b>${d.active}</b> active kcal</a>`);
   bits.push(`<a href="#todo"><span class="dot" style="background:${late?'var(--coral)':'var(--amber)'}"></span>${late?`<b class="bad">${late}</b> tasks overdue`:'Nothing overdue'}${dueT?` · <b>${dueT}</b> due today`:''}</a>`);
   $('brief').innerHTML=bits.join('');
 }
@@ -541,7 +541,7 @@ function habits(){
       <div class="c"><b class="num">${hT}/${builds.length}</b><small>habits ${sel===tk?'today':DAY[si]}</small></div></div>
     <div>
       <div class="lbl">${sel===tk?'Today':'Logging'} · ${DAYL[si]} ${sd.getDate()} ${MON[sd.getMonth()]}</div>
-      <div class="rleg" style="margin-top:8px"><span style="--c:#c9d4ff">Habits <b>${hT}/${builds.length}</b></span><span style="--c:#c4b5fd">Sleep <b>${dd.sleep!=null?dd.sleep+' h':'–'}</b></span><span style="--c:#8fe3c0">Active <b>${dd.active!=null?dd.active+' min':'–'}</b></span></div>
+      <div class="rleg" style="margin-top:8px"><span style="--c:#c9d4ff">Habits <b>${hT}/${builds.length}</b></span><span style="--c:#c4b5fd">Sleep <b>${dd.sleep!=null?dd.sleep+' h':'–'}</b></span><span style="--c:#8fe3c0">Active <b>${dd.active!=null?dd.active+' kcal':'–'}</b></span></div>
       ${grp('Focus',hs.filter(h=>h.tier==='focus'&&h.kind!=='limit'))}${grp('Ongoing',hs.filter(h=>h.tier==='ongoing'&&h.kind!=='limit'))}
       ${grp('Limit',hs.filter(h=>h.kind==='limit'))}${grp('Keep at minimum',hs.filter(h=>h.tier==='minimum'&&h.kind!=='limit'))}
       <div class="dchs">${keys.map((k,i)=>`<button class="dch ${k===sel?'sel':''} ${builds.some(h=>done(k,h.id))?'has':''}" data-sel="${k}" ${k>tk?'disabled':''} aria-label="Log ${DAYL[i]}">${DAY[i][0]}</button>`).join('')}<small>tap a day to back-fill</small></div>
@@ -574,7 +574,7 @@ function tiles(){
   {const x=s('wake'),g=MET.wake.goal(),late=x.avg!=null?Math.round((x.avg-g)*60):null,[v,u]=tmS(x.avg);
     out.push(mk('wake',1,v,u,x.avg==null?'arrives after your 10:30 am shortcut':late>10?`<span class="bad">${late} min late</span> · 7-day avg`:`<span class="ok">on time</span> · 7-day avg`))}
   {const x=s('sleep');out.push(mk('sleep',2,x.avg==null?'–':x.avg.toFixed(1),'h',x.avg==null?'arrives each morning':x.avg>=st.sleepGoal?`<span class="ok">at goal</span> · 7-day avg`:`<span class="bad">${(st.sleepGoal-x.avg).toFixed(1)} h short</span> · 7-day avg`))}
-  {const x=s('active');out.push(mk('active',3,x.avg==null?'–':Math.round(x.avg),'min',x.avg==null?'arrives after 11 pm':x.avg>=st.activeGoal?`<span class="ok">at goal</span> · 7-day avg`:`<span class="bad">${Math.round(st.activeGoal-x.avg)} min short</span> · 7-day avg`))}
+  {const x=s('active');out.push(mk('active',3,x.avg==null?'–':Math.round(x.avg),'kcal',x.avg==null?'arrives after 11 pm':x.avg>=st.activeGoal?`<span class="ok">at goal</span> · 7-day avg`:`<span class="bad">${Math.round(st.activeGoal-x.avg)} kcal short</span> · 7-day avg`))}
   {const vo=Object.entries(S.days).filter(([k,d])=>d.vo2!=null).sort(([a],[b])=>a<b?-1:1),lv=vo.length?vo[vo.length-1][1].vo2:null;
     out.push(mk('vo2',4,lv??'–',lv?'VO₂':'',lv==null?'arrives with activity':lv>=42?'high for your age':lv>=32?'above average':'below average'))}
   {const w=Object.entries(S.days).filter(([k,d])=>d.weight!=null).sort(([a],[b])=>a<b?-1:1),lw=w.length?w[w.length-1]:null;
@@ -641,7 +641,7 @@ function lrender(){const as=areas(),hs=list();
     <div class="row"><input type="text" data-f="name" value="${esc(a.name)}" aria-label="Area name"><span class="chips">${SWATCH.map(c=>`<button class="sw ${a.color===c?'on':''}" data-color="${c}" style="background:${c}" aria-label="Colour"></button>`).join('')}</span><button class="btn" data-ldel>Remove</button></div>
     <div class="lbl" style="margin:12px 0 6px">Scored from</div>
     <div class="chips">${hs.map(h=>`<button class="chip ${(a.habits||[]).includes(h.id)?'on':''}" data-h="${esc(h.id)}">${esc(h.name)}</button>`).join('')}
-      ${[['sleep','Sleep goal'],['active','Active goal'],['todos','Work to-dos']].map(([k,l])=>`<button class="chip ${(a.metrics||[]).includes(k)?'on':''}" data-mt="${k}">${l}</button>`).join('')}</div>
+      ${[['sleep','Sleep goal'],['active','Calorie goal'],['todos','Work to-dos']].map(([k,l])=>`<button class="chip ${(a.metrics||[]).includes(k)?'on':''}" data-mt="${k}">${l}</button>`).join('')}</div>
     <div class="r3" style="margin-top:12px"><label class="fl">Target (1–10)<input type="range" min="1" max="10" step=".5" data-f="target" value="${a.target||8}"></label>
       <label class="fl">How it feels <span>${a.feel??'not set'}</span><input type="range" min="0" max="10" step=".5" data-f="feel" value="${a.feel??5}"></label>
       <label class="fl">&nbsp;<button class="btn" data-clearfeel ${a.feel==null?'disabled':''}>Clear feeling</button></label></div></div>`).join('');}
