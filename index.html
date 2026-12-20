@@ -174,7 +174,7 @@ main{padding:clamp(28px,4vw,48px) clamp(16px,3.5vw,44px) 120px;max-width:1400px;
 .tps{display:flex;flex-wrap:wrap;gap:7px}
 .tp{border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:7px 14px;min-height:36px;font-weight:550;font-size:13.5px;transition:background .2s,border-color .2s,color .2s}
 .tp:hover{border-color:rgba(201,212,255,.5)}
-.tp.on{background:var(--ice);border-color:var(--ice);color:#14121c;box-shadow:0 0 16px rgba(201,212,255,.35);animation:pop .3s var(--ease)}
+.tp.on{background:var(--ice);border-color:var(--ice);color:#14121c;box-shadow:0 0 16px rgba(201,212,255,.35)}
 .tp.lim.on{background:var(--coral);border-color:var(--coral);box-shadow:0 0 16px rgba(255,155,143,.35)}
 .dchs{display:flex;gap:4px;margin-top:16px;align-items:center;flex-wrap:wrap}
 .dch{width:34px;height:34px;border-radius:50%;border:1px solid transparent;background:transparent;font-weight:600;font-size:12.5px;color:var(--mute);position:relative}
@@ -279,7 +279,7 @@ main{padding:clamp(28px,4vw,48px) clamp(16px,3.5vw,44px) 120px;max-width:1400px;
 .gmap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start;overflow:hidden;
  background:radial-gradient(600px 320px at 30% 50%,rgba(201,212,255,.07),transparent 70%),var(--panel)}
 @media(max-width:900px){.gmap{grid-template-columns:1fr}#gstat{order:-1}}
-.mapw{display:grid;gap:6px;align-self:start;position:sticky;top:90px}
+.mapw{display:grid;gap:6px;align-self:start}
 #gviz{width:100%;height:auto;display:block;overflow:visible}
 #gviz .gn{cursor:pointer}#gviz .gn:hover circle{stroke-width:2.5}
 #gviz text{font-family:Geist,system-ui,sans-serif}
@@ -818,16 +818,16 @@ function lifeMap(){const ls=layers(),gs=goals(),W=760,H=470,cx=W/2,cy=H/2,N=ls.l
       const c=Math.cos(ga),tx=cx+c*(hs.length?240:198),ty=cy+Math.sin(ga)*(hs.length?240:198);
       nd+=`<g ${A({l:l.id,g:g.id})} class="mk hit" data-sel="goal" tabindex="0" role="button" aria-label="${esc(g.name)}"><circle cx="${gx}" cy="${gy}" r="16" fill="transparent"/><circle class="dot" cx="${gx}" cy="${gy}" r="${6+gsc*.5}" fill="${l.color}" fill-opacity="${.12+gsc*.06}" stroke="${l.color}" stroke-width="1.5"/></g>`;
       lb+=`<text ${A({l:l.id,g:g.id})} data-sel="goal" class="mk hit gl" x="${tx}" y="${ty+4}" font-size="12.5" font-weight="550" fill="#e9e2e6" text-anchor="${Math.abs(c)<.25?'middle':c>0?'start':'end'}">${esc(g.name)}</text>`});
-    df+=`<radialGradient id="lo${i}"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="${l.color}"/><stop offset="1" stop-color="${l.color}" stop-opacity=".15"/></radialGradient>`;
-    nd+=`<g ${A({l:l.id})} class="mk hit orb" data-sel="layer" tabindex="0" role="button" aria-label="${esc(l.name)} layer" style="transform-origin:${lx}px ${ly}px"><circle cx="${lx}" cy="${ly}" r="30" fill="transparent"/><circle class="dot" cx="${lx}" cy="${ly}" r="${15+(score||0)*.9}" fill="url(#lo${i})" opacity="${.45+(score||0)*.055}" style="filter:drop-shadow(0 0 10px ${l.color})"/></g>`;
+    df+=`<radialGradient id="lo${i}"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="${l.color}"/><stop offset="1" stop-color="${l.color}" stop-opacity=".15"/></radialGradient><radialGradient id="lg${i}"><stop offset=".3" stop-color="${l.color}" stop-opacity=".28"/><stop offset="1" stop-color="${l.color}" stop-opacity="0"/></radialGradient>`;
+    nd+=`<g ${A({l:l.id})} class="mk hit orb" data-sel="layer" tabindex="0" role="button" aria-label="${esc(l.name)} layer" ><circle cx="${lx}" cy="${ly}" r="${30+(score||0)*1.2}" fill="url(#lg${i})"/><circle class="dot" cx="${lx}" cy="${ly}" r="${15+(score||0)*.9}" fill="url(#lo${i})" opacity="${.45+(score||0)*.055}"/></g>`;
     lb+=`<text ${A({l:l.id})} data-sel="layer" class="mk hit" x="${lx}" y="${ly+(Math.sin(a)<-.3?-32:32)}" font-size="10.5" font-weight="650" letter-spacing="1.4" fill="${l.color}" text-anchor="middle">${esc(l.name.toUpperCase())}</text>`});
   /* faint ring linking the layers – no centre node */
   const ring=ls.map((l,i)=>{const a=(-90+360*i/Math.max(N,1))*Math.PI/180;return`${i?'L':'M'}${cx+Math.cos(a)*96} ${cy+Math.sin(a)*96}`}).join('')+(N>2?'Z':'');
-  $('gviz').innerHTML=`<defs>${df}</defs><circle cx="${cx}" cy="${cy}" r="176" fill="none" stroke="rgba(255,255,255,.04)" stroke-dasharray="2 6"/>
-    <path d="${ring}" fill="none" stroke="rgba(255,255,255,.08)"/>${ln}${nd}${lb}`;
+  const svgHtml=`<defs>${df}</defs><circle cx="${cx}" cy="${cy}" r="176" fill="none" stroke="rgba(255,255,255,.04)" stroke-dasharray="2 6"/>
+    <path d="${ring}" fill="none" stroke="rgba(255,255,255,.08)"/>${ln}${nd}${lb}`;if(svgHtml!==lifeMap.last){$('gviz').innerHTML=svgHtml;lifeMap.last=svgHtml}
   mapInfo(mapSel);if(mapSel)mapFocus(mapSel)}
 function tpill(h,k){const on=done(k,h.id),lim=h.kind==='limit';return`<button class="tp ${on?'on':''} ${lim?'lim':''}" data-k="${k}" data-h="${esc(h.id)}" aria-pressed="${on}">${esc(h.name)}${lim?' ≤'+h.target:''}</button>`}
-function mapInfo(sel){const el=$('gstat'),tk=key(today()),k=S.sel||tk,kd=parse(k),dd=S.days[k]||{},st=S.settings,hs=list(),keys=weekKeys(S.week);
+function mapInfo(sel){const box=$('gstat'),el={style:box.style,set innerHTML(h){if(box._h!==h){box.innerHTML=h;box._h=h}}},tk=key(today()),k=S.sel||tk,kd=parse(k),dd=S.days[k]||{},st=S.settings,hs=list(),keys=weekKeys(S.week);
   const daysel=`<div class="dchs">${keys.map((x,i)=>`<button class="dch ${x===k?'sel':''} ${hs.some(h=>done(x,h.id))?'has':''}" data-sel="${x}" ${x>tk?'disabled':''} aria-label="Log ${DAYL[i]}">${DAY[i][0]}</button>`).join('')}<small>tap a day to back-fill</small></div>`;
   const dlbl=`${k===tk?'Today':'Logging'} · ${DAYL[(kd.getDay()+6)%7]} ${kd.getDate()} ${MON[kd.getMonth()]}`;
   const l=sel&&layers().find(x=>x.id===sel.l);
