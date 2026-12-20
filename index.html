@@ -1045,7 +1045,7 @@ function lifeMap(){const ls=layers(),gs=goals(),cx=380,cy=380,R0=64,R=268,N=Math
   const arc=(r,a0,a1)=>{const lg=a1-a0>Math.PI?1:0,[x0,y0]=P(r,a0),[x1,y1]=P(r,a1);return`M${f(x0)} ${f(y0)}A${r} ${r} 0 ${lg} 1 ${f(x1)} ${f(y1)}`};
   const A=o=>Object.entries(o).filter(([,v])=>v).map(([k,v])=>`data-${k}="${esc(v)}"`).join(' ');
   let df='',out='',lab='';
-  const selL=mapSel?.l&&ls.some(x=>x.id===mapSel.l)?mapSel.l:null,ex=N>2?selL:null,exi=ls.findIndex(x=>x.id===ex);
+  const selL=mapSel?.l&&ls.some(x=>x.id===mapSel.l)?mapSel.l:null,ex=null,exi=ls.findIndex(x=>x.id===ex);
   const spans=ls.map(x=>!ex?TH:x.id===ex?Math.PI:Math.PI/(N-1));
   let st=-Math.PI/2-TH/2;if(ex){const before=spans.slice(0,exi).reduce((a,b)=>a+b,0);st=(-Math.PI/2+exi*TH)-before-Math.PI/2}
   const starts=spans.map((_,i)=>st+spans.slice(0,i).reduce((a,b)=>a+b,0));lifeMap.ex=selL;
@@ -1064,30 +1064,27 @@ function lifeMap(){const ls=layers(),gs=goals(),cx=380,cy=380,R0=64,R=268,N=Math
       g+=`<g ${A({l:l.id})} class="mk ab" pointer-events="none"><text x="${f(x)}" y="${f(y0)}" font-size="${fs}" font-weight="650" letter-spacing="-.3" fill="#fff7e6" text-anchor="middle">${lines.map((z,q)=>`<tspan x="${f(x)}" dy="${q?fs*1.1:0}">${esc(z)}</tspan>`).join('')}</text>
         <text x="${f(x)}" y="${f(y0+(lines.length-1)*fs*1.1+17)}" font-size="${span>.55?12:10.5}" fill="${l.color}" text-anchor="middle">${score??'–'} / ${l.target||8}${ng&&span>.8?` · ${ng} goal${ng===1?'':'s'}`:''}</text></g>`;
       g+=`</g>`;out+=g;return}
-    /* slices: each real goal, plus any habits that aren't under a real goal */
+    /* selected area keeps its size: its goals are listed inside the wedge */
+    if(score)g+=`<path ${A({l:l.id})} class="mk" d="${sector(R0,rs,a0,a1)}" fill="url(#rf${i})" stroke="${l.color}" stroke-opacity=".6" pointer-events="none"/>`;
     const rgs=lg.filter(g=>!isAuto(g)),inGoal=new Set(rgs.flatMap(g=>g.habits||[]));
     const loose=[...new Set(lg.filter(isAuto).flatMap(x=>x.habits||[]))].filter(id=>!inGoal.has(id)).map(id=>S.habits[id]&&{id,...S.habits[id],g:lg.find(x=>(x.habits||[]).includes(id)).id}).filter(Boolean);
-    const items=[...rgs.map(g=>({kind:'goal',g})),...loose.map(h=>({kind:'habit',h}))];
-    const n=items.length,span=n?(a1-a0)/n:0;
-    items.forEach((it,j)=>{const b0=a0+j*span,b1=b0+span,bm=(b0+b1)/2,fs=span>1?20:span>.62?17:span>.42?15:14,cw=fs*.56,r=R0+(R-R0)*(n>2?.7:n>1?.64:.6),[x,y]=P(r,bm),chord=Math.max(70,2*r*Math.sin(span/2)*.86);
-      let name,sub,p,over=false,attrs,label;
-      if(it.kind==='goal'){const gsc=goalScore(it.g).score;name=it.g.name;p=Math.min(1,(gsc||0)/10);sub=`${gsc??'–'} / 10`;attrs=A({l:l.id,g:it.g.id});label=`data-sel="goal" aria-label="${esc(name)}, score ${gsc??'none'}"`}
-      else{const h=it.h,cnt=countWeek(S.week,h.id),lim=h.kind==='limit';over=lim&&cnt>h.target;name=h.name;p=Math.min(1,cnt/h.target);sub=`${cnt} / ${lim?'≤':''}${h.target} this week`;attrs=A({l:l.id,g:h.g,h:h.id});label=`data-sel="habit" aria-label="${esc(name)}, ${cnt} of ${h.target} this week"`}
-      const lines=wrapText(name,Math.max(5,Math.floor(chord/cw))),h0=lines.length*fs*1.15+16,y0=y-h0/2+fs*.85,rg=R0+(R-R0)*p;
-      if(j)g+=`<path ${A({l:l.id})} class="mk" d="M${P(R0,b0).map(f).join(' ')}L${P(R,b0).map(f).join(' ')}" stroke="rgba(255,255,255,.16)" stroke-dasharray="2 5" pointer-events="none"/>`;
-      g+=`<g ${attrs} class="mk hit gb" ${label} tabindex="0" role="button">
-        <path d="${sector(R0,R,b0,b1)}" fill="transparent"/>
-        ${p?`<path d="${sector(R0,rg,b0+.006,b1-.006)}" fill="${over?'rgba(217,134,143,.45)':`url(#rf${i})`}" stroke="${over?'#d9868f':l.color}" stroke-opacity=".6"/>`:''}
-        <text class="gn1" x="${f(x)}" y="${f(y0)}" font-size="${fs}" font-weight="620" letter-spacing="-.3" fill="#fff7e6" text-anchor="middle">${lines.map((z,q)=>`<tspan x="${f(x)}" dy="${q?fs*1.15:0}">${esc(z)}</tspan>`).join('')}</text>
-        <text x="${f(x)}" y="${f(y0+(lines.length-1)*fs*1.15+16)}" font-size="11.5" fill="${over?'#d9868f':'#bdb7ab'}" text-anchor="middle">${sub}</text></g>`});
-    /* + habit, visible on hover */
-    const [px,py]=P(R0+(n?20:(R-R0)*.5),am);
+    const items=[...rgs.map(g=>({kind:'goal',g})),...loose.map(h=>({kind:'habit',h}))],MAXI=4,shown=items.slice(0,MAXI),more=items.length-shown.length;
+    const span=a1-a0,rc=R0+(R-R0)*.6,[cx2,cy2]=P(rc,am),chord=Math.max(90,Math.min(230,2*rc*Math.sin(span/2)*.8)),fs=shown.length>3?14:15,cw=fs*.55;
+    const blocks=shown.map(it=>{let name,sub,attrs,label,over=false;
+      if(it.kind==='goal'){const gsc=goalScore(it.g).score;name=it.g.name;sub=`${gsc??'–'} / 10`;attrs=A({l:l.id,g:it.g.id});label=`data-sel="goal" aria-label="${esc(name)}, score ${gsc??'none'}"`}
+      else{const h=it.h,cnt=countWeek(S.week,h.id),lim=h.kind==='limit';over=lim&&cnt>h.target;name=h.name;sub=`${cnt} / ${lim?'≤':''}${h.target} this week`;attrs=A({l:l.id,g:h.g,h:h.id});label=`data-sel="habit" aria-label="${esc(name)}, ${cnt} of ${h.target} this week"`}
+      const lines=wrapText(name,Math.max(6,Math.floor(chord/cw))).slice(0,2);return{lines,sub,attrs,label,over,h:lines.length*fs*1.15+15}});
+    const head=17,gapB=9,tot=head+blocks.reduce((t,b)=>t+b.h+gapB,0)+(more?16:0)-gapB;let yy=cy2-tot/2;
+    g+=`<g class="mk ab" pointer-events="none"><text x="${f(cx2)}" y="${f(yy+10)}" font-size="12" font-weight="700" letter-spacing="1.8" fill="#fff7e6" text-anchor="middle">${esc(l.name.toUpperCase())}</text></g>`;yy+=head;
+    if(!blocks.length)g+=`<text x="${f(cx2)}" y="${f(yy+14)}" font-size="13" fill="#bdb7ab" text-anchor="middle" pointer-events="none">No goals yet</text>`;
+    blocks.forEach(b=>{const w=Math.min(chord,Math.max(...b.lines.map(z=>z.length))*cw+24);
+      g+=`<g ${b.attrs} class="mk hit gb" ${b.label} tabindex="0" role="button"><rect x="${f(cx2-w/2)}" y="${f(yy-4)}" width="${f(w)}" height="${f(b.h+4)}" rx="10" fill="rgba(24,32,42,.58)" stroke="rgba(255,255,255,.12)" style="backdrop-filter:blur(6px)"/>
+        <text class="gn1" x="${f(cx2)}" y="${f(yy+fs*.95)}" font-size="${fs}" font-weight="620" letter-spacing="-.2" fill="#fff7e6" text-anchor="middle">${b.lines.map((z,q)=>`<tspan x="${f(cx2)}" dy="${q?fs*1.15:0}">${esc(z)}</tspan>`).join('')}</text>
+        <text x="${f(cx2)}" y="${f(yy+b.h-3)}" font-size="11" fill="${b.over?'#d9868f':'#c9c3b6'}" text-anchor="middle">${b.sub}</text></g>`;yy+=b.h+gapB});
+    if(more)g+=`<text x="${f(cx2)}" y="${f(yy+8)}" font-size="11.5" fill="#bdb7ab" text-anchor="middle" pointer-events="none">+${more} more →</text>`;
+    const [px,py]=P(R0+20,am);
     g+=`<g class="gplus" data-act="addhabit" data-l="${esc(l.id)}" role="button" aria-label="Add a habit to ${esc(l.name)}"><rect x="${f(px-32)}" y="${f(py-11)}" width="64" height="22" rx="11" fill="rgba(0,0,0,.45)" stroke="${l.color}" stroke-opacity=".6"/><text x="${f(px)}" y="${f(py+4)}" font-size="11.5" font-weight="600" fill="${l.color}" text-anchor="middle">+ Habit</text></g>`;
-    g+=`</g>`;out+=g;
-    /* area name outside the rim */
-    const [lx,ly]=P(R+44,am),c=Math.cos(am),anc=Math.abs(c)<.3?'middle':c>0?'start':'end';
-    lab+=`<g ${A({l:l.id})} class="mk hit" data-sel="layer" tabindex="0" role="button" aria-label="${esc(l.name)} area"><text x="${f(lx)}" y="${f(ly-2)}" font-size="12.5" font-weight="650" letter-spacing="1.6" fill="${l.color}" text-anchor="${anc}">${esc(l.name.toUpperCase())}</text>
-      <text x="${f(lx)}" y="${f(ly+15)}" font-size="12" fill="#b8b3a8" text-anchor="${anc}">${score??'–'} / ${l.target||8}</text></g>`});
+    g+=`</g>`;out+=g});
   const lsc=ls.map(x=>layerScore(x).score).filter(x=>x!=null),all=avg(lsc);
   const svgHtml=`<defs>${df}</defs>${out}${lab}<g class="ctr" data-act="clear"><circle cx="${cx}" cy="${cy}" r="${R0-6}" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.08)"/>
     <text x="${cx}" y="${cy+6}" font-size="30" font-weight="650" letter-spacing="-1" fill="#fff7e6" text-anchor="middle">${all==null?'–':all.toFixed(1)}</text><text x="${cx}" y="${cy+24}" font-size="9.5" letter-spacing="1.4" fill="#b8b3a8" text-anchor="middle">LIFE</text></g>
