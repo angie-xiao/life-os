@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Life OS">
-<meta name="theme-color" content="#0f0b0d">
+<meta name="theme-color" content="#5c343b">
 <meta name="color-scheme" content="dark">
 <title>Life OS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -606,34 +606,34 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 
 <style id="glass">
 /* ---------- glass theme: frosted panels over a glowing backdrop ---------- */
-:root{--panel:rgba(40,52,64,.28);--panel2:rgba(255,255,255,.08);--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.18);
- --glass:blur(30px) saturate(185%) brightness(1.06);--glass-hi:inset 0 1px 0 rgba(255,255,255,.22),inset 1px 0 0 rgba(255,255,255,.06),inset 0 -1px 0 rgba(255,255,255,.04),0 24px 60px -24px rgba(0,0,0,.65);--sheen:linear-gradient(140deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.035) 28%,rgba(255,255,255,0) 55%,rgba(255,255,255,.045) 100%)}
+:root{--panel:rgba(58,32,40,.26);--panel2:rgba(255,255,255,.08);--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.18);
+ --glass:blur(30px) saturate(108%) brightness(1.04);--glass-hi:inset 0 1px 0 rgba(255,255,255,.22),inset 1px 0 0 rgba(255,255,255,.06),inset 0 -1px 0 rgba(255,255,255,.04),0 24px 60px -24px rgba(0,0,0,.65);--sheen:linear-gradient(140deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.035) 28%,rgba(255,255,255,0) 55%,rgba(255,255,255,.045) 100%)}
 body{background:
-  radial-gradient(58vmax 40vmax at 78% 12%,rgba(180,106,114,.42),transparent 62%),
-  radial-gradient(44vmax 32vmax at 52% 34%,rgba(247,200,211,.14),transparent 64%),
-  radial-gradient(52vmax 40vmax at 8% 86%,rgba(168,181,138,.3),transparent 64%),
-  radial-gradient(56vmax 42vmax at 92% 92%,rgba(169,183,198,.28),transparent 64%),
-  radial-gradient(40vmax 30vmax at 10% 10%,rgba(169,183,198,.14),transparent 66%),
-  linear-gradient(170deg,#25313d 0%,#2d3a47 50%,#26323d 100%);background-attachment:fixed}
+  radial-gradient(70vmax 52vmax at 55% 30%,rgba(180,106,114,.5),transparent 66%),
+  radial-gradient(44vmax 32vmax at 86% 8%,rgba(247,200,211,.2),transparent 64%),
+  radial-gradient(50vmax 36vmax at 6% 92%,rgba(168,181,138,.14),transparent 64%),
+  radial-gradient(52vmax 38vmax at 96% 96%,rgba(169,183,198,.16),transparent 64%),
+  radial-gradient(48vmax 36vmax at 0% 0%,rgba(45,58,71,.55),transparent 70%),
+  linear-gradient(168deg,#4a3237 0%,#5a3d43 45%,#433136 100%);background-attachment:fixed}
 body::before{opacity:0}
 body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:
-  radial-gradient(24vmax 18vmax at 70% 20%,rgba(247,200,211,.16),transparent 64%),
-  radial-gradient(22vmax 16vmax at 24% 70%,rgba(168,181,138,.14),transparent 64%),
-  radial-gradient(26vmax 18vmax at 84% 70%,rgba(169,183,198,.14),transparent 64%),
-  radial-gradient(20vmax 14vmax at 40% 12%,rgba(255,247,230,.06),transparent 64%)}
+  radial-gradient(26vmax 18vmax at 62% 22%,rgba(200,140,146,.16),transparent 64%),
+  radial-gradient(22vmax 16vmax at 28% 64%,rgba(247,200,211,.1),transparent 64%),
+  radial-gradient(24vmax 16vmax at 82% 74%,rgba(169,183,198,.1),transparent 64%),
+  radial-gradient(20vmax 14vmax at 40% 10%,rgba(255,247,230,.07),transparent 64%)}
 /* one big pane of frosted glass across the whole window */
-.app::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(180deg,rgba(20,28,36,.16),rgba(20,28,36,.04) 40%,rgba(20,28,36,.18));
-  -webkit-backdrop-filter:blur(60px) saturate(150%);backdrop-filter:blur(60px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.app::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(180deg,rgba(40,20,26,.16),rgba(40,20,26,.04) 40%,rgba(40,20,26,.2));
+  -webkit-backdrop-filter:blur(60px) saturate(100%);backdrop-filter:blur(60px) saturate(100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 .card,.ly,.tile,.rt,.kcol,.dg.ed,.stat,.gstat .row div,.love{background-color:var(--panel)!important;-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border:1px solid rgba(255,255,255,.12)!important;border-top-color:rgba(255,255,255,.24)!important;box-shadow:var(--glass-hi)}
 .card,.tile,.rt,.stat,.gstat .row div{background-image:var(--sheen)!important}
 .card.gmap{background:var(--sheen),var(--panel)!important}
 .tile:hover{background-color:rgba(36,30,54,.5)!important}
 .kc{background:linear-gradient(140deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 60%);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);border-color:rgba(255,255,255,.12);border-top-color:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 .kcol{background-image:linear-gradient(180deg,color-mix(in srgb,var(--c) 12%,transparent),transparent 160px)!important}
-.topbar{background:linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:inset 0 -1px 0 rgba(255,255,255,.06);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border-bottom-color:rgba(255,255,255,.08)}
+.topbar{background:linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:inset 0 -1px 0 rgba(255,255,255,.06);-webkit-backdrop-filter:blur(26px) saturate(110%);backdrop-filter:blur(26px) saturate(110%);border-bottom-color:rgba(255,255,255,.08)}
 .brief{background:rgba(14,12,26,.25);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 .tabbar{background:rgba(20,16,32,.5)}
-.mod,.dr .sh,.qk .box{background:var(--sheen),rgba(36,48,60,.66);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 40px 90px rgba(0,0,0,.55)}
+.mod,.dr .sh,.qk .box{background:var(--sheen),rgba(66,38,46,.7);-webkit-backdrop-filter:blur(30px) saturate(110%);backdrop-filter:blur(30px) saturate(110%);border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 40px 90px rgba(0,0,0,.55)}
 .ov,.dr,.qk{background:rgba(6,6,18,.38)}
 .btn,.seg,.kbtn,.ib,.wk button{background:rgba(255,255,255,.06);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .btn.pri{background:var(--ice)}
