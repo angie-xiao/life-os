@@ -276,11 +276,11 @@ main{padding:clamp(28px,3.2vw,64px) clamp(16px,4.5vw,120px) 120px;max-width:2600
 .soon p{font-size:17px;color:var(--mute)}
 </style>
 <style>
-.gmap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start;overflow:hidden;
+.gmap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start;overflow:hidden;
  background:radial-gradient(600px 320px at 30% 50%,rgba(247,200,211,.07),transparent 70%),var(--panel)}
 @media(max-width:900px){.gmap{grid-template-columns:1fr}#gstat{order:-1}}
-.mapw{display:grid;gap:6px;align-self:start}
-#gviz{width:100%;height:auto;max-height:min(82vh,1100px);display:block;overflow:visible;margin:0 auto}
+.mapw{display:grid;gap:6px;align-self:start;position:sticky;top:90px}
+#gviz{width:100%;height:auto;max-width:780px;max-height:min(72vh,780px);display:block;overflow:visible;margin:0 auto}
 #gviz .gn{cursor:pointer}#gviz .gn:hover circle{stroke-width:2.5}
 #gviz text{font-family:Geist,system-ui,sans-serif}
 #gviz .ab text{paint-order:stroke;stroke:rgba(24,32,42,.62);stroke-width:3.5px;stroke-linejoin:round}
