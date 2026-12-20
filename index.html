@@ -362,6 +362,12 @@ main{padding:clamp(28px,4vw,48px) clamp(16px,3.5vw,44px) 120px;max-width:1640px;
 .dg.ed.open .hed{animation:rise .3s var(--ease) both}
 @media(max-width:560px){.egh{grid-template-columns:minmax(0,1fr) 16px}.eprev{grid-column:1;text-align:left}.chev{grid-row:1/3;grid-column:2}}
 .hed{display:grid;gap:4px}
+.egoal{margin:6px 0 10px;padding:10px 10px 6px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.035);transition:background .15s,box-shadow .15s}
+.egoal.dropon{background:rgba(247,200,211,.08);box-shadow:inset 0 0 0 1.5px rgba(247,200,211,.5)}
+.egoal.loose{background:transparent;border-style:dashed}
+.egt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:0 2px 4px}
+.egt b{font-size:15.5px;font-weight:620;letter-spacing:-.01em}.egt span{font-size:12px;color:var(--dim)}
+.gnewrow span{color:var(--c)}
 .hrow{display:grid;grid-template-columns:16px minmax(0,1fr) auto auto 26px;grid-template-areas:"g n p k x" "g w p k x";align-items:center;gap:0 12px;padding:8px 8px 8px 6px;border-radius:12px;transition:background .15s}
 .hrow:hover,.hrow:focus-within{background:rgba(255,255,255,.04)}
 .hrow .grip{grid-area:g}.hrow input{grid-area:n}.hrow .tpips{grid-area:p}.hrow .kseg{grid-area:k}.hrow .ax{grid-area:x}.hrow .hwk{grid-area:w;font-size:11.5px;color:var(--dim)}
@@ -1104,8 +1110,14 @@ function mapInfo(sel){const box=$('gstat'),el={style:box.style,set innerHTML(h){
     const edGroup=(lid,col,area,arr)=>{const open=S.hOpen===lid;
       return`<div class="dg ed ${open?'open':''}" style="--c:${col}" data-dropl="${esc(lid)}">
         <button class="egh" data-hopen="${esc(lid)}" aria-expanded="${open}"><span class="tgo2"><b>${esc(area)}</b></span>
-          <span class="eprev">${open?`${arr.length} habit${arr.length===1?'':'s'}`:(arr.map(h=>esc(h.name)).join(' · ')||'No habits yet')}</span><i class="chev">›</i></button>
-        ${open?chips(arr,lid):''}</div>`};
+          <span class="eprev">${(()=>{const n=lid?realGoals(lid).length:0;return open?[n?`${n} goal${n===1?'':'s'}`:'',`${arr.length} habit${arr.length===1?'':'s'}`].filter(Boolean).join(' · '):(arr.map(h=>esc(h.name)).join(' · ')||'No habits yet')})()}</span><i class="chev">›</i></button>
+        ${open?edBody(lid,arr):''}</div>`};
+    /* inside an area: its goals, each with its own habits, then any loose habits */
+    const edBody=(lid,arr)=>{if(!lid)return chips(arr,'');const rg=realGoals(lid),inG=new Set(rg.flatMap(g=>g.habits||[])),loose=arr.filter(h=>!inG.has(h.id));
+      return`${rg.map(g=>{const gh=(g.habits||[]).map(id=>hs.find(h=>h.id===id)).filter(Boolean);return`<div class="egoal" data-dropg="${esc(g.id)}"><div class="egt"><b>${esc(g.name)}</b><span>${gh.length} habit${gh.length===1?'':'s'}</span></div>
+        <div class="hed">${gh.map(hchip).join('')}<label class="hnew"><span>+</span><input class="hadd" data-hadd="${esc(g.id)}" placeholder="New habit for ${esc(g.name)} – press Enter" aria-label="Add a habit to ${esc(g.name)}"></label></div></div>`}).join('')}
+        ${rg.length?`<div class="egoal loose"><div class="egt"><b>${loose.length?'Other habits':'Habits not under a goal'}</b><span>${loose.length||''}</span></div>${chips(loose,lid)}</div>`:chips(loose,lid)}
+        <label class="hnew gnewrow"><span>◇</span><input class="hadd" data-gaddname="${esc(lid)}" placeholder="New goal – press Enter" aria-label="Add a goal"></label>`};
     const chips=(arr,lid)=>E?`<div class="hed">${arr.map(hchip).join('')}<label class="hnew"><span>+</span><input class="hadd" data-haddl="${esc(lid||'')}" placeholder="New habit – press Enter" aria-label="Add a habit"></label></div>`:`<div class="tps">${arr.map(h=>tpill(h,k)).join('')}</div>`;
     layers().forEach(l=>{const arr=[...new Set(goals().filter(g=>g.layer===l.id).flatMap(g=>g.habits||[]))].map(id=>hs.find(h=>h.id===id)).filter(h=>h&&!seen.has(h.id));arr.forEach(h=>seen.add(h.id));
       if(E){grp+=edGroup(l.id,l.color,l.name,arr);return}
@@ -1114,7 +1126,7 @@ function mapInfo(sel){const box=$('gstat'),el={style:box.style,set innerHTML(h){
     if(E)grp+=edGroup('','var(--mute)','No area yet',rest);
     else if(rest.length||S.dragging)grp+=`<div class="dg" style="--c:var(--mute)" data-dropl=""><div class="tgo" style="--c:var(--mute)"><b>No area yet</b></div>${chips(rest,'')}</div>`;
     el.innerHTML=`<div><div class="phd"><div class="lbl">${E?'Editing habits':dlbl}</div><button class="${E?'btn pri':'lnk'}" data-hedit ${E?'style="min-height:34px;padding:6px 16px"':''}>${E?'Done':'Edit habits'}</button></div>
-      ${E?'<p class="mute" style="font-size:13px;margin:6px 0 0">One area at a time · tap a dot to set times per week · drag ⋮⋮ onto another area to move.</p>':''}<div class="tsum" ${E?'hidden':''}><span style="--c:#f7c8d3">Habits <b class="num">${hT}/${b.length}</b></span><span style="--c:#a9b7c6">Sleep <b>${dd.sleep!=null?dd.sleep+' h':'–'}</b></span><span style="--c:#a8b58a">Active <b>${dd.active!=null?dd.active+' kcal':'–'}</b></span><span style="--c:#e9cfa0">Life score <b class="num">${all==null?'–':all.toFixed(1)}</b></span></div></div>
+      ${E?'<p class="mute" style="font-size:13px;margin:6px 0 0">Area → goals → habits · tap a dot to set times per week · drag ⋮⋮ onto any goal or area to move.</p>':''}<div class="tsum" ${E?'hidden':''}><span style="--c:#f7c8d3">Habits <b class="num">${hT}/${b.length}</b></span><span style="--c:#a9b7c6">Sleep <b>${dd.sleep!=null?dd.sleep+' h':'–'}</b></span><span style="--c:#a8b58a">Active <b>${dd.active!=null?dd.active+' kcal':'–'}</b></span><span style="--c:#e9cfa0">Life score <b class="num">${all==null?'–':all.toFixed(1)}</b></span></div></div>
       <div>${grp}</div>${E?'':daysel}
       `;return}
   el.style.setProperty('--c',l.color);
@@ -1215,6 +1227,7 @@ $('gstat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if('hyes'in d){S.hDel=null;const gs=goals();if(gs.some(g=>(g.habits||[]).includes(id)))saveGoals(gs.map(g=>({...g,habits:(g.habits||[]).filter(x=>x!==id)})));delDoc('habits',id);render()}});
 $('gstat').addEventListener('keydown',e=>{const t=e.target;
   if(t.matches('[data-hname2]')){if(e.key==='Enter'){e.preventDefault();t.blur()}if(e.key==='Escape'){t.value=S.habits[t.closest('[data-hid]').dataset.hid]?.name||'';t.blur()}return}
+  if(t.matches('[data-gaddname]')&&e.key==='Enter'){e.preventDefault();const v=t.value.trim();if(!v)return;const lid=t.dataset.gaddname;saveGoals([...goals(),{id:uid(),layer:lid,name:v,why:'',habits:[],metrics:[],milestones:[]}]);$('gstat').querySelector(`[data-gaddname="${lid}"]`)?.focus();return}
   if(t.matches('[data-haddl]')&&e.key==='Enter'){e.preventDefault();const v=t.value.trim();if(!v)return;const id=uid(),lid=t.dataset.haddl;
     putDoc('habits',id,{name:v,target:3,kind:'build',tier:'ongoing',order:99,created:key(monday(today()))});
     if(lid){let [gs,gid]=areaGoal(goals(),lid);saveGoals(gs.map(g=>g.id===gid?{...g,habits:[...(g.habits||[]),id]}:g))}else render();
@@ -1262,17 +1275,17 @@ $('gstat').addEventListener('focusout',e=>{const t=e.target;if(!t.matches('[data
 $('gstat').addEventListener('change',e=>{const h=e.target.dataset.hto,v=e.target.value;if(!h||!v)return;if(v.startsWith('l:'))moveHabit(h,{l:v.slice(2)});else updGoal(v,g=>(g.habits=[...new Set([...(g.habits||[]),h])],g))});
 /* drag a habit onto a goal (in the list or on the map) */
 function dropAt(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;
-  const dl=el.closest('[data-dropl]');if(dl)return dl.dataset.dropl?{l:dl.dataset.dropl,el:dl}:{g:'',el:dl};
   const dg=el.closest('[data-dropg]');if(dg)return{g:dg.dataset.dropg,el:dg};
+  const dl=el.closest('[data-dropl]');if(dl)return dl.dataset.dropl?{l:dl.dataset.dropl,el:dl}:{g:'',el:dl};
   const gb=el.closest('#gviz .gb');if(gb)return{l:gb.dataset.l,el:gb.querySelector('path')||gb};
   const ar=el.closest('#gviz [data-l]');if(ar&&!ar.dataset.g){const l=ar.dataset.l;return{l,el:document.querySelector(`#gviz path.wt[data-l="${l}"]`)||ar}}
   return null}
 const DEFNAME={fit:'Get fit',sharp:'Stay sharp',creative:'Play piano',social:'Build community'};
 const isAuto=g=>!!g.auto||DEFNAME[g.id]===g.name||(layers().find(l=>l.id===g.layer)?.name===g.name&&!(g.milestones||[]).length);
 const realGoals=lid=>goals().filter(g=>g.layer===lid&&!isAuto(g));
-function areaGoal(gs,lid){const lg=gs.filter(g=>g.layer===lid);if(lg.length)return[gs,(lg.find(isAuto)||lg[0]).id];const id=uid(),l=layers().find(x=>x.id===lid);return[[...gs,{id,auto:true,layer:lid,name:l?.name||'Goal',why:'',habits:[],metrics:[],milestones:[]}],id]}
+function areaGoal(gs,lid){const lg=gs.filter(g=>g.layer===lid),au=lg.find(isAuto);if(au)return[gs,au.id];if(!lg.length&&false)return[gs,lg[0].id];const id=uid(),l=layers().find(x=>x.id===lid);return[[...gs,{id,auto:true,layer:lid,name:l?.name||'Goal',why:'',habits:[],metrics:[],milestones:[]}],id]}
 function moveHabit(hid,t){const h=S.habits[hid];if(!h)return;let gs=goals(),gid=t.g;
-  if(t.l){if(gs.some(g=>g.layer===t.l&&(g.habits||[]).includes(hid)))return;[gs,gid]=areaGoal(gs,t.l)}
+  if(t.l){if(gs.some(g=>g.layer===t.l&&isAuto(g)&&(g.habits||[]).includes(hid)))return;[gs,gid]=areaGoal(gs,t.l)}
   const cur=gs.find(g=>(g.habits||[]).includes(hid));if(cur&&cur.id===gid)return;if(!cur&&!gid)return;
   gs=gs.map(g=>({...g,habits:(g.habits||[]).filter(x=>x!==hid)}));
   if(gid)gs=gs.map(g=>g.id===gid?{...g,habits:[...g.habits,hid]}:g);
