@@ -289,6 +289,22 @@ main{padding:clamp(28px,4vw,48px) clamp(16px,3.5vw,44px) 120px;max-width:1400px;
 #gviz{width:100%;height:auto;display:block;overflow:visible}
 #gviz .gn{cursor:pointer}#gviz .gn:hover circle{stroke-width:2.5}
 #gviz text{font-family:Geist,system-ui,sans-serif}
+#gviz .mk{transition:opacity .35s var(--ease)}
+#gviz.focus .mk:not(.hi){opacity:.1}
+#gviz .hit{cursor:pointer;outline:none}
+#gviz .orb{transition:transform .35s var(--ease),opacity .35s var(--ease)}
+#gviz .orb:hover,#gviz .orb.sel,#gviz .orb:focus-visible{transform:scale(1.15)}
+#gviz g.hit:hover .dot,#gviz g.sel .dot,#gviz g.hit:focus-visible .dot{stroke:#fff;stroke-width:2;stroke-opacity:1}
+#gviz text.sel{fill:#fff;font-weight:700}
+.gstat{transition:opacity .2s}
+.mi-t{font-size:clamp(28px,3vw,38px);font-weight:620;letter-spacing:-.035em;line-height:1.1;margin-top:4px}
+.gstat .big small{font-size:15px}
+.mi-l{display:grid;gap:8px}
+.mi-h{display:grid;grid-template-columns:minmax(0,1fr) auto 3.2em auto;gap:12px;align-items:center;font-size:14.5px}
+.mi-h .tp{min-height:32px;padding:5px 12px;font-size:12.5px}
+.mi-g{display:flex;justify-content:space-between;gap:12px;border:0;border-top:1px solid var(--line);background:transparent;padding:10px 0;font-size:15px;text-align:left}
+.mi-g:hover{color:var(--c)}.mi-g b{font-weight:650}
+.mi-a{display:flex;gap:12px;align-items:center}
 @media(max-width:640px){#gviz .gl{display:none}#gviz text{font-size:19px}}
 .gstat{display:grid;gap:18px}
 .gstat .big{font-size:clamp(52px,6vw,76px);font-weight:650;letter-spacing:-.05em;line-height:.95}.gstat .big small{font-size:18px;color:var(--mute);font-weight:500;letter-spacing:0;margin-left:6px}
@@ -820,30 +836,69 @@ function lring(sc,t,c){const r=26,L=2*Math.PI*r,f=Math.min(1,(sc||0)/10),tf=(t||
     <circle cx="${31+Math.cos((tf*360)*Math.PI/180)*r}" cy="${31+Math.sin((tf*360)*Math.PI/180)*r}" r="2.4" fill="#fff"/></svg>`}
 function pips(h){const n=countWeek(S.week,h.id),t=Math.min(7,h.target),lim=h.kind==='limit',k=lim?Math.max(t,Math.min(7,n)):t;
   return`<span class="pips">${Array.from({length:k},(_,i)=>`<i class="${i<n?(lim&&i>=t?'over':'on'):''}"></i>`).join('')}</span>`}
-function lifeMap(){const ls=layers(),gs=goals(),W=760,H=470,cx=W/2,cy=H/2,N=ls.length;let ln='',nd='',lb='';
-  ls.forEach((l,i)=>{const a=(-90+360*i/Math.max(N,1))*Math.PI/180,lx=cx+Math.cos(a)*92,ly=cy+Math.sin(a)*92,{score}=layerScore(l),lg=gs.filter(g=>g.layer===l.id);
-    ln+=`<line x1="${cx}" y1="${cy}" x2="${lx}" y2="${ly}" stroke="${l.color}" stroke-opacity=".22"/>`;
-    lg.forEach((g,j)=>{const ga=a+(j-(lg.length-1)/2)*0.32,gx=cx+Math.cos(ga)*172,gy=cy+Math.sin(ga)*172,gsc=goalScore(g).score||0;
-      ln+=`<path d="M${lx} ${ly} Q${cx+Math.cos(ga)*135} ${cy+Math.sin(ga)*135} ${gx} ${gy}" fill="none" stroke="${l.color}" stroke-opacity=".45"/>`;
+let mapSel=null;
+function lifeMap(){const ls=layers(),gs=goals(),W=760,H=470,cx=W/2,cy=H/2,N=ls.length;let ln='',nd='',lb='',df='';
+  const A=(o)=>Object.entries(o).filter(([,v])=>v).map(([k,v])=>`data-${k}="${esc(v)}"`).join(' ');
+  ls.forEach((l,i)=>{const a=(-90+360*i/Math.max(N,1))*Math.PI/180,lx=cx+Math.cos(a)*96,ly=cy+Math.sin(a)*96,{score}=layerScore(l),lg=gs.filter(g=>g.layer===l.id);
+    lg.forEach((g,j)=>{const ga=a+(j-(lg.length-1)/2)*0.32,gx=cx+Math.cos(ga)*176,gy=cy+Math.sin(ga)*176,gsc=goalScore(g).score||0;
+      ln+=`<path ${A({l:l.id,g:g.id})} class="mk" d="M${lx} ${ly} Q${cx+Math.cos(ga)*138} ${cy+Math.sin(ga)*138} ${gx} ${gy}" fill="none" stroke="${l.color}" stroke-opacity=".45"/>`;
       const hs=(g.habits||[]).map(id=>S.habits[id]&&{id,...S.habits[id]}).filter(Boolean);
-      hs.forEach((h,k)=>{const ha=ga+(k-(hs.length-1)/2)*0.11,hx=cx+Math.cos(ha)*212,hy=cy+Math.sin(ha)*212,p=Math.min(1,countWeek(S.week,h.id)/h.target);
-        ln+=`<line x1="${gx}" y1="${gy}" x2="${hx}" y2="${hy}" stroke="${l.color}" stroke-opacity=".2"/>`;
-        nd+=`<circle cx="${hx}" cy="${hy}" r="3.6" fill="${h.kind==='limit'&&countWeek(S.week,h.id)>h.target?'#ff9b8f':l.color}" fill-opacity="${.18+.82*p}"><title>${esc(h.name)} ${countWeek(S.week,h.id)}/${h.target}</title></circle>`});
-      const c=Math.cos(ga),tx=cx+c*(hs.length?236:192),ty=cy+Math.sin(ga)*(hs.length?236:192);
-      nd+=`<g class="gn" data-gopen="${esc(g.id)}" tabindex="0" role="button" aria-label="Edit ${esc(g.name)}"><circle cx="${gx}" cy="${gy}" r="${6+gsc*.5}" fill="${l.color}" fill-opacity="${.12+gsc*.06}" stroke="${l.color}" stroke-width="1.5"/></g>`;
-      lb+=`<text x="${tx}" y="${ty+4}" font-size="12.5" font-weight="550" fill="#e9e2e6" text-anchor="${Math.abs(c)<.25?'middle':c>0?'start':'end'}" class="gn gl" data-gopen="${esc(g.id)}">${esc(g.name)}</text>`});
-    nd+=`<defs><radialGradient id="lo${i}"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="${l.color}"/><stop offset="1" stop-color="${l.color}" stop-opacity=".15"/></radialGradient></defs>
-      <circle cx="${lx}" cy="${ly}" r="${15+(score||0)*.9}" fill="url(#lo${i})" opacity="${.45+(score||0)*.055}" style="filter:drop-shadow(0 0 10px ${l.color})"><title>${esc(l.name)} ${score??'–'}</title></circle>`;
-    const c=Math.cos(a),s2=Math.sin(a);lb+=`<text x="${lx+(Math.abs(c)<.3?0:c>0?-1:1)*0}" y="${ly+(s2<-.3?-30:30)}" font-size="10.5" font-weight="650" letter-spacing="1.4" fill="${l.color}" text-anchor="middle">${esc(l.name.toUpperCase())}</text>`});
-  $('gviz').innerHTML=`<defs><radialGradient id="core"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#e9e4ff" stop-opacity=".7"/><stop offset="1" stop-color="#c9d4ff" stop-opacity="0"/></radialGradient></defs>
-    <circle cx="${cx}" cy="${cy}" r="92" fill="none" stroke="rgba(255,255,255,.05)"/><circle cx="${cx}" cy="${cy}" r="172" fill="none" stroke="rgba(255,255,255,.04)" stroke-dasharray="2 6"/>
-    ${ln}${nd}<circle cx="${cx}" cy="${cy}" r="26" fill="url(#core)"/><text x="${cx}" y="${cy+4}" font-size="11" font-weight="650" fill="#14121c" text-anchor="middle">YOU</text>${lb}`;
-  const lsc=ls.map(l=>layerScore(l).score).filter(x=>x!=null),all=avg(lsc),gsc=gs.map(g=>goalScore(g).score),on=gsc.filter(x=>x!=null&&x>=7).length;
+      hs.forEach((h,k)=>{const ha=ga+(k-(hs.length-1)/2)*0.11,hx=cx+Math.cos(ha)*216,hy=cy+Math.sin(ha)*216,n=countWeek(S.week,h.id),p=Math.min(1,n/h.target),over=h.kind==='limit'&&n>h.target;
+        ln+=`<line ${A({l:l.id,g:g.id,h:h.id})} class="mk" x1="${gx}" y1="${gy}" x2="${hx}" y2="${hy}" stroke="${l.color}" stroke-opacity=".22"/>`;
+        nd+=`<g ${A({l:l.id,g:g.id,h:h.id})} class="mk hit" data-sel="habit" tabindex="0" role="button" aria-label="${esc(h.name)} ${n} of ${h.target}"><circle cx="${hx}" cy="${hy}" r="13" fill="transparent"/><circle class="dot" cx="${hx}" cy="${hy}" r="4" fill="${over?'#ff9b8f':l.color}" fill-opacity="${.2+.8*p}" stroke="${l.color}" stroke-opacity=".5"/></g>`});
+      const c=Math.cos(ga),tx=cx+c*(hs.length?240:198),ty=cy+Math.sin(ga)*(hs.length?240:198);
+      nd+=`<g ${A({l:l.id,g:g.id})} class="mk hit" data-sel="goal" tabindex="0" role="button" aria-label="${esc(g.name)}"><circle cx="${gx}" cy="${gy}" r="16" fill="transparent"/><circle class="dot" cx="${gx}" cy="${gy}" r="${6+gsc*.5}" fill="${l.color}" fill-opacity="${.12+gsc*.06}" stroke="${l.color}" stroke-width="1.5"/></g>`;
+      lb+=`<text ${A({l:l.id,g:g.id})} data-sel="goal" class="mk hit gl" x="${tx}" y="${ty+4}" font-size="12.5" font-weight="550" fill="#e9e2e6" text-anchor="${Math.abs(c)<.25?'middle':c>0?'start':'end'}">${esc(g.name)}</text>`});
+    df+=`<radialGradient id="lo${i}"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".35" stop-color="${l.color}"/><stop offset="1" stop-color="${l.color}" stop-opacity=".15"/></radialGradient>`;
+    nd+=`<g ${A({l:l.id})} class="mk hit orb" data-sel="layer" tabindex="0" role="button" aria-label="${esc(l.name)} layer" style="transform-origin:${lx}px ${ly}px"><circle cx="${lx}" cy="${ly}" r="30" fill="transparent"/><circle class="dot" cx="${lx}" cy="${ly}" r="${15+(score||0)*.9}" fill="url(#lo${i})" opacity="${.45+(score||0)*.055}" style="filter:drop-shadow(0 0 10px ${l.color})"/></g>`;
+    lb+=`<text ${A({l:l.id})} data-sel="layer" class="mk hit" x="${lx}" y="${ly+(Math.sin(a)<-.3?-32:32)}" font-size="10.5" font-weight="650" letter-spacing="1.4" fill="${l.color}" text-anchor="middle">${esc(l.name.toUpperCase())}</text>`});
+  /* faint ring linking the layers – no centre node */
+  const ring=ls.map((l,i)=>{const a=(-90+360*i/Math.max(N,1))*Math.PI/180;return`${i?'L':'M'}${cx+Math.cos(a)*96} ${cy+Math.sin(a)*96}`}).join('')+(N>2?'Z':'');
+  $('gviz').innerHTML=`<defs>${df}</defs><circle cx="${cx}" cy="${cy}" r="176" fill="none" stroke="rgba(255,255,255,.04)" stroke-dasharray="2 6"/>
+    <path d="${ring}" fill="none" stroke="rgba(255,255,255,.08)"/>${ln}${nd}${lb}`;
+  mapInfo(mapSel);if(mapSel)mapFocus(mapSel)}
+function mapStats(){const ls=layers(),gs=goals(),lsc=ls.map(l=>layerScore(l).score).filter(x=>x!=null),all=avg(lsc),on=gs.map(g=>goalScore(g).score).filter(x=>x!=null&&x>=7).length;
   const ms=gs.flatMap(g=>g.milestones||[]),hb=gs.flatMap(g=>g.habits||[]).map(id=>S.habits[id]&&{id,...S.habits[id]}).filter(h=>h&&h.kind!=='limit');
   const tick=hb.reduce((a,h)=>a+Math.min(h.target,countWeek(S.week,h.id)),0),need=hb.reduce((a,h)=>a+h.target,0);
-  $('gstat').innerHTML=`<div><div class="lbl">Life score · this week</div><div class="big num">${all==null?'–':all.toFixed(1)}<small>/ 10</small></div></div>
+  return`<div><div class="lbl">Life score · this week</div><div class="big num">${all==null?'–':all.toFixed(1)}<small>/ 10</small></div></div>
     <div class="row"><div><b class="num">${on}/${gs.length}</b><small>goals on pace</small></div><div><b class="num">${tick}/${need}</b><small>habit ticks</small></div><div><b class="num">${ms.filter(m=>m.done).length}/${ms.length}</b><small>milestones</small></div></div>
-    <div class="mute" style="font-size:13px">Bigger, brighter orbs are layers doing well. Tap a goal to edit it.</div>`}
+    <div class="mute" style="font-size:13px">Hover or tap any orb, goal or habit to explore it.</div>`}
+function mapInfo(sel){const el=$('gstat');const tk=key(today());
+  if(!sel){el.innerHTML=mapStats();el.style.removeProperty('--c');return}
+  const l=layers().find(x=>x.id===sel.l);if(!l){el.innerHTML=mapStats();return}el.style.setProperty('--c',l.color);
+  const hrow=h=>{const n=countWeek(S.week,h.id),on=done(tk,h.id);return`<div class="mi-h"><span>${esc(h.name)}</span>${pips(h)}<span class="num mute">${n}/${h.kind==='limit'?'≤':''}${h.target}</span><button class="tp ${on?'on':''} ${h.kind==='limit'?'lim':''}" data-maptick="${esc(h.id)}" aria-pressed="${on}">${on?'Done today':'Log today'}</button></div>`};
+  if(sel.type==='layer'){const lg=goals().filter(g=>g.layer===l.id),{score}=layerScore(l);
+    el.innerHTML=`<div><div class="lbl" style="color:var(--c)">Layer</div><div class="mi-t">${esc(l.name)}</div><div class="big num">${score??'–'}<small>/ ${l.target||8} target</small></div></div>
+      <div class="mi-l">${lg.map(g=>`<button class="mi-g" data-mapgo="${esc(g.id)}"><span>${esc(g.name)}</span><b class="num">${goalScore(g).score??'–'}</b></button>`).join('')||'<span class="mute">No goals yet.</span>'}</div>
+      <div class="mi-a"><button class="btn" data-mapedit="layer">Edit layer</button><button class="lnk" data-mapclear>Back to overview</button></div>`;return}
+  const g=goalOf(sel.g);if(!g){el.innerHTML=mapStats();return}const{score,why}=goalScore(g),hs=(g.habits||[]).map(id=>S.habits[id]&&{id,...S.habits[id]}).filter(Boolean),ms=g.milestones||[];
+  const show=sel.type==='habit'?hs.filter(h=>h.id===sel.h):hs;
+  el.innerHTML=`<div><div class="lbl" style="color:var(--c)">${esc(l.name)}${sel.type==='habit'?' · '+esc(g.name):''}</div>
+      <div class="mi-t">${sel.type==='habit'?esc(show[0]?.name||''):esc(g.name)}</div>${sel.type==='goal'&&g.why?`<div class="sf mute" style="font-size:18px;margin-top:2px">${esc(g.why)}</div>`:''}
+      ${sel.type==='goal'?`<div class="mute" style="font-size:13px;margin-top:8px">This week <b style="color:var(--ink)">${score??'–'}</b>${why?' · '+esc(why):''}</div>`:''}</div>
+    <div class="mi-l">${show.map(hrow).join('')||'<span class="mute">No habits yet.</span>'}</div>
+    ${sel.type==='goal'&&ms.length?`<div class="msd" style="--c:${l.color}">${ms.map(m=>`<span class="${m.done?'done':''}">${esc(m.title)}</span>`).join('')}</div>`:''}
+    <div class="mi-a"><button class="btn" data-mapedit="goal">Edit goal</button><button class="lnk" data-mapclear>Back to overview</button></div>`}
+function mapFocus(sel){const svg=$('gviz');svg.classList.toggle('focus',!!sel);
+  svg.querySelectorAll('.mk').forEach(e=>{const d=e.dataset;let on=false;
+    if(sel){if(sel.type==='layer')on=d.l===sel.l;
+      else if(sel.type==='goal')on=d.g===sel.g||(d.l===sel.l&&!d.g);
+      else on=(d.g===sel.g&&(!d.h||d.h===sel.h))||(d.l===sel.l&&!d.g)}
+    e.classList.toggle('hi',on)});
+  svg.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));
+  if(mapSel){svg.querySelectorAll(`[data-sel="${mapSel.type}"]`).forEach(e=>{const d=e.dataset;if(d.l===mapSel.l&&(d.g||'')===(mapSel.g||'')&&(d.h||'')===(mapSel.h||''))e.classList.add('sel')})}}
+const selOf=e=>{const t=e.closest?.('[data-sel]');if(!t)return null;const d=t.dataset;return{type:d.sel,l:d.l,g:d.g,h:d.h}};
+const same=(a,b)=>a&&b&&a.type===b.type&&a.l===b.l&&(a.g||'')===(b.g||'')&&(a.h||'')===(b.h||'');
+$('gviz').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||mapSel)return;const s2=selOf(e.target);mapFocus(s2);mapInfo(s2)});
+$('gviz').addEventListener('pointerleave',()=>{if(mapSel)return;mapFocus(null);mapInfo(null)});
+$('gviz').addEventListener('click',e=>{const s2=selOf(e.target);if(!s2||same(s2,mapSel)){mapSel=null;mapFocus(null);mapInfo(null);return}mapSel=s2;mapFocus(s2);mapInfo(s2)});
+$('gviz').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const s2=selOf(e.target);if(!s2)return;e.preventDefault();mapSel=same(s2,mapSel)?null:s2;mapFocus(mapSel);mapInfo(mapSel)});
+$('gstat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,cur=mapSel;
+  if(d.maptick){toggle(key(today()),d.maptick);return}
+  if(d.mapgo){mapSel={type:'goal',l:cur?.l,g:d.mapgo};mapFocus(mapSel);mapInfo(mapSel);return}
+  if('mapclear'in d){mapSel=null;mapFocus(null);mapInfo(null);return}
+  if(d.mapedit==='layer'&&cur)openEdit('layer',cur.l);
+  if(d.mapedit==='goal'&&cur?.g)openEdit('goal',cur.g)});
 function goalsPage(fromRoute){
   const ls=layers(),gs=goals();lifeMap();
   $('glist').innerHTML=ls.map((l,li)=>{const lg=gs.filter(g=>g.layer===l.id),{score}=layerScore(l);
@@ -866,8 +921,6 @@ $('glist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if('ledit'in b.dataset){openEdit('layer',lid);return}
   if(b.dataset.gopen){openEdit('goal',b.dataset.gopen);return}
   if('gadd'in b.dataset){const id=uid();saveGoals([...goals(),{id,layer:lid,name:'New goal',why:'',habits:[],metrics:[],milestones:[]}]);openEdit('goal',id,true)}});
-$('gviz').addEventListener('click',e=>{const g=e.target.closest('[data-gopen]');if(g)openEdit('goal',g.dataset.gopen)});
-$('gviz').addEventListener('keydown',e=>{const g=e.target.closest('[data-gopen]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openEdit('goal',g.dataset.gopen)}});
 $('gun').addEventListener('change',e=>{const h=e.target.dataset.hto,gid=e.target.value;if(!h||!gid)return;updGoal(gid,g=>(g.habits=[...new Set([...(g.habits||[]),h])],g))});
 $('lnew').onclick=()=>{const ls=layers(),id=uid();saveLayers([...ls,{id,name:'New layer',color:SWATCH[ls.length%SWATCH.length],target:7}]);openEdit('layer',id,true)};
 
