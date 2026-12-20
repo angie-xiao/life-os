@@ -92,7 +92,6 @@ main{padding:clamp(28px,4vw,48px) clamp(16px,3.5vw,44px) 120px;max-width:1400px;
   <nav class="top" id="nav">
     <a class="nl" href="#todo" data-r="todo">To-do</a>
     <a class="nl" href="#habits" data-r="habits">Routine</a>
-    <a class="nl" href="#goals" data-r="goals">Goals</a>
     <a class="nl" href="#finance" data-r="finance">Money</a>
     <a class="nl" href="#airbnb" data-r="airbnb">Airbnb</a>
     <a class="nl" href="#career" data-r="career">Career</a>
@@ -107,7 +106,6 @@ main{padding:clamp(28px,4vw,48px) clamp(16px,3.5vw,44px) 120px;max-width:1400px;
   <a href="#todo" data-r="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>To-do</a>
   <a href="#habits" data-r="habits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>Today</a>
   <button id="kopen2" aria-label="Quick log or add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>Quick</button>
-  <a href="#goals" data-r="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20 10 9l4 6 2-3 4 8z"/></svg>Goals</a>
 </nav>
 <main id="main">
 
@@ -252,12 +250,7 @@ main{padding:clamp(28px,4vw,48px) clamp(16px,3.5vw,44px) 120px;max-width:1400px;
     <div class="wk"><button id="prev" aria-label="Previous week">‹</button><span id="wklbl" class="num"></span><button id="next" aria-label="Next week">›</button></div>
   </div>
   <div class="bento">
-    <article class="card s7 rise" style="--i:0"><div class="today" id="today"></div></article>
-    <article class="card s5 rise" style="--i:1">
-      <div class="chd"><div><div class="lbl">Life layers · this week</div><h2>Where you <span class="sf">are</span></h2></div><a class="lnk" href="#goals" style="text-decoration:none">Edit goals ›</a></div>
-      <div class="life"><svg id="lflower" viewBox="0 0 240 240" role="img" aria-label="Chart of life"></svg><div id="lbars"></div></div>
-      <div class="mute" style="font-size:12px">Filled: this week · dotted: target. Drag the white line to set a target.</div>
-    </article>
+    <article class="card s12 gmap rise" style="--i:0"><div class="mapw"><div class="lbl">Life map · this week</div><svg id="gviz" viewBox="0 0 760 470" role="img" aria-label="Life map: layers, goals and habits"></svg></div><div class="gstat" id="gstat"></div></article>
     <article class="card s12 rise" style="--i:2" id="checkin"></article>
     <div class="s12" style="display:contents" id="tiles"></div>
     <article class="card s7 rise" style="--i:8;display:flex;flex-direction:column">
@@ -283,9 +276,10 @@ main{padding:clamp(28px,4vw,48px) clamp(16px,3.5vw,44px) 120px;max-width:1400px;
 .soon p{font-size:17px;color:var(--mute)}
 </style>
 <style>
-.gmap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center;margin-bottom:clamp(14px,1.6vw,20px);overflow:hidden;
+.gmap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start;overflow:hidden;
  background:radial-gradient(600px 320px at 30% 50%,rgba(201,212,255,.07),transparent 70%),var(--panel)}
-@media(max-width:900px){.gmap{grid-template-columns:1fr}}
+@media(max-width:900px){.gmap{grid-template-columns:1fr}#gstat{order:-1}}
+.mapw{display:grid;gap:6px;align-self:start;position:sticky;top:90px}
 #gviz{width:100%;height:auto;display:block;overflow:visible}
 #gviz .gn{cursor:pointer}#gviz .gn:hover circle{stroke-width:2.5}
 #gviz text{font-family:Geist,system-ui,sans-serif}
@@ -313,7 +307,17 @@ main{padding:clamp(28px,4vw,48px) clamp(16px,3.5vw,44px) 120px;max-width:1400px;
 .gstat .row b{display:block;font-size:22px;font-weight:650;letter-spacing:-.03em}.gstat .row small{font-size:11.5px;color:var(--mute)}
 .gtree{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,1.6vw,20px);align-items:start}
 @media(max-width:900px){.gtree{grid-template-columns:1fr}}
-@media(min-width:901px){.gtree{display:none}.gmap{min-height:520px}}
+@media(min-width:901px){.gmap{min-height:520px}}
+.gstat{align-self:start}
+.tsum{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--mute);margin-top:8px}
+.tsum span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:6px;box-shadow:0 0 8px var(--c)}
+.tsum b{color:var(--ink);font-weight:600}
+.tgo{display:flex;align-items:baseline;gap:8px;width:100%;border:0;background:transparent;padding:0;margin:16px 0 7px;text-align:left;font-size:12.5px;color:var(--mute)}
+.tgo b{font-size:10.5px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--c)}
+.tgo em{font-style:normal;margin-left:auto;color:var(--dim);font-size:12px}
+.tgo:hover span{color:var(--ink)}
+.pfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--dim)}
+.pfoot select{border:1px dashed var(--line2);background:transparent;border-radius:999px;padding:5px 10px;font-size:12.5px;color:var(--mute)}
 .ly{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);padding:clamp(18px,2vw,26px);scroll-margin-top:90px;
  background:radial-gradient(420px 220px at 100% 0%,color-mix(in srgb,var(--c) 14%,transparent),transparent 70%),var(--panel);transition:border-color .3s}
 .ly:hover{border-color:color-mix(in srgb,var(--c) 30%,var(--line))}
@@ -385,15 +389,6 @@ main{padding:clamp(28px,4vw,48px) clamp(16px,3.5vw,44px) 120px;max-width:1400px;
 .tg2{display:flex;align-items:baseline;gap:8px;margin:14px 0 6px;font-size:12px;color:var(--mute)}
 .tg2 b{font-size:10.5px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--c)}
 </style>
-<section id="pg-goals" hidden>
-  <div class="ph">
-    <div><div class="lbl">Life → goals → habits</div><h1>Your <span class="sf">life map</span></h1><p>Layers hold goals. Goals are fed by daily habits.</p></div>
-    <button class="btn" id="lnew">+ Layer</button>
-  </div>
-  <article class="card gmap rise"><svg id="gviz" viewBox="0 0 760 470" role="img" aria-label="Life map: layers, goals and habits"></svg><div class="gstat" id="gstat"></div></article>
-  <div class="gtree" id="glist"></div>
-  <div class="gun" id="gun"></div>
-</section>
 <div class="dr" id="gdr" hidden><div class="sh gp" role="dialog" aria-modal="true" aria-label="Edit" id="gdrs"></div></div>
 <section id="pg-setup" class="soon" hidden>
   <h1>Connect <span class="sf">your data</span></h1>
@@ -570,7 +565,7 @@ async function boot(){
   }catch(e){console.error(e);setStatus(e.message==='auth'?'Token rejected – reconnect':'Offline – reload to retry')}}
 
 /* ---------- setup ---------- */
-function showSetup(){['pg-habits','pg-soon','pg-todo','pg-goals'].forEach(i=>$(i).hidden=true);$('pg-setup').hidden=false}
+function showSetup(){['pg-habits','pg-soon','pg-todo'].forEach(i=>$(i).hidden=true);$('pg-setup').hidden=false}
 $('setupf').addEventListener('submit',async e=>{e.preventDefault();
   const c={owner:$('s-owner').value.trim(),repo:$('s-repo').value.trim(),token:$('s-token').value.trim()};$('s-msg').textContent='Checking…';
   try{const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}`,{cache:'no-store',headers:{Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json'}});
@@ -623,17 +618,16 @@ const SOON={
   finance:['Money','Zero-based budget, safe-to-spend per week, recurring charges to cut or keep.'],
   airbnb:['Airbnb · Mérida','Renovation board, critical next steps and the Casa ledger in one place.'],
   career:['Career','Job search pipeline: roles scored, status from resume ready to interviewing.']};
-function route(){let r=(location.hash||'#todo').slice(1).split('/')[0];if(['health','trends'].includes(r))r='habits';return r}
+function route(){let r=(location.hash||'#todo').slice(1).split('/')[0];if(['health','trends','goals'].includes(r))r='habits';return r}
 function render(){
   const r=route();
   document.querySelectorAll('[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===r));
   brief();
   if(!cfg){showSetup();return}
-  $('pg-setup').hidden=true;$('pg-todo').hidden=r!=='todo';$('pg-habits').hidden=r!=='habits';$('pg-goals').hidden=r!=='goals';$('pg-soon').hidden=!SOON[r];
+  $('pg-setup').hidden=true;$('pg-todo').hidden=r!=='todo';$('pg-habits').hidden=r!=='habits';$('pg-soon').hidden=!SOON[r];
   if(SOON[r]){$('soon-h').textContent=SOON[r][0];$('soon-p').textContent=SOON[r][1];return}
   if(r==='todo')return todo();
-  if(r==='goals'){goalsPage(S.routed);S.routed=false;return}
-  habits();
+  habits();S.routed=false;
 }
 
 /* ---------- briefing line ---------- */
@@ -666,22 +660,6 @@ function habits(){
   const sel=S.sel,si=keys.indexOf(sel),sd=parse(sel),dd=S.days[sel]||{};
   const hT=builds.filter(h=>done(sel,h.id)).length;
   const rH=builds.length?hT/builds.length:0,rS=dd.sleep!=null?Math.min(1,dd.sleep/st.sleepGoal):0,rA=dd.active!=null?Math.min(1,dd.active/st.activeGoal):0;
-  const ring=(r,f,c)=>{const L=2*Math.PI*r;return`<circle cx="100" cy="100" r="${r}" fill="none" stroke="${c}" stroke-opacity=".12" stroke-width="13"/><circle class="f" cx="100" cy="100" r="${r}" fill="none" stroke="${c}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L*(1-f)}" style="filter:drop-shadow(0 0 6px ${c})"/>`};
-  const grp=(t,arr)=>arr.length?`${t}<div class="tps">${arr.map(h=>{const on=done(sel,h.id),lim=h.kind==='limit';
-      return`<button class="tp ${on?'on':''} ${lim?'lim':''}" data-k="${sel}" data-h="${esc(h.id)}" aria-pressed="${on}">${esc(h.name)}${lim?' ≤'+h.target:''}</button>`}).join('')}</div>`:'';
-  const todayGroups=(hs,sel)=>{const seen=new Set();let out='';
-    goals().forEach(g=>{const l=layerOf(g),arr=(g.habits||[]).map(id=>hs.find(h=>h.id===id)).filter(h=>h&&!seen.has(h.id));arr.forEach(h=>seen.add(h.id));
-      if(arr.length)out+=grp(`<div class="tg2" style="--c:${l.color}"><b>${esc(l.name)}</b>${esc(g.name)}</div>`,arr)});
-    const rest=hs.filter(h=>!seen.has(h.id));if(rest.length)out+=grp(`<div class="tg2" style="--c:var(--mute)"><b>Other</b></div>`,rest);return out};
-  $('today').innerHTML=hs.length?`<div class="rings"><svg viewBox="0 0 200 200">${ring(88,rH,'#c9d4ff')}${ring(70,rS,'#c4b5fd')}${ring(52,rA,'#8fe3c0')}</svg>
-      <div class="c"><b class="num">${hT}/${builds.length}</b><small>habits ${sel===tk?'today':DAY[si]}</small></div></div>
-    <div>
-      <div class="lbl">${sel===tk?'Today':'Logging'} · ${DAYL[si]} ${sd.getDate()} ${MON[sd.getMonth()]}</div>
-      <div class="rleg" style="margin-top:8px"><span style="--c:#c9d4ff">Habits <b>${hT}/${builds.length}</b></span><span style="--c:#c4b5fd">Sleep <b>${dd.sleep!=null?dd.sleep+' h':'–'}</b></span><span style="--c:#8fe3c0">Active <b>${dd.active!=null?dd.active+' kcal':'–'}</b></span></div>
-      ${todayGroups(hs,sel)}
-      <div class="dchs">${keys.map((k,i)=>`<button class="dch ${k===sel?'sel':''} ${builds.some(h=>done(k,h.id))?'has':''}" data-sel="${k}" ${k>tk?'disabled':''} aria-label="Log ${DAYL[i]}">${DAY[i][0]}</button>`).join('')}<small>tap a day to back-fill</small></div>
-    </div>`:`<div><h2>No habits yet</h2><p class="mute">Add the habits you want to track.</p><button class="btn pri" id="starter">Add a habit</button></div>`;
-  if($('starter'))$('starter').onclick=()=>{$('manage').click();$('madd').click()};
   checkin();tiles();
   /* habits this week */
   $('hgot').textContent=`${builds.filter(h=>countWeek(m,h.id)>=h.target).length}/${builds.length}`;
@@ -696,7 +674,8 @@ function habits(){
   else{const c=cand[0],dt=done(tk,c.h.id),others=cand.slice(1,3).map(x=>`${esc(x.h.name)} ${x.need} more`).join(' · ');
     $('love').innerHTML=`<div><div class="lbl">Needs some love</div><b>${esc(c.h.name)} · ${c.n} → ${c.h.target}</b><small>${c.need} more in ${c.free} day${c.free===1?'':'s'}${others?' · also '+others:''}</small></div>
       <button class="btn pri" data-love="${esc(c.h.id)}" ${dt?'disabled':''}>${dt?'Done today ✓':'Done it today'}</button>`}
-  life();heat(hs);win();
+  lifeMap();heat(hs);win();
+  if(S.routed){const id=location.hash.split('/')[1];if(id&&goalOf(id))openEdit('goal',id)}
 }
 function tiles(){
   const st=S.settings,tk=key(today()),d0=S.days[tk]||{};
@@ -814,16 +793,6 @@ const updGoal=(id,fn)=>saveGoals(goals().map(g=>g.id===id?fn(JSON.parse(JSON.str
 const updLayer=(id,fn)=>saveLayers(layers().map(l=>l.id===id?fn({...l}):l));
 const mini=(sc,t)=>`<span class="mini"><b style="width:${(sc||0)*10}%"></b><i style="left:${(t||8)*10}%"></i></span>`;
 
-/* chart of life = layers */
-function life(){
-  const as=layers(),cx=120,cy=120,R=96,N=as.length;let g='';
-  as.forEach((a,i)=>{const ang=(-90+360*i/Math.max(N,1))*Math.PI/180,{score}=layerScore(a),rt=R*.62*(a.target||8)/10,rs=R*.62*(score||0)/10,off=N===1?0:1;
-    g+=`<circle cx="${cx+Math.cos(ang)*rt*off}" cy="${cy+Math.sin(ang)*rt*off}" r="${rt}" fill="none" stroke="${a.color}" stroke-opacity=".6" stroke-dasharray="3 5"/>`;
-    if(score)g+=`<circle cx="${cx+Math.cos(ang)*rs*off}" cy="${cy+Math.sin(ang)*rs*off}" r="${rs}" fill="${a.color}" fill-opacity=".26" stroke="${a.color}" stroke-opacity=".85"/>`});
-  $('lflower').innerHTML=`<defs><radialGradient id="lg"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#e9e4ff" stop-opacity=".8"/><stop offset="1" stop-color="#c9d4ff" stop-opacity="0"/></radialGradient></defs><g style="mix-blend-mode:screen">${g}</g><circle cx="${cx}" cy="${cy}" r="16" fill="url(#lg)"/>`;
-  $('lbars').innerHTML=as.map(a=>{const{score,why}=layerScore(a);return`<div class="ar" style="--c:${a.color}"><a class="n" href="#goals/${esc(a.id)}">${esc(a.name)}</a><span class="v num">${score??'–'}<small> / ${a.target||8}</small></span>
-    <span class="tr" data-area="${esc(a.id)}" role="slider" aria-label="${esc(a.name)} target" aria-valuemin="1" aria-valuemax="10" aria-valuenow="${a.target||8}" tabindex="0"><b style="width:${(score||0)*10}%"></b><i style="left:${(a.target||8)*10}%"></i></span>
-    <span class="why">${why||'Add a goal to score this layer'}</span></div>`}).join('')}
 function setTarget(id,v){updLayer(id,l=>(l.target=Math.max(1,Math.min(10,Math.round(v*2)/2)),l))}
 document.addEventListener('pointerdown',e=>{const tr=e.target.closest('.tr[data-area]');if(!tr)return;e.preventDefault();tr.setPointerCapture(e.pointerId);
   const id=tr.dataset.area;const mv=ev=>{const r=tr.getBoundingClientRect();const v=10*(ev.clientX-r.left)/r.width;tr.querySelector('i').style.left=Math.max(10,Math.min(100,Math.round(v*2)/2*10))+'%';tr._v=v};
@@ -858,28 +827,38 @@ function lifeMap(){const ls=layers(),gs=goals(),W=760,H=470,cx=W/2,cy=H/2,N=ls.l
   $('gviz').innerHTML=`<defs>${df}</defs><circle cx="${cx}" cy="${cy}" r="176" fill="none" stroke="rgba(255,255,255,.04)" stroke-dasharray="2 6"/>
     <path d="${ring}" fill="none" stroke="rgba(255,255,255,.08)"/>${ln}${nd}${lb}`;
   mapInfo(mapSel);if(mapSel)mapFocus(mapSel)}
-function mapStats(){const ls=layers(),gs=goals(),lsc=ls.map(l=>layerScore(l).score).filter(x=>x!=null),all=avg(lsc),on=gs.map(g=>goalScore(g).score).filter(x=>x!=null&&x>=7).length;
-  const ms=gs.flatMap(g=>g.milestones||[]),hb=gs.flatMap(g=>g.habits||[]).map(id=>S.habits[id]&&{id,...S.habits[id]}).filter(h=>h&&h.kind!=='limit');
-  const tick=hb.reduce((a,h)=>a+Math.min(h.target,countWeek(S.week,h.id)),0),need=hb.reduce((a,h)=>a+h.target,0);
-  return`<div><div class="lbl">Life score · this week</div><div class="big num">${all==null?'–':all.toFixed(1)}<small>/ 10</small></div></div>
-    <div class="row"><div><b class="num">${on}/${gs.length}</b><small>goals on pace</small></div><div><b class="num">${tick}/${need}</b><small>habit ticks</small></div><div><b class="num">${ms.filter(m=>m.done).length}/${ms.length}</b><small>milestones</small></div></div>
-    <div class="mute" style="font-size:13px">Hover or tap a layer, goal or habit to explore it. Tap a layer to add goals.</div>`}
-function mapInfo(sel){const el=$('gstat');const tk=key(today());
-  if(!sel){el.innerHTML=mapStats();el.style.removeProperty('--c');return}
-  const l=layers().find(x=>x.id===sel.l);if(!l){el.innerHTML=mapStats();return}el.style.setProperty('--c',l.color);
-  const hrow=h=>{const n=countWeek(S.week,h.id),on=done(tk,h.id);return`<div class="mi-h"><span>${esc(h.name)}</span>${pips(h)}<span class="num mute">${n}/${h.kind==='limit'?'≤':''}${h.target}</span><button class="tp ${on?'on':''} ${h.kind==='limit'?'lim':''}" data-maptick="${esc(h.id)}" aria-pressed="${on}">${on?'Done today':'Log today'}</button></div>`};
+function tpill(h,k){const on=done(k,h.id),lim=h.kind==='limit';return`<button class="tp ${on?'on':''} ${lim?'lim':''}" data-k="${k}" data-h="${esc(h.id)}" aria-pressed="${on}">${esc(h.name)}${lim?' ≤'+h.target:''}</button>`}
+function mapInfo(sel){const el=$('gstat'),tk=key(today()),k=S.sel||tk,kd=parse(k),dd=S.days[k]||{},st=S.settings,hs=list(),keys=weekKeys(S.week);
+  const daysel=`<div class="dchs">${keys.map((x,i)=>`<button class="dch ${x===k?'sel':''} ${hs.some(h=>done(x,h.id))?'has':''}" data-sel="${x}" ${x>tk?'disabled':''} aria-label="Log ${DAYL[i]}">${DAY[i][0]}</button>`).join('')}<small>tap a day to back-fill</small></div>`;
+  const dlbl=`${k===tk?'Today':'Logging'} · ${DAYL[(kd.getDay()+6)%7]} ${kd.getDate()} ${MON[kd.getMonth()]}`;
+  const l=sel&&layers().find(x=>x.id===sel.l);
+  if(!sel||!l){el.style.removeProperty('--c');
+    if(!hs.length){el.innerHTML=`<div><h2>No habits yet</h2><p class="mute">Add the daily habits you want to track.</p><button class="btn pri" data-mapnewhabit>Add a habit</button></div>`;return}
+    const b=hs.filter(h=>h.kind!=='limit'),hT=b.filter(h=>done(k,h.id)).length,lsc=layers().map(x=>layerScore(x).score).filter(x=>x!=null),all=avg(lsc);
+    const seen=new Set();let grp='';
+    goals().forEach(g=>{const gl=layerOf(g),arr=(g.habits||[]).map(id=>hs.find(h=>h.id===id)).filter(h=>h&&!seen.has(h.id));arr.forEach(h=>seen.add(h.id));
+      if(arr.length)grp+=`<button class="tgo" style="--c:${gl.color}" data-mapgo="${esc(g.id)}" data-l="${esc(g.layer)}"><b>${esc(gl.name)}</b><span>${esc(g.name)}</span><em class="num">${goalScore(g).score??'–'}</em></button><div class="tps">${arr.map(h=>tpill(h,k)).join('')}</div>`});
+    const rest=hs.filter(h=>!seen.has(h.id));
+    if(rest.length)grp+=`<div class="tgo" style="--c:var(--mute)"><b>Not in a goal</b></div><div class="tps">${rest.map(h=>tpill(h,k)).join('')}</div>`;
+    el.innerHTML=`<div><div class="lbl">${dlbl}</div>
+      <div class="tsum"><span style="--c:#c9d4ff">Habits <b class="num">${hT}/${b.length}</b></span><span style="--c:#c4b5fd">Sleep <b>${dd.sleep!=null?dd.sleep+' h':'–'}</b></span><span style="--c:#8fe3c0">Active <b>${dd.active!=null?dd.active+' kcal':'–'}</b></span><span style="--c:#f6c97a">Life score <b class="num">${all==null?'–':all.toFixed(1)}</b></span></div></div>
+      <div>${grp}</div>${daysel}
+      <div class="pfoot">${rest.length?`<span>Assign:</span>${rest.map(h=>`<select data-hto="${esc(h.id)}" aria-label="Add ${esc(h.name)} to a goal"><option value="">${esc(h.name)} →</option>${goals().map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select>`).join('')}`:'<span>Tap a goal or layer on the map to focus it.</span>'}
+        <button class="lnk" data-mapnewlayer style="margin-left:auto">+ Layer</button></div>`;return}
+  el.style.setProperty('--c',l.color);
+  const back=`<button class="lnk" data-mapclear>← Today</button>`;
   if(sel.type==='layer'){const lg=goals().filter(g=>g.layer===l.id),{score}=layerScore(l);
     el.innerHTML=`<div><div class="lbl" style="color:var(--c)">Layer</div><div class="mi-t">${esc(l.name)}</div><div class="big num">${score??'–'}<small>/ ${l.target||8} target</small></div></div>
       <div class="mi-l">${lg.map(g=>`<button class="mi-g" data-mapgo="${esc(g.id)}"><span>${esc(g.name)}</span><b class="num">${goalScore(g).score??'–'}</b></button>`).join('')||'<span class="mute">No goals yet.</span>'}</div>
-      <div class="mi-a"><button class="btn pri" data-mapadd>+ Goal</button><button class="btn" data-mapedit="layer">Edit layer</button><button class="lnk" data-mapclear>Back to overview</button></div>`;return}
-  const g=goalOf(sel.g);if(!g){el.innerHTML=mapStats();return}const{score,why}=goalScore(g),hs=(g.habits||[]).map(id=>S.habits[id]&&{id,...S.habits[id]}).filter(Boolean),ms=g.milestones||[];
-  const show=sel.type==='habit'?hs.filter(h=>h.id===sel.h):hs;
+      <div class="mi-a"><button class="btn pri" data-mapadd>+ Goal</button><button class="btn" data-mapedit="layer">Edit layer</button>${back}</div>`;return}
+  const g=goalOf(sel.g);if(!g){mapInfo(null);return}const{score,why}=goalScore(g),gh=(g.habits||[]).map(id=>S.habits[id]&&{id,...S.habits[id]}).filter(Boolean),ms=g.milestones||[];
+  const show=sel.type==='habit'?gh.filter(h=>h.id===sel.h):gh;
   el.innerHTML=`<div><div class="lbl" style="color:var(--c)">${esc(l.name)}${sel.type==='habit'?' · '+esc(g.name):''}</div>
       <div class="mi-t">${sel.type==='habit'?esc(show[0]?.name||''):esc(g.name)}</div>${sel.type==='goal'&&g.why?`<div class="sf mute" style="font-size:18px;margin-top:2px">${esc(g.why)}</div>`:''}
-      ${sel.type==='goal'?`<div class="mute" style="font-size:13px;margin-top:8px">This week <b style="color:var(--ink)">${score??'–'}</b>${why?' · '+esc(why):''}</div>`:''}</div>
-    <div class="mi-l">${show.map(hrow).join('')||'<span class="mute">No habits yet.</span>'}</div>
-    ${sel.type==='goal'&&ms.length?`<div class="msd" style="--c:${l.color}">${ms.map(m=>`<span class="${m.done?'done':''}">${esc(m.title)}</span>`).join('')}</div>`:''}
-    <div class="mi-a"><button class="btn" data-mapedit="goal">Edit goal</button><button class="lnk" data-mapclear>Back to overview</button></div>`}
+      <div class="mute" style="font-size:13px;margin-top:8px">This week <b style="color:var(--ink)">${score??'–'}</b>${why?' · '+esc(why):''}</div></div>
+    <div><div class="lbl" style="margin-bottom:8px">${dlbl}</div><div class="mi-l">${show.map(h=>{const n=countWeek(S.week,h.id);return`<div class="mi-h"><span>${esc(h.name)}</span>${pips(h)}<span class="num mute">${n}/${h.kind==='limit'?'≤':''}${h.target}</span>${tpill({...h,name:done(k,h.id)?'Done':'Log'},k)}</div>`}).join('')||'<span class="mute">No habits yet – add the daily actions that move this goal.</span>'}</div></div>
+    ${ms.length?`<div class="msd" style="--c:${l.color}">${ms.map(m=>`<span class="${m.done?'done':''}">${esc(m.title)}</span>`).join('')}</div>`:''}
+    <div class="mi-a"><button class="btn" data-mapedit="goal">Edit goal</button>${back}</div>`}
 function mapFocus(sel){const svg=$('gviz');svg.classList.toggle('focus',!!sel);
   svg.querySelectorAll('.mk').forEach(e=>{const d=e.dataset;let on=false;
     if(sel){if(sel.type==='layer')on=d.l===sel.l;
@@ -895,37 +874,14 @@ $('gviz').addEventListener('pointerleave',()=>{if(mapSel)return;mapFocus(null);m
 $('gviz').addEventListener('click',e=>{const s2=selOf(e.target);if(!s2||same(s2,mapSel)){mapSel=null;mapFocus(null);mapInfo(null);return}mapSel=s2;mapFocus(s2);mapInfo(s2)});
 $('gviz').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const s2=selOf(e.target);if(!s2)return;e.preventDefault();mapSel=same(s2,mapSel)?null:s2;mapFocus(mapSel);mapInfo(mapSel)});
 $('gstat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,cur=mapSel;
-  if(d.maptick){toggle(key(today()),d.maptick);return}
-  if(d.mapgo){mapSel={type:'goal',l:cur?.l,g:d.mapgo};mapFocus(mapSel);mapInfo(mapSel);return}
+  if(d.mapgo){mapSel={type:'goal',l:d.l||cur?.l||goalOf(d.mapgo)?.layer,g:d.mapgo};mapFocus(mapSel);mapInfo(mapSel);return}
   if('mapclear'in d){mapSel=null;mapFocus(null);mapInfo(null);return}
+  if('mapnewlayer'in d){const ls=layers(),id=uid();saveLayers([...ls,{id,name:'New layer',color:SWATCH[ls.length%SWATCH.length],target:7}]);openEdit('layer',id,true);return}
+  if('mapnewhabit'in d){$('manage').click();$('madd').click();return}
   if('mapadd'in d&&cur){const id=uid();saveGoals([...goals(),{id,layer:cur.l,name:'New goal',why:'',habits:[],metrics:[],milestones:[]}]);openEdit('goal',id,true);return}
   if(d.mapedit==='layer'&&cur)openEdit('layer',cur.l);
   if(d.mapedit==='goal'&&cur?.g)openEdit('goal',cur.g)});
-function goalsPage(fromRoute){
-  const ls=layers(),gs=goals();lifeMap();
-  $('glist').innerHTML=ls.map((l,li)=>{const lg=gs.filter(g=>g.layer===l.id),{score}=layerScore(l);
-    return`<section class="ly rise" style="--c:${l.color};--i:${li}" id="g-${esc(l.id)}" data-l="${esc(l.id)}">
-      <div class="lyh"><div class="lring">${lring(score,l.target,l.color)}<span class="num">${score??'–'}</span></div>
-        <button class="lyn" data-ledit aria-label="Edit layer ${esc(l.name)}"><span class="lbl">Layer ${String(li+1).padStart(2,'0')}</span><b>${esc(l.name)}</b></button>
-        <span class="lyx">target ${l.target||8}<br>${lg.length} goal${lg.length===1?'':'s'}</span></div>
-      ${lg.map(g=>{const sc=goalScore(g).score,ms=g.milestones||[],open=goalTasks(g).filter(t=>!t.done).length;
-        const hs=(g.habits||[]).map(id=>S.habits[id]&&{id,...S.habits[id]}).filter(Boolean);
-        return`<button class="gr" data-gopen="${esc(g.id)}"><span class="grn"><b>${esc(g.name)}</b>${g.why?`<small>${esc(g.why)}</small>`:''}</span>
-          <span class="grs num">${sc??'–'}<small>${open?`${open} to-do${open===1?'':'s'}`:'this week'}</small></span>
-          ${hs.length?`<span class="hcs">${hs.map(h=>`<span class="hc">${esc(h.name)}${pips(h)}</span>`).join('')}</span>`:''}
-          ${ms.length?`<span class="msd">${ms.map(m=>`<span class="${m.done?'done':''}">${esc(m.title)}</span>`).join('')}</span>`:''}
-          <span class="gbar"><b style="width:${(sc||0)*10}%"></b></span></button>`}).join('')}
-      <button class="gplus" data-gadd>+ Goal</button></section>`}).join('');
-  const linked=new Set(gs.flatMap(g=>g.habits||[])),un=list().filter(h=>!linked.has(h.id));
-  $('gun').innerHTML=un.length?`<span>Not in a goal:</span>${un.map(h=>`<select data-hto="${esc(h.id)}" aria-label="Add ${esc(h.name)} to a goal"><option value="">${esc(h.name)} →</option>${gs.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select>`).join('')}`:'';
-  if(fromRoute){const id=location.hash.split('/')[1]||'';if(id&&goalOf(id)){openEdit('goal',id)}else{const el=id&&$('g-'+id);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}}}}
-$('glist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const ly=b.closest('[data-l]'),lid=ly?.dataset.l;
-  if('ledit'in b.dataset){openEdit('layer',lid);return}
-  if(b.dataset.gopen){openEdit('goal',b.dataset.gopen);return}
-  if('gadd'in b.dataset){const id=uid();saveGoals([...goals(),{id,layer:lid,name:'New goal',why:'',habits:[],metrics:[],milestones:[]}]);openEdit('goal',id,true)}});
-$('gun').addEventListener('change',e=>{const h=e.target.dataset.hto,gid=e.target.value;if(!h||!gid)return;updGoal(gid,g=>(g.habits=[...new Set([...(g.habits||[]),h])],g))});
-$('lnew').onclick=()=>{const ls=layers(),id=uid();saveLayers([...ls,{id,name:'New layer',color:SWATCH[ls.length%SWATCH.length],target:7}]);openEdit('layer',id,true)};
-
+$('gstat').addEventListener('change',e=>{const h=e.target.dataset.hto,gid=e.target.value;if(!h||!gid)return;updGoal(gid,g=>(g.habits=[...new Set([...(g.habits||[]),h])],g))});
 /* edit panel (one place to change things) */
 let gFocus=null;
 function openEdit(kind,id,fresh){S.gEdit={kind,id};drawEdit();$('gdr').hidden=false;if(fresh){const n=$('gdrs').querySelector('.gname');n?.focus();n?.select()}}
@@ -1106,14 +1062,14 @@ function openTask(id){const t=S.todos[id];if(!t)return;tEdit=id;
 function saveTask(){if(!tEdit||!S.todos[tEdit])return;const t={...S.todos[tEdit]};const title=$('t-title').value.trim();if(title)t.title=title;
   t.col=$('t-col').value;t.area=$('t-area').value;if($('t-due').value)t.due=$('t-due').value;else delete t.due;
   const gid=$('t-goal').value;if(gid){if(t.goal!==gid)delete t.milestone;t.goal=gid;const mid=$('t-ms').value;if(mid&&(goalOf(gid).milestones||[]).some(m=>m.id===mid))t.milestone=mid;else delete t.milestone}else{delete t.goal;delete t.milestone}
-  if($('t-notes').value.trim())t.notes=$('t-notes').value;else delete t.notes;putDoc('todos',tEdit,t);todo();if(route()==='goals')goalsPage();if(S.gEdit)drawEdit()}
+  if($('t-notes').value.trim())t.notes=$('t-notes').value;else delete t.notes;putDoc('todos',tEdit,t);todo();if(S.gEdit)drawEdit()}
 const closeTask=()=>{$('tov').hidden=true;tEdit=null};
-function doneTask(id){const t=S.todos[id];if(!t)return;putDoc('todos',id,{...t,done:true,doneAt:key(today())});todo();brief();if(route()==='goals')goalsPage();if(S.gEdit)drawEdit()}
+function doneTask(id){const t=S.todos[id];if(!t)return;putDoc('todos',id,{...t,done:true,doneAt:key(today())});todo();brief();if(S.gEdit)drawEdit()}
 $('t-goal').addEventListener('change',()=>fillGoalSel($('t-goal').value,null));
 ['t-title','t-col','t-area','t-due','t-notes','t-goal','t-ms'].forEach(i=>$(i).addEventListener('change',saveTask));
 $('t-close').onclick=()=>{saveTask();closeTask()};
 $('t-done').onclick=()=>{saveTask();doneTask(tEdit);closeTask()};
-$('t-del').onclick=()=>{const b=$('t-del');if(!b.dataset.arm){b.dataset.arm=1;b.classList.add('arm');b.textContent='Tap again to delete';setTimeout(()=>{delete b.dataset.arm;b.classList.remove('arm');b.textContent='Delete'},3000);return}delDoc('todos',tEdit);closeTask();todo();brief();if(route()==='goals')goalsPage();if(S.gEdit)drawEdit()};
+$('t-del').onclick=()=>{const b=$('t-del');if(!b.dataset.arm){b.dataset.arm=1;b.classList.add('arm');b.textContent='Tap again to delete';setTimeout(()=>{delete b.dataset.arm;b.classList.remove('arm');b.textContent='Delete'},3000);return}delDoc('todos',tEdit);closeTask();todo();brief();if(S.gEdit)drawEdit()};
 $('tov').addEventListener('click',e=>{if(e.target.id==='tov'){saveTask();closeTask()}});
 $('tnew').onclick=()=>{const tc=tdyCol();openAdd(TCOLS.some(([c])=>c===tc)?tc:'standing')};
 $('kb').addEventListener('click',e=>{const d=e.target.closest('[data-done]');if(d){e.stopPropagation();d.textContent='✓';d.style.background='var(--c)';setTimeout(()=>doneTask(d.dataset.done),250);return}
@@ -1155,7 +1111,7 @@ function qparse(q){let col=null,area=null;const words=q.split(/\s+/).filter(w=>{
 function qbuild(){const q=$('qin').value.trim(),ql=q.toLowerCase(),tk=key(today()),items=[];
   list().forEach(h=>{if(!ql||h.name.toLowerCase().includes(ql.replace(/^log\s+/,''))){const d=done(tk,h.id);items.push({t:`${d?'Undo':'Log'} ${h.name} today`,s:'habit',run:()=>toggle(tk,h.id)})}});
   Object.entries(MET).forEach(([m,M])=>{if(ql&&M.label.toLowerCase().includes(ql))items.push({t:`Open ${M.label} details`,s:'health',run:()=>{location.hash='#habits';setTimeout(()=>openMet(m),60)}})});
-  [['To-do','#todo'],['Routine','#habits'],['Goals','#goals']].forEach(([l,h])=>{if(!ql||l.toLowerCase().includes(ql))items.push({t:`Go to ${l}`,s:'page',run:()=>{location.hash=h}})});
+  [['To-do','#todo'],['Routine','#habits']].forEach(([l,h])=>{if(!ql||l.toLowerCase().includes(ql))items.push({t:`Go to ${l}`,s:'page',run:()=>{location.hash=h}})});
   goals().forEach(g=>{if(ql&&g.name.toLowerCase().includes(ql))items.push({t:`Open goal: ${g.name}`,s:layerOf(g).name,run:()=>{location.hash='#goals/'+g.id}})});
   if(!ql||'sync phone'.includes(ql))items.push({t:'Sync phone data now',s:'health',run:syncPhone});
   if(q){const p=qparse(q);if(p.title){const col=TCOLS.find(c=>c[0]===p.col)[1],ar=TAREAS.find(a=>a[0]===p.area)[1];
