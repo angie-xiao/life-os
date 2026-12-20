@@ -1095,7 +1095,7 @@ function mapInfo(sel){const box=$('gstat'),el={style:box.style,set innerHTML(h){
     el.innerHTML=`<div><div class="phd"><div class="lbl">${E?'Editing habits':dlbl}</div><button class="${E?'btn pri':'lnk'}" data-hedit ${E?'style="min-height:34px;padding:6px 16px"':''}>${E?'Done':'Edit habits'}</button></div>
       ${E?'<p class="mute" style="font-size:13px;margin:6px 0 0">One area at a time · tap a dot to set times per week · drag ⋮⋮ onto another area to move.</p>':''}<div class="tsum" ${E?'hidden':''}><span style="--c:#f7c8d3">Habits <b class="num">${hT}/${b.length}</b></span><span style="--c:#a9b7c6">Sleep <b>${dd.sleep!=null?dd.sleep+' h':'–'}</b></span><span style="--c:#a8b58a">Active <b>${dd.active!=null?dd.active+' kcal':'–'}</b></span><span style="--c:#e9cfa0">Life score <b class="num">${all==null?'–':all.toFixed(1)}</b></span></div></div>
       <div>${grp}</div>${E?'':daysel}
-      <div class="pfoot"><span style="flex-basis:100%">Drag a habit onto an area – here or on the map – to move it.</span>${rest.length?`<span>Or pick:</span>${rest.map(h=>`<select data-hto="${esc(h.id)}" aria-label="Add ${esc(h.name)} to an area"><option value="">${esc(h.name)} →</option>${layers().map(l=>`<option value="l:${esc(l.id)}">${esc(l.name)}</option>`).join('')}</select>`).join('')}`:'<span>Click a goal or area on the map to open it.</span>'}</div>`;return}
+      `;return}
   el.style.setProperty('--c',l.color);
   const back=`<button class="lnk" data-mapclear>← Today</button>`;
   const cdel=S.confirmDel;
