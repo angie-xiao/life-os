@@ -997,18 +997,22 @@ function lifeMap(){const ls=layers(),gs=goals(),cx=380,cy=380,R0=64,R=268,N=Math
     g+=`<path ${A({l:l.id})} class="mk hit wt" data-sel="layer" d="${sector(R0,R,a0,a1)}" fill="${l.color}" fill-opacity=".05" stroke="rgba(255,255,255,.07)"/>`;
     if(false)g+=`<path ${A({l:l.id})} class="mk" d="${sector(R0,rs,a0,a1)}" fill="url(#rf${i})" stroke="${l.color}" stroke-opacity=".6" pointer-events="none"/>`;
     g+=`<path ${A({l:l.id})} class="mk" d="${arc(rt,a0+.02,a1-.02)}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-dasharray="3 5" pointer-events="none"/>`;
-    /* each habit gets its own slice of the area, filled by this week's progress */
-    const hs=[...new Set(lg.flatMap(x=>x.habits||[]))].map(id=>S.habits[id]&&{id,...S.habits[id],g:lg.find(x=>(x.habits||[]).includes(id)).id}).filter(Boolean);
-    const n=hs.length,span=n?(a1-a0)/n:0;
-    hs.forEach((h,j)=>{const b0=a0+j*span,b1=b0+span,bm=(b0+b1)/2,cnt=countWeek(S.week,h.id),lim=h.kind==='limit',over=lim&&cnt>h.target,p=Math.min(1,cnt/h.target),rg=R0+(R-R0)*p;
-      const fs=span>1?20:span>.62?17:span>.42?15:14,cw=fs*.56,r=R0+(R-R0)*(n>2?.7:n>1?.64:.6),[x,y]=P(r,bm),chord=Math.max(70,2*r*Math.sin(span/2)*.86),lines=wrapText(h.name,Math.max(5,Math.floor(chord/cw)));
-      const h0=lines.length*fs*1.15+16,y0=y-h0/2+fs*.85;
+    /* slices: each real goal, plus any habits that aren't under a real goal */
+    const rgs=lg.filter(g=>!isAuto(g)),inGoal=new Set(rgs.flatMap(g=>g.habits||[]));
+    const loose=[...new Set(lg.filter(isAuto).flatMap(x=>x.habits||[]))].filter(id=>!inGoal.has(id)).map(id=>S.habits[id]&&{id,...S.habits[id],g:lg.find(x=>(x.habits||[]).includes(id)).id}).filter(Boolean);
+    const items=[...rgs.map(g=>({kind:'goal',g})),...loose.map(h=>({kind:'habit',h}))];
+    const n=items.length,span=n?(a1-a0)/n:0;
+    items.forEach((it,j)=>{const b0=a0+j*span,b1=b0+span,bm=(b0+b1)/2,fs=span>1?20:span>.62?17:span>.42?15:14,cw=fs*.56,r=R0+(R-R0)*(n>2?.7:n>1?.64:.6),[x,y]=P(r,bm),chord=Math.max(70,2*r*Math.sin(span/2)*.86);
+      let name,sub,p,over=false,attrs,label;
+      if(it.kind==='goal'){const gsc=goalScore(it.g).score;name=it.g.name;p=Math.min(1,(gsc||0)/10);sub=`${gsc??'–'} / 10`;attrs=A({l:l.id,g:it.g.id});label=`data-sel="goal" aria-label="${esc(name)}, score ${gsc??'none'}"`}
+      else{const h=it.h,cnt=countWeek(S.week,h.id),lim=h.kind==='limit';over=lim&&cnt>h.target;name=h.name;p=Math.min(1,cnt/h.target);sub=`${cnt} / ${lim?'≤':''}${h.target} this week`;attrs=A({l:l.id,g:h.g,h:h.id});label=`data-sel="habit" aria-label="${esc(name)}, ${cnt} of ${h.target} this week"`}
+      const lines=wrapText(name,Math.max(5,Math.floor(chord/cw))),h0=lines.length*fs*1.15+16,y0=y-h0/2+fs*.85,rg=R0+(R-R0)*p;
       if(j)g+=`<path ${A({l:l.id})} class="mk" d="M${P(R0,b0).map(f).join(' ')}L${P(R,b0).map(f).join(' ')}" stroke="rgba(255,255,255,.16)" stroke-dasharray="2 5" pointer-events="none"/>`;
-      g+=`<g ${A({l:l.id,g:h.g,h:h.id})} class="mk hit gb" data-sel="habit" tabindex="0" role="button" aria-label="${esc(h.name)}, ${cnt} of ${h.target} this week">
+      g+=`<g ${attrs} class="mk hit gb" ${label} tabindex="0" role="button">
         <path d="${sector(R0,R,b0,b1)}" fill="transparent"/>
-        ${cnt?`<path d="${sector(R0,rg,b0+.006,b1-.006)}" fill="${over?'rgba(217,134,143,.45)':`url(#rf${i})`}" stroke="${over?'#d9868f':l.color}" stroke-opacity=".6"/>`:''}
+        ${p?`<path d="${sector(R0,rg,b0+.006,b1-.006)}" fill="${over?'rgba(217,134,143,.45)':`url(#rf${i})`}" stroke="${over?'#d9868f':l.color}" stroke-opacity=".6"/>`:''}
         <text class="gn1" x="${f(x)}" y="${f(y0)}" font-size="${fs}" font-weight="620" letter-spacing="-.3" fill="#fff7e6" text-anchor="middle">${lines.map((z,q)=>`<tspan x="${f(x)}" dy="${q?fs*1.15:0}">${esc(z)}</tspan>`).join('')}</text>
-        <text x="${f(x)}" y="${f(y0+(lines.length-1)*fs*1.15+16)}" font-size="11.5" fill="${over?'#d9868f':'#bdb7ab'}" text-anchor="middle">${cnt} / ${lim?'≤':''}${h.target} this week</text></g>`});
+        <text x="${f(x)}" y="${f(y0+(lines.length-1)*fs*1.15+16)}" font-size="11.5" fill="${over?'#d9868f':'#bdb7ab'}" text-anchor="middle">${sub}</text></g>`});
     /* + habit, visible on hover */
     const [px,py]=P(R0+(n?20:(R-R0)*.5),am);
     g+=`<g class="gplus" data-act="addhabit" data-l="${esc(l.id)}" role="button" aria-label="Add a habit to ${esc(l.name)}"><rect x="${f(px-32)}" y="${f(py-11)}" width="64" height="22" rx="11" fill="rgba(0,0,0,.45)" stroke="${l.color}" stroke-opacity=".6"/><text x="${f(px)}" y="${f(py+4)}" font-size="11.5" font-weight="600" fill="${l.color}" text-anchor="middle">+ Habit</text></g>`;
