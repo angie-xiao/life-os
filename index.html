@@ -250,7 +250,7 @@ main{padding:clamp(28px,4vw,48px) clamp(16px,3.5vw,44px) 120px;max-width:1400px;
     <div class="wk"><button id="prev" aria-label="Previous week">‹</button><span id="wklbl" class="num"></span><button id="next" aria-label="Next week">›</button></div>
   </div>
   <div class="bento">
-    <article class="card s12 gmap rise" style="--i:0"><div class="mapw"><div class="mhd"><span class="lbl">Life map · this week</span></div><svg id="gviz" viewBox="0 0 760 760" role="img" aria-label="Life map: areas of life, goals and habits"></svg><div id="gtiles"></div><div class="astrip" id="astrip" aria-label="Areas of life"></div></div><div class="gstat" id="gstat"></div></article>
+    <article class="card s12 gmap rise" style="--i:0"><div class="mapw"><div class="mhd"><span class="lbl">Life map · this week</span></div><svg id="gviz" viewBox="-60 0 880 760" role="img" aria-label="Life map: areas of life, goals and habits"></svg><div id="gtiles"></div><div class="astrip" id="astrip" aria-label="Areas of life"></div></div><div class="gstat" id="gstat"></div></article>
     <article class="card s12 rise" style="--i:2" id="checkin"></article>
     <div class="s12" style="display:contents" id="tiles"></div>
     <article class="card s7 rise" style="--i:8;display:flex;flex-direction:column">
@@ -393,6 +393,11 @@ main{padding:clamp(28px,4vw,48px) clamp(16px,3.5vw,44px) 120px;max-width:1400px;
 .tp.lift,.hchip.lift{opacity:.35}
 .ghost{position:fixed;z-index:80;pointer-events:none;padding:7px 14px;border-radius:999px;background:var(--ice);color:#14121c;font-weight:600;font-size:13.5px;box-shadow:0 12px 30px rgba(0,0,0,.45),0 0 20px rgba(201,212,255,.4);transform:translate(-50%,-130%) rotate(-2deg)}
 body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!important}
+.mi-tin{width:100%;border:0;background:transparent;font:620 clamp(28px,3vw,38px)/1.1 Geist,system-ui,sans-serif;letter-spacing:-.035em;color:var(--ink);padding:2px 6px;margin:4px 0 0 -6px;border-radius:10px;outline:none}
+.mi-win{width:100%;border:0;background:transparent;font-size:18px;color:var(--mute);padding:2px 6px;margin-left:-6px;border-radius:10px;outline:none}
+.mi-tin:hover,.mi-tin:focus,.mi-win:hover,.mi-win:focus{background:rgba(255,255,255,.06)}
+.mrow{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;font-size:14.5px}
+.mrow small{font-size:12px;color:var(--dim)}.mrow.done span{color:var(--dim);text-decoration:line-through}
 .phd{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .phd .lnk.on{color:var(--ink);background:var(--panel2)}
 .hed{display:grid;gap:6px}
@@ -588,25 +593,24 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 
 <style id="glass">
 /* ---------- glass theme: frosted panels over a glowing backdrop ---------- */
-:root{--panel:rgba(22,18,34,.42);--panel2:rgba(255,255,255,.08);--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.18);
- --glass:blur(22px) saturate(170%);--glass-hi:inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px rgba(255,255,255,.02),0 18px 50px -20px rgba(0,0,0,.55)}
+:root{--panel:rgba(255,255,255,.045);--panel2:rgba(255,255,255,.08);--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.18);
+ --glass:blur(24px) saturate(140%);--glass-hi:inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px rgba(255,255,255,.02),0 18px 50px -20px rgba(0,0,0,.55)}
 body{background:
-  radial-gradient(900px 620px at 84% 4%,rgba(255,168,92,.34),transparent 62%),
-  radial-gradient(820px 640px at 6% 16%,rgba(118,96,255,.36),transparent 62%),
-  radial-gradient(1100px 760px at 52% 112%,rgba(46,128,255,.34),transparent 62%),
-  radial-gradient(560px 420px at 28% 64%,rgba(255,92,168,.18),transparent 64%),
-  radial-gradient(520px 380px at 72% 52%,rgba(80,220,200,.12),transparent 64%),
-  linear-gradient(162deg,#0b1026 0%,#1a1233 48%,#0b1b2e 100%);background-attachment:fixed}
+  radial-gradient(900px 620px at 84% 4%,rgba(255,180,120,.13),transparent 64%),
+  radial-gradient(820px 640px at 6% 16%,rgba(140,124,255,.15),transparent 64%),
+  radial-gradient(1100px 760px at 52% 112%,rgba(90,150,255,.14),transparent 64%),
+  radial-gradient(560px 420px at 30% 64%,rgba(255,140,190,.07),transparent 66%),
+  linear-gradient(162deg,#0e1120 0%,#14131f 50%,#0f1520 100%);background-attachment:fixed}
 body::before{opacity:.35}
 .card,.ly,.tile,.rt,.kcol,.dg.ed,.stat,.gstat .row div,.love{background-color:var(--panel)!important;-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border-color:var(--line)!important;box-shadow:var(--glass-hi)}
-.card.gmap{background:radial-gradient(700px 420px at 28% 40%,rgba(201,212,255,.07),transparent 70%),var(--panel)!important}
+.card.gmap{background:var(--panel)!important}
 .tile:hover{background-color:rgba(36,30,54,.5)!important}
 .kc{background:rgba(255,255,255,.06);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-color:rgba(255,255,255,.1)}
 .kcol{background-image:linear-gradient(180deg,color-mix(in srgb,var(--c) 12%,transparent),transparent 160px)!important}
 .topbar{background:rgba(14,12,26,.4);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border-bottom-color:rgba(255,255,255,.08)}
 .brief{background:rgba(14,12,26,.25);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 .tabbar{background:rgba(20,16,32,.5)}
-.mod,.dr .sh,.qk .box{background:rgba(22,18,36,.62);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 40px 90px rgba(0,0,0,.55)}
+.mod,.dr .sh,.qk .box{background:rgba(24,22,34,.72);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 40px 90px rgba(0,0,0,.55)}
 .ov,.dr,.qk{background:rgba(6,6,18,.38)}
 .btn,.seg,.kbtn,.ib,.wk button{background:rgba(255,255,255,.06);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .btn.pri{background:var(--ice)}
@@ -948,21 +952,24 @@ function lifeMap(){const ls=layers(),gs=goals(),cx=380,cy=380,R0=64,R=268,N=Math
     df+=`<radialGradient id="rf${i}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${R}"><stop offset="${R0/R}" stop-color="${l.color}" stop-opacity=".08"/><stop offset="1" stop-color="${l.color}" stop-opacity=".5"/></radialGradient>`;
     let g=`<g class="wg">`;
     g+=`<path ${A({l:l.id})} class="mk hit wt" data-sel="layer" d="${sector(R0,R,a0,a1)}" fill="${l.color}" fill-opacity=".05" stroke="rgba(255,255,255,.07)"/>`;
-    if(score)g+=`<path ${A({l:l.id})} class="mk" d="${sector(R0,rs,a0,a1)}" fill="url(#rf${i})" stroke="${l.color}" stroke-opacity=".6" pointer-events="none"/>`;
+    if(score&&!lg.length)g+=`<path ${A({l:l.id})} class="mk" d="${sector(R0,rs,a0,a1)}" fill="url(#rf${i})" stroke="${l.color}" stroke-opacity=".6" pointer-events="none"/>`;
     g+=`<path ${A({l:l.id})} class="mk" d="${arc(rt,a0+.02,a1-.02)}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-dasharray="3 5" pointer-events="none"/>`;
     /* habits as segments on the rim */
     const hs=[...new Set(lg.flatMap(x=>x.habits||[]))].map(id=>S.habits[id]&&{id,...S.habits[id],g:lg.find(x=>(x.habits||[]).includes(id)).id}).filter(Boolean);
     hs.forEach((h,k)=>{const sw=(a1-a0)/hs.length,b0=a0+k*sw+.012,b1=a0+(k+1)*sw-.012,n=countWeek(S.week,h.id),p=Math.min(1,n/h.target),over=h.kind==='limit'&&n>h.target;
       g+=`<path ${A({l:l.id,g:h.g,h:h.id})} class="mk hit" data-sel="habit" tabindex="0" role="button" aria-label="${esc(h.name)} ${n} of ${h.target}" d="${sector(R+9,R+21,b0,b1)}" fill="${over?'#ff9b8f':l.color}" fill-opacity="${.16+.84*p}"><title>${esc(h.name)} · ${n}/${h.kind==='limit'?'≤':''}${h.target} this week</title></path>`});
-    /* goals, set flat inside the wedge */
-    const n=lg.length,fs=n<=2?19:n===3?16:14,cw=fs*.56;
-    lg.forEach((gl,j)=>{const t=n===1?.6:.4+(.78-.4)*j/(n-1),r=R0+(R-R0)*t,[x,y]=P(r,am),chord=Math.max(90,2*r*Math.sin((a1-a0)/2)*.84),lines=wrapText(gl.name,Math.max(6,Math.floor(chord/cw))),gsc=goalScore(gl).score;
+    /* goals: each gets its own slice of the wedge, filled by its own score */
+    const n=lg.length,span=n?(a1-a0)/n:0;
+    lg.forEach((gl,j)=>{const b0=a0+j*span,b1=b0+span,bm=(b0+b1)/2,gsc=goalScore(gl).score,rg=R0+(R-R0)*Math.min(1,(gsc||0)/10);
+      const fs=span>1?20:span>.62?17:span>.42?15:14,cw=fs*.56,r=R0+(R-R0)*(n>2?.7:n>1?.64:.6),[x,y]=P(r,bm),chord=Math.max(70,2*r*Math.sin(span/2)*.86),lines=wrapText(gl.name,Math.max(5,Math.floor(chord/cw)));
       const h0=lines.length*fs*1.15+16,y0=y-h0/2+fs*.85,wmax=Math.max(...lines.map(z=>z.length))*cw;
+      if(j)g+=`<path ${A({l:l.id})} class="mk" d="M${P(R0,b0).map(f).join(' ')}L${P(R,b0).map(f).join(' ')}" stroke="rgba(255,255,255,.16)" stroke-dasharray="2 5" pointer-events="none"/>`;
       g+=`<g ${A({l:l.id,g:gl.id})} class="mk hit gb" data-sel="goal" tabindex="0" role="button" aria-label="${esc(gl.name)}, ${gsc??'no'} score">
-        <rect x="${f(x-wmax/2-10)}" y="${f(y-h0/2-6)}" width="${f(wmax+20)}" height="${f(h0+10)}" rx="10" fill="transparent"/>
+        <path d="${sector(R0,R,b0,b1)}" fill="transparent"/>
+        ${gsc?`<path d="${sector(R0,rg,b0+.006,b1-.006)}" fill="url(#rf${i})" stroke="${l.color}" stroke-opacity=".6"/>`:''}
         <text class="gn1" x="${f(x)}" y="${f(y0)}" font-size="${fs}" font-weight="620" letter-spacing="-.3" fill="#f3eee9" text-anchor="middle">${lines.map((z,q)=>`<tspan x="${f(x)}" dy="${q?fs*1.15:0}">${esc(z)}</tspan>`).join('')}</text>
-        <text x="${f(x)}" y="${f(y0+(lines.length-1)*fs*1.15+16)}" font-size="11.5" fill="#a1949a" text-anchor="middle">${gsc??'–'} / 10</text>
-        <g class="gx" data-act="delgoal" data-g="${esc(gl.id)}" data-l="${esc(l.id)}"><circle cx="${f(x+wmax/2+14)}" cy="${f(y-h0/2+fs*.5)}" r="10" fill="rgba(0,0,0,.35)"/><text x="${f(x+wmax/2+14)}" y="${f(y-h0/2+fs*.5+4)}" font-size="13" fill="#a1949a" text-anchor="middle">×</text></g></g>`});
+        <text x="${f(x)}" y="${f(y0+(lines.length-1)*fs*1.15+16)}" font-size="11.5" fill="#b3a8ad" text-anchor="middle">${gsc??'–'} / 10</text>
+        <g class="gx" data-act="delgoal" data-g="${esc(gl.id)}" data-l="${esc(l.id)}"><circle cx="${f(x+wmax/2+12)}" cy="${f(y-h0/2+fs*.5)}" r="10" fill="rgba(0,0,0,.4)"/><text x="${f(x+wmax/2+12)}" y="${f(y-h0/2+fs*.5+4)}" font-size="13" fill="#d8cdd2" text-anchor="middle">×</text></g></g>`});
     /* + goal, visible on hover */
     const [px,py]=P(R0+(n?20:(R-R0)*.5),am);
     g+=`<g class="gplus" data-act="addgoal" data-l="${esc(l.id)}" role="button" aria-label="Add a goal to ${esc(l.name)}"><rect x="${f(px-30)}" y="${f(py-11)}" width="60" height="22" rx="11" fill="rgba(0,0,0,.45)" stroke="${l.color}" stroke-opacity=".6"/><text x="${f(px)}" y="${f(py+4)}" font-size="11.5" font-weight="600" fill="${l.color}" text-anchor="middle">+ Goal</text></g>`;
@@ -1059,11 +1066,12 @@ function mapInfo(sel){const box=$('gstat'),el={style:box.style,set innerHTML(h){
   const g=goalOf(sel.g);if(!g){mapInfo(null);return}const{score,why}=goalScore(g),gh=(g.habits||[]).map(id=>S.habits[id]&&{id,...S.habits[id]}).filter(Boolean),ms=g.milestones||[];
   const show=sel.type==='habit'?gh.filter(h=>h.id===sel.h):gh;
   el.innerHTML=`<div><div class="lbl" style="color:var(--c)">${esc(l.name)}${sel.type==='habit'?' · '+esc(g.name):''}</div>
-      <div class="mi-t">${sel.type==='habit'?esc(show[0]?.name||''):esc(g.name)}</div>${sel.type==='goal'&&g.why?`<div class="sf mute" style="font-size:18px;margin-top:2px">${esc(g.why)}</div>`:''}
+      ${sel.type==='habit'?`<div class="mi-t">${esc(show[0]?.name||'')}</div>`:`<input class="mi-tin" data-gin="name" value="${esc(g.name)}" aria-label="Goal name"><input class="mi-win sf" data-gin="why" value="${esc(g.why||'')}" placeholder="What does success look like?" aria-label="What success looks like">`}
       <div class="mute" style="font-size:13px;margin-top:8px">This week <b style="color:var(--ink)">${score??'–'}</b>${why?' · '+esc(why):''}</div></div>
-    <div><div class="lbl" style="margin-bottom:8px">${dlbl}</div><div class="mi-l">${show.map(h=>{const n=countWeek(S.week,h.id);return`<div class="mi-h"><span>${esc(h.name)}</span>${pips(h)}<span class="num mute">${n}/${h.kind==='limit'?'≤':''}${h.target}</span>${tpill({...h,name:done(k,h.id)?'Done':'Log'},k)}</div>`}).join('')||'<span class="mute">No habits yet – add the daily actions that move this goal.</span>'}</div></div>
-    ${ms.length?`<div class="msd" style="--c:${l.color}">${ms.map(m=>`<span class="${m.done?'done':''}">${esc(m.title)}</span>`).join('')}</div>`:''}
-    <div class="mi-a"><button class="btn" data-mapedit="goal">Edit goal</button>${back}<button class="lnk del" data-mapdel="goal" style="margin-left:auto">Remove</button></div>
+    <div><div class="lbl" style="margin-bottom:8px">${dlbl}</div><div class="mi-l">${show.map(h=>{const n=countWeek(S.week,h.id);return`<div class="mi-h"><span>${esc(h.name)}</span>${pips(h)}<span class="num mute">${n}/${h.kind==='limit'?'≤':''}${h.target}</span>${tpill({...h,name:done(k,h.id)?'Done':'Log'},k)}</div>`}).join('')||'<span class="mute">No habits yet – add the daily actions that move this goal.</span>'}${sel.type==='goal'?`<label class="hnew"><span>+</span><input class="hadd" data-hadd="${esc(g.id)}" placeholder="New habit – press Enter" aria-label="Add a habit"></label>`:''}</div></div>
+    ${sel.type==='goal'?`<div><div class="lbl" style="margin-bottom:6px">Milestones</div>${ms.map(m=>`<div class="mrow ${m.done?'done':''}"><button class="ck ${m.done?'on':''}" data-ms2="${esc(m.id)}" aria-label="Toggle ${esc(m.title)}">${m.done?'✓':''}</button><span>${esc(m.title)}</span>${m.due?`<small>${dshort(m.due)}</small>`:''}</div>`).join('')}
+      <label class="hnew"><span>+</span><input class="hadd" data-msadd2 placeholder="New milestone – press Enter" aria-label="Add a milestone"></label></div>`:(ms.length?`<div class="msd" style="--c:${l.color}">${ms.map(m=>`<span class="${m.done?'done':''}">${esc(m.title)}</span>`).join('')}</div>`:'')}
+    <div class="mi-a"><button class="btn" data-mapedit="goal">All details</button>${back}<button class="lnk del" data-mapdel="goal" style="margin-left:auto">Remove</button></div>
     ${cdel===g.id?`<div class="cfm">Remove “${esc(g.name)}”? Its habits stay; to-dos are unlinked.<div><button class="btn" data-mapdelyes style="border-color:var(--coral);color:var(--coral)">Remove</button><button class="btn" data-mapdelno>Cancel</button></div></div>`:''}`}
 function mapFocus(sel){const svg=$('gviz');svg.classList.toggle('focus',!!sel);
   svg.querySelectorAll('.mk').forEach(e=>{const d=e.dataset;let on=false;
@@ -1114,6 +1122,13 @@ $('gstat').addEventListener('keydown',e=>{const t=e.target;
     putDoc('habits',id,{name:v,target:3,kind:'build',tier:'ongoing',order:99,created:key(monday(today()))});
     if(gid)updGoal(gid,g=>(g.habits=[...(g.habits||[]),id],g));else render();
     const n=$('gstat').querySelector(`[data-hadd="${gid}"]`);n?.focus()}});
+$('gstat').addEventListener('focusout',e=>{const t=e.target;if(!t.matches('[data-gin]')||!mapSel?.g)return;const g=goalOf(mapSel.g),f=t.dataset.gin,v=t.value.trim();
+  if(!g)return;if(f==='name'&&!v){t.value=g.name;return}if((g[f]||'')!==v)setTimeout(()=>updGoal(g.id,x=>(x[f]=v,x)),0)});
+$('gstat').addEventListener('keydown',e=>{const t=e.target;
+  if(t.matches('[data-gin]')&&e.key==='Enter'){e.preventDefault();t.blur();return}
+  if(t.matches('[data-msadd2]')&&e.key==='Enter'&&mapSel?.g){e.preventDefault();const v=t.value.trim();if(!v)return;const gid=mapSel.g;updGoal(gid,x=>((x.milestones=x.milestones||[]).push({id:uid(),title:v}),x));$('gstat').querySelector('[data-msadd2]')?.focus()}});
+$('gstat').addEventListener('click',e=>{const b=e.target.closest('[data-ms2]');if(!b||!mapSel?.g)return;const mid=b.dataset.ms2;
+  updGoal(mapSel.g,x=>{const m=(x.milestones||[]).find(y=>y.id===mid);if(m){if(m.done){delete m.done;delete m.doneAt}else{m.done=true;m.doneAt=key(today())}}return x})});
 $('gstat').addEventListener('input',e=>{if(e.target.matches('[data-hname2]'))e.target.size=Math.max(3,e.target.value.length)});
 $('gstat').addEventListener('focusout',e=>{const t=e.target;if(!t.matches('[data-hname2]'))return;const id=t.closest('[data-hid]').dataset.hid,h=S.habits[id],v=t.value.trim();
   if(!h)return;if(!v){t.value=h.name;return}if(v!==h.name)setTimeout(()=>{putDoc('habits',id,{...h,name:v});render()},0)});
