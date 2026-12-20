@@ -593,28 +593,37 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 
 <style id="glass">
 /* ---------- glass theme: frosted panels over a glowing backdrop ---------- */
-:root{--panel:rgba(255,255,255,.045);--panel2:rgba(255,255,255,.08);--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.18);
- --glass:blur(24px) saturate(140%);--glass-hi:inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px rgba(255,255,255,.02),0 18px 50px -20px rgba(0,0,0,.55)}
+:root{--panel:rgba(255,255,255,.055);--panel2:rgba(255,255,255,.08);--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.18);
+ --glass:blur(30px) saturate(185%) brightness(1.06);--glass-hi:inset 0 1px 0 rgba(255,255,255,.22),inset 1px 0 0 rgba(255,255,255,.06),inset 0 -1px 0 rgba(255,255,255,.04),0 24px 60px -24px rgba(0,0,0,.65);--sheen:linear-gradient(140deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.035) 28%,rgba(255,255,255,0) 55%,rgba(255,255,255,.045) 100%)}
 body{background:
   radial-gradient(900px 620px at 84% 4%,rgba(255,180,120,.13),transparent 64%),
   radial-gradient(820px 640px at 6% 16%,rgba(140,124,255,.15),transparent 64%),
   radial-gradient(1100px 760px at 52% 112%,rgba(90,150,255,.14),transparent 64%),
   radial-gradient(560px 420px at 30% 64%,rgba(255,140,190,.07),transparent 66%),
   linear-gradient(162deg,#0e1120 0%,#14131f 50%,#0f1520 100%);background-attachment:fixed}
-body::before{opacity:.35}
-.card,.ly,.tile,.rt,.kcol,.dg.ed,.stat,.gstat .row div,.love{background-color:var(--panel)!important;-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border-color:var(--line)!important;box-shadow:var(--glass-hi)}
-.card.gmap{background:var(--panel)!important}
+body::before{opacity:.28}
+body::after{content:"";position:fixed;inset:-10%;z-index:0;pointer-events:none;background:
+  radial-gradient(380px 380px at 18% 30%,rgba(150,130,255,.26),transparent 62%),
+  radial-gradient(420px 360px at 82% 22%,rgba(255,176,120,.2),transparent 62%),
+  radial-gradient(460px 420px at 66% 78%,rgba(90,170,255,.22),transparent 62%),
+  radial-gradient(320px 300px at 32% 82%,rgba(255,130,190,.14),transparent 62%),
+  radial-gradient(300px 280px at 50% 48%,rgba(110,230,210,.09),transparent 62%)}
+.card,.ly,.tile,.rt,.kcol,.dg.ed,.stat,.gstat .row div,.love{background-color:var(--panel)!important;-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border:1px solid rgba(255,255,255,.12)!important;border-top-color:rgba(255,255,255,.24)!important;box-shadow:var(--glass-hi)}
+.card,.tile,.rt,.stat,.gstat .row div{background-image:var(--sheen)!important}
+.card.gmap{background:var(--sheen),var(--panel)!important}
 .tile:hover{background-color:rgba(36,30,54,.5)!important}
-.kc{background:rgba(255,255,255,.06);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-color:rgba(255,255,255,.1)}
+.kc{background:linear-gradient(140deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 60%);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);border-color:rgba(255,255,255,.12);border-top-color:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 .kcol{background-image:linear-gradient(180deg,color-mix(in srgb,var(--c) 12%,transparent),transparent 160px)!important}
-.topbar{background:rgba(14,12,26,.4);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border-bottom-color:rgba(255,255,255,.08)}
+.topbar{background:linear-gradient(rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:inset 0 -1px 0 rgba(255,255,255,.06);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border-bottom-color:rgba(255,255,255,.08)}
 .brief{background:rgba(14,12,26,.25);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 .tabbar{background:rgba(20,16,32,.5)}
-.mod,.dr .sh,.qk .box{background:rgba(24,22,34,.72);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 40px 90px rgba(0,0,0,.55)}
+.mod,.dr .sh,.qk .box{background:var(--sheen),rgba(26,24,40,.6);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 40px 90px rgba(0,0,0,.55)}
 .ov,.dr,.qk{background:rgba(6,6,18,.38)}
 .btn,.seg,.kbtn,.ib,.wk button{background:rgba(255,255,255,.06);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .btn.pri{background:var(--ice)}
-.tp{background:rgba(255,255,255,.05)}
+.tp{background:linear-gradient(140deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border-color:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.tp.on{background:var(--ice)}
+.app{position:relative;z-index:1}
 input,select,textarea{color-scheme:dark}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--panel:rgba(22,18,34,.86)}}
 </style>
