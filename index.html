@@ -586,6 +586,34 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
   <div class="ft">↑↓ to move · Enter to run · Esc to close · days: mon–fri, standing, follow · boards: #work #personal #job</div>
 </div></div>
 
+<style id="glass">
+/* ---------- glass theme: frosted panels over a glowing backdrop ---------- */
+:root{--panel:rgba(22,18,34,.42);--panel2:rgba(255,255,255,.08);--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.18);
+ --glass:blur(22px) saturate(170%);--glass-hi:inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px rgba(255,255,255,.02),0 18px 50px -20px rgba(0,0,0,.55)}
+body{background:
+  radial-gradient(900px 620px at 84% 4%,rgba(255,168,92,.34),transparent 62%),
+  radial-gradient(820px 640px at 6% 16%,rgba(118,96,255,.36),transparent 62%),
+  radial-gradient(1100px 760px at 52% 112%,rgba(46,128,255,.34),transparent 62%),
+  radial-gradient(560px 420px at 28% 64%,rgba(255,92,168,.18),transparent 64%),
+  radial-gradient(520px 380px at 72% 52%,rgba(80,220,200,.12),transparent 64%),
+  linear-gradient(162deg,#0b1026 0%,#1a1233 48%,#0b1b2e 100%);background-attachment:fixed}
+body::before{opacity:.35}
+.card,.ly,.tile,.rt,.kcol,.dg.ed,.stat,.gstat .row div,.love{background-color:var(--panel)!important;-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border-color:var(--line)!important;box-shadow:var(--glass-hi)}
+.card.gmap{background:radial-gradient(700px 420px at 28% 40%,rgba(201,212,255,.07),transparent 70%),var(--panel)!important}
+.tile:hover{background-color:rgba(36,30,54,.5)!important}
+.kc{background:rgba(255,255,255,.06);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-color:rgba(255,255,255,.1)}
+.kcol{background-image:linear-gradient(180deg,color-mix(in srgb,var(--c) 12%,transparent),transparent 160px)!important}
+.topbar{background:rgba(14,12,26,.4);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border-bottom-color:rgba(255,255,255,.08)}
+.brief{background:rgba(14,12,26,.25);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.tabbar{background:rgba(20,16,32,.5)}
+.mod,.dr .sh,.qk .box{background:rgba(22,18,36,.62);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 40px 90px rgba(0,0,0,.55)}
+.ov,.dr,.qk{background:rgba(6,6,18,.38)}
+.btn,.seg,.kbtn,.ib,.wk button{background:rgba(255,255,255,.06);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.btn.pri{background:var(--ice)}
+.tp{background:rgba(255,255,255,.05)}
+input,select,textarea{color-scheme:dark}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--panel:rgba(22,18,34,.86)}}
+</style>
 <script>
 {
 const DAY=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
