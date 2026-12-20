@@ -396,6 +396,17 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 .mi-tin{width:100%;border:0;background:transparent;font:620 clamp(28px,3vw,38px)/1.1 Geist,system-ui,sans-serif;letter-spacing:-.035em;color:var(--ink);padding:2px 6px;margin:4px 0 0 -6px;border-radius:10px;outline:none}
 .mi-win{width:100%;border:0;background:transparent;font-size:18px;color:var(--mute);padding:2px 6px;margin-left:-6px;border-radius:10px;outline:none}
 .mi-tin:hover,.mi-tin:focus,.mi-win:hover,.mi-win:focus{background:rgba(255,255,255,.06)}
+.gblk{border:1px solid rgba(255,255,255,.1);border-top-color:rgba(255,255,255,.18);border-radius:16px;padding:10px 14px;margin:4px 0 8px;background:linear-gradient(140deg,rgba(255,255,255,.06),rgba(255,255,255,.015) 60%)}
+.gblk.open{padding:12px 14px 14px}
+.gbh{display:flex;align-items:center;gap:8px}
+.gbn{flex:1;min-width:0;border:0;background:transparent;font:620 20px/1.2 Geist,system-ui,sans-serif;letter-spacing:-.02em;color:var(--ink);padding:4px 6px;margin-left:-6px;border-radius:8px;outline:none}
+.gbn:hover,.gbn:focus{background:rgba(255,255,255,.06)}
+.gbt{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:16px;padding:0}
+.gbm{font-size:12.5px;color:var(--dim);padding:2px 0 2px}
+.gsub{display:flex;justify-content:space-between;font-size:10.5px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:14px 0 2px}.gsub span{letter-spacing:0;text-transform:none;font-weight:500;color:var(--dim)}
+.gbf{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.cfm2{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mute)}.cfm2 .ay{border:0;border-radius:999px;background:var(--coral);color:#2d3a47;font-size:12px;font-weight:600;padding:4px 10px}.cfm2 .an{border:0;background:transparent;color:var(--mute);font-size:12px}
+.gadd2{justify-self:start;border:1px dashed var(--line2);background:transparent;border-radius:999px;padding:7px 14px;font-size:13px;color:var(--mute);margin-top:2px}.gadd2:hover{color:var(--ink);border-color:var(--c)}
 .gsec2{display:grid;gap:4px;padding-top:12px;border-top:1px solid var(--line)}
 .gsec2>.lbl{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}.gsec2>.lbl span{letter-spacing:0;text-transform:none;font-weight:500;color:var(--dim)}
 .asel{border:1px solid color-mix(in srgb,var(--c) 40%,var(--line));background:color-mix(in srgb,var(--c) 10%,transparent);color:var(--c);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:650;letter-spacing:.12em;text-transform:uppercase}
@@ -1041,7 +1052,8 @@ function mapAct(b){const d=b.dataset;
   if(d.act==='delgoal'){mapSel={type:'goal',l:d.l,g:d.g};S.confirmDel=d.g;mapFocus(mapSel);mapInfo(mapSel);return true}
   if(d.act==='clear'){mapSel=null;mapFocus(null);mapInfo(null);return true}
   return false}
-function removeGoal(gid){Object.entries(S.todos).forEach(([id,t])=>{if(t.goal===gid){const n={...t};delete n.goal;delete n.milestone;putDoc('todos',id,n)}});saveGoals(goals().filter(g=>g.id!==gid))}
+function removeGoal(gid){const g=goalOf(gid);if(g&&(g.habits||[]).length){let gs=goals().filter(x=>x.id!==gid),aid;[gs,aid]=areaGoal(gs,g.layer);saveGoals([...gs.map(x=>x.id===aid?{...x,habits:[...new Set([...(x.habits||[]),...g.habits])]}:x),g])}
+Object.entries(S.todos).forEach(([id,t])=>{if(t.goal===gid){const n={...t};delete n.goal;delete n.milestone;putDoc('todos',id,n)}});saveGoals(goals().filter(g=>g.id!==gid))}
 document.querySelector('.mapw').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!e.target.closest('#gviz')){mapAct(b);return}
   const t=e.target.closest('[data-tsel]');if(t){mapSel={type:t.dataset.tsel,l:t.dataset.l,g:t.dataset.g};mapInfo(mapSel);$('gstat').scrollIntoView({behavior:'smooth',block:'start'})}});
 function hchip(h){const lim=h.kind==='limit',arm=S.hDel===h.id,n=countWeek(S.week,h.id);
@@ -1081,12 +1093,30 @@ function mapInfo(sel){const box=$('gstat'),el={style:box.style,set innerHTML(h){
   el.style.setProperty('--c',l.color);
   const back=`<button class="lnk" data-mapclear>← Today</button>`;
   const cdel=S.confirmDel;
-  if(sel.type==='layer'){const lg=goals().filter(g=>g.layer===l.id),{score}=layerScore(l);
-    el.innerHTML=`<div><div class="lbl" style="color:var(--c)">Area of life</div><div class="mi-t">${esc(l.name)}</div><div class="big num">${score??'–'}<small>/ ${l.target||8} target</small></div></div>
-      <div><div class="lbl" style="margin-bottom:8px">${dlbl}</div><div class="mi-l">${[...new Set(lg.flatMap(g=>g.habits||[]))].map(id=>S.habits[id]&&{id,...S.habits[id]}).filter(Boolean).map(h=>{const n=countWeek(S.week,h.id);return`<div class="mi-h"><span>${esc(h.name)}</span>${pips(h)}<span class="num mute">${n}/${h.kind==='limit'?'≤':''}${h.target}</span>${tpill({...h,name:done(k,h.id)?'Done':'Log'},k)}</div>`}).join('')||'<span class="mute">No habits yet.</span>'}</div></div>
-      <div><div class="lbl" style="margin-bottom:4px">Goals &amp; milestones</div><div class="mi-l">${lg.map(g=>{const ms=g.milestones||[];return`<button class="mi-g" data-mapgo="${esc(g.id)}"><span>${esc(g.name)}${ms.length?` <small class="mute">· ${ms.filter(m=>m.done).length}/${ms.length} milestones</small>`:''}</span><b>›</b></button>`}).join('')||'<span class="mute">No goals yet.</span>'}</div></div>
-      <div class="mi-a"><button class="btn pri" data-mapadd>+ Goal</button><button class="btn" data-mapedit="layer">Edit area</button>${back}<button class="lnk del" data-mapdel="layer" style="margin-left:auto">Remove</button></div>
-      ${cdel===l.id?`<div class="cfm">Remove “${esc(l.name)}”${lg.length?` and its ${lg.length} goal${lg.length===1?'':'s'}`:''}? Habits stay; to-dos are unlinked.<div><button class="btn" data-mapdelyes style="border-color:var(--coral);color:var(--coral)">Remove</button><button class="btn" data-mapdelno>Cancel</button></div></div>`:''}`;return}
+  if(sel.type==='layer'){const lg=goals().filter(g=>g.layer===l.id),rg=realGoals(l.id),{score}=layerScore(l),tk2=key(today());
+    const ah=[...new Set(lg.flatMap(g=>g.habits||[]))].map(id=>S.habits[id]&&{id,...S.habits[id]}).filter(Boolean);
+    if(rg.length===1&&S.gOpen===undefined)S.gOpen=rg[0].id;
+    const block=g=>{const open=rg.length===1||S.gOpen===g.id,ms=g.milestones||[],ts=goalTasks(g),op=ts.filter(t=>!t.done).sort((a,b)=>(a.due||'9999')<(b.due||'9999')?-1:1);
+      return`<div class="gblk ${open?'open':''}" data-gid="${esc(g.id)}">
+        <div class="gbh"><input class="gbn" data-gin="name" value="${esc(g.name)}" aria-label="Goal name">${rg.length>1?`<button class="gbt" data-gtog aria-label="${open?'Collapse':'Expand'}">${open?'–':'+'}</button>`:''}</div>
+        ${open?`<input class="mi-win sf" data-gin="why" value="${esc(g.why||'')}" placeholder="What does success look like?" aria-label="What success looks like">
+        <div class="gsub">Milestones <span>${ms.filter(m=>m.done).length}/${ms.length}</span></div>
+        ${ms.map(m=>`<div class="mrow2 ${m.done?'done':''}"><button class="ck ${m.done?'on':''}" data-ms2="${esc(m.id)}" aria-label="Toggle ${esc(m.title)}">${m.done?'✓':''}</button><input class="ein" data-ms2t="${esc(m.id)}" value="${esc(m.title)}" aria-label="Milestone"><input class="ein dt" type="date" data-ms2d="${esc(m.id)}" value="${esc(m.due||'')}" aria-label="Target date"><button class="ax2" data-ms2x="${esc(m.id)}" aria-label="Remove milestone">×</button></div>`).join('')}
+        <label class="hnew"><span>+</span><input class="hadd" data-msadd2 placeholder="New milestone – press Enter" aria-label="Add a milestone"></label>
+        <div class="gsub">To-dos <span>${op.length} open</span></div>
+        ${op.slice(0,6).map(t=>`<div class="trow"><button class="ck" data-gtdone2="${esc(t.id)}" aria-label="Mark done"></button><button class="tt" data-gtopen2="${esc(t.id)}">${esc(t.title)}</button><small>${t.due?(t.due<tk2?'<span class="bad">overdue</span>':dshort(t.due)):''}</small></div>`).join('')}${op.length>6?`<div class="mute" style="font-size:12.5px">+${op.length-6} more on your To-do board</div>`:''}
+        <label class="hnew"><span>+</span><input class="hadd" data-tadd2 placeholder="New to-do – press Enter" aria-label="Add a to-do"></label>
+        <div class="gbf"><span class="chips">${GMET.map(([x,t])=>`<button class="chip ${(g.metrics||[]).includes(x)?'on':''}" data-gm2="${x}" aria-pressed="${(g.metrics||[]).includes(x)}" title="Counts toward this goal">${t}</button>`).join('')}</span>
+          ${cdel===g.id?`<span class="cfm2">Remove goal? <button class="ay" data-gdel2>Remove</button><button class="an" data-gdelno>Cancel</button></span>`:`<button class="lnk del" data-gdel2>Remove goal</button>`}</div>`:
+        `<div class="gbm">${ms.length?`${ms.filter(m=>m.done).length}/${ms.length} milestones`:'No milestones'}${op.length?` · ${op.length} to-do${op.length===1?'':'s'}`:''}</div>`}</div>`};
+    el.innerHTML=`<div><div class="lbl" style="color:var(--c)">Area of life</div><div class="mi-t">${esc(l.name)}</div><div class="mute" style="font-size:13px;margin-top:6px">This week <b style="color:var(--ink)">${score??'–'}</b> / ${l.target||8} target</div></div>
+      <section class="gsec2"><div class="lbl">Habits<span>${dlbl}</span></div><div class="mi-l">${ah.map(h=>{const n=countWeek(S.week,h.id);return`<div class="mi-h"><span>${esc(h.name)}</span>${pips(h)}<span class="num mute">${n}/${h.kind==='limit'?'≤':''}${h.target}</span>${tpill({...h,name:done(k,h.id)?'Done':'Log'},k)}</div>`}).join('')||'<span class="mute">No habits yet.</span>'}
+        <label class="hnew"><span>+</span><input class="hadd" data-haddl="${esc(l.id)}" placeholder="New habit – press Enter" aria-label="Add a habit"></label></div></section>
+      <section class="gsec2"><div class="lbl">Goals<span>${rg.length?'':'optional'}</span></div>${rg.map(block).join('')||'<span class="mute" style="font-size:13px">No goals here – habits alone are fine. Add one for something with a finish line.</span>'}
+        <button class="gadd2" data-mapadd>+ Goal</button></section>
+      <div class="mi-a"><button class="btn" data-mapedit="layer">Area settings</button>${back}<button class="lnk del" data-mapdel="layer" style="margin-left:auto">Remove area</button></div>
+      ${cdel===l.id?`<div class="cfm">Remove “${esc(l.name)}”${rg.length?` and its ${rg.length} goal${rg.length===1?'':'s'}`:''}? Habits stay; to-dos are unlinked.<div><button class="btn" data-mapdelyes style="border-color:var(--coral);color:var(--coral)">Remove</button><button class="btn" data-mapdelno>Cancel</button></div></div>`:''}`;
+    if(S.gFocus)setTimeout(refocus,0);return}
   const g=goalOf(sel.g);if(!g){mapInfo(null);return}const{score,why}=goalScore(g),gh=(g.habits||[]).map(id=>S.habits[id]&&{id,...S.habits[id]}).filter(Boolean),ms=g.milestones||[];
   const show=sel.type==='habit'?gh.filter(h=>h.id===sel.h):gh;
   const isG=sel.type==='goal',tk2=key(today()),ts=goalTasks(g),open=ts.filter(t=>!t.done).sort((a,b)=>(a.due||'9999')<(b.due||'9999')?-1:1);
@@ -1101,7 +1131,7 @@ function mapInfo(sel){const box=$('gstat'),el={style:box.style,set innerHTML(h){
     ${isG?sec('To-dos',`${open.length} open`,`${open.slice(0,8).map(t=>`<div class="trow"><button class="ck" data-gtdone2="${esc(t.id)}" aria-label="Mark done"></button><button class="tt" data-gtopen2="${esc(t.id)}">${esc(t.title)}</button><small>${t.due?(t.due<tk2?'<span class="bad">overdue</span>':dshort(t.due)):''}</small></div>`).join('')}${open.length>8?`<div class="mute" style="font-size:12.5px">+${open.length-8} more on your To-do board</div>`:''}
       <label class="hnew"><span>+</span><input class="hadd" data-tadd2 placeholder="New to-do – press Enter (lands on your board)" aria-label="Add a to-do"></label>`):''}
     ${isG?sec('Also counts','health goals',`<div class="chips">${GMET.map(([x,t])=>`<button class="chip ${(g.metrics||[]).includes(x)?'on':''}" data-gm2="${x}" aria-pressed="${(g.metrics||[]).includes(x)}">${t}</button>`).join('')}</div>`):(ms.length?`<div class="msd" style="--c:${l.color}">${ms.map(m=>`<span class="${m.done?'done':''}">${esc(m.title)}</span>`).join('')}</div>`:'')}
-    <div class="mi-a">${isG?'':`<button class="btn" data-mapgo="${esc(g.id)}">Open goal</button>`}${back}<button class="lnk del" data-mapdel="goal" style="margin-left:auto">Remove goal</button></div>
+    <div class="mi-a">${isG?'':`<button class="btn" data-mapl="${esc(g.layer)}">Open ${esc(l.name)}</button>`}${back}<button class="lnk del" data-mapdel="goal" style="margin-left:auto">Remove goal</button></div>
     ${cdel===g.id?`<div class="cfm">Remove “${esc(g.name)}”? Its habits stay; to-dos are unlinked.<div><button class="btn" data-mapdelyes style="border-color:var(--coral);color:var(--coral)">Remove</button><button class="btn" data-mapdelno>Cancel</button></div></div>`:''}`}
 function mapFocus(sel){const svg=$('gviz');svg.classList.toggle('focus',!!sel);
   svg.querySelectorAll('.mk').forEach(e=>{const d=e.dataset;let on=false;
@@ -1119,10 +1149,10 @@ $('gviz').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||mapSel)
   if(!s2){hoverT=setTimeout(()=>{hoverSel=null;mapFocus(null)},140);return}
   if(same(s2,hoverSel))return;hoverSel=s2;mapFocus(s2)});
 $('gviz').addEventListener('pointerleave',()=>{clearTimeout(hoverT);hoverSel=null;if(!mapSel)mapFocus(null)});
-$('gviz').addEventListener('click',e=>{clearTimeout(hoverT);hoverSel=null;const act=e.target.closest('[data-act]');e.stopPropagation();if(act){mapAct(act);return}const s2=selOf(e.target);S.confirmDel=null;if(!s2||same(s2,mapSel)){mapSel=null;mapFocus(null);mapInfo(null);return}mapSel=s2;mapFocus(s2);mapInfo(s2)});
+$('gviz').addEventListener('click',e=>{clearTimeout(hoverT);hoverSel=null;const act=e.target.closest('[data-act]');e.stopPropagation();if(act){mapAct(act);return}const s2=selOf(e.target);S.confirmDel=null;S.gOpen=undefined;if(!s2||same(s2,mapSel)){mapSel=null;mapFocus(null);mapInfo(null);return}mapSel=s2;mapFocus(s2);mapInfo(s2)});
 $('gviz').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const s2=selOf(e.target);if(!s2)return;e.preventDefault();mapSel=same(s2,mapSel)?null:s2;mapFocus(mapSel);mapInfo(mapSel)});
 $('gstat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,cur=mapSel;
-  if(d.mapl){mapSel={type:'layer',l:d.mapl};mapFocus(mapSel);mapInfo(mapSel);return}
+  if(d.mapl){S.gOpen=undefined;mapSel={type:'layer',l:d.mapl};mapFocus(mapSel);mapInfo(mapSel);return}
   if(d.mapgo){mapSel={type:'goal',l:d.l||cur?.l||goalOf(d.mapgo)?.layer,g:d.mapgo};mapFocus(mapSel);mapInfo(mapSel);return}
   if('mapclear'in d){mapSel=null;S.confirmDel=null;mapFocus(null);mapInfo(null);return}
   if(d.mapdel&&cur){S.confirmDel=d.mapdel==='goal'?cur.g:cur.l;mapInfo(cur);return}
@@ -1134,7 +1164,7 @@ $('gstat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
     return}
   if('mapnewlayer'in d){const ls=layers(),id=uid();saveLayers([...ls,{id,name:'New area',color:SWATCH[ls.length%SWATCH.length],target:7}]);openEdit('layer',id,true);return}
   if('mapnewhabit'in d){$('manage').click();$('madd').click();return}
-  if('mapadd'in d&&cur){const id=uid();saveGoals([...goals(),{id,layer:cur.l,name:'New goal',why:'',habits:[],metrics:[],milestones:[]}]);openEdit('goal',id,true);return}
+  if('mapadd'in d&&cur){const id=uid();S.gOpen=id;S.gFocus=[id,'data-gin="name"'];saveGoals([...goals(),{id,layer:cur.l,name:'New goal',why:'',habits:[],metrics:[],milestones:[]}]);setTimeout(()=>{const i=$('gstat').querySelector(`[data-gid="${id}"] .gbn`);i?.focus();i?.select()},30);return}
   if(d.mapedit==='layer'&&cur)openEdit('layer',cur.l);
   if(d.mapedit==='goal'&&cur?.g)openEdit('goal',cur.g)});
 $('gstat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,chip=b.closest('[data-hid]'),id=chip?.dataset.hid,h=id&&S.habits[id];
@@ -1157,26 +1187,32 @@ $('gstat').addEventListener('keydown',e=>{const t=e.target;
     putDoc('habits',id,{name:v,target:3,kind:'build',tier:'ongoing',order:99,created:key(monday(today()))});
     if(gid)updGoal(gid,g=>(g.habits=[...(g.habits||[]),id],g));else render();
     const n=$('gstat').querySelector(`[data-hadd="${gid}"]`);n?.focus()}});
-$('gstat').addEventListener('focusout',e=>{const t=e.target;if(!t.matches('[data-gin]')||!mapSel?.g)return;const g=goalOf(mapSel.g),f=t.dataset.gin,v=t.value.trim();
-  if(!g)return;if(f==='name'&&!v){t.value=g.name;return}if((g[f]||'')!==v)setTimeout(()=>updGoal(g.id,x=>(x[f]=v,x)),0)});
+/* goal edits work wherever a goal block sits (area panel or goal panel) */
+const GID=t=>t?.closest?.('[data-gid]')?.dataset.gid||mapSel?.g;
+$('gstat').addEventListener('focusout',e=>{const t=e.target;if(!t.matches('[data-gin]'))return;const g=goalOf(GID(t)),f=t.dataset.gin,v=t.value.trim();
+  if(!g)return;if(f==='name'&&!v){t.value=g.name;return}if((g[f]||'')!==v)setTimeout(()=>updGoal(g.id,x=>{x[f]=v;if(f==='name')delete x.auto;return x}),0)});
 $('gstat').addEventListener('keydown',e=>{const t=e.target;
   if(t.matches('[data-gin]')&&e.key==='Enter'){e.preventDefault();t.blur();return}
-  if(t.matches('[data-msadd2]')&&e.key==='Enter'&&mapSel?.g){e.preventDefault();const v=t.value.trim();if(!v)return;const gid=mapSel.g;updGoal(gid,x=>((x.milestones=x.milestones||[]).push({id:uid(),title:v}),x));$('gstat').querySelector('[data-msadd2]')?.focus()}});
-$('gstat').addEventListener('click',e=>{const b2=e.target.closest('button');if(!b2||!mapSel?.g)return;const d=b2.dataset,gid=mapSel.g;
+  if(t.matches('[data-msadd2]')&&e.key==='Enter'){e.preventDefault();const v=t.value.trim(),gid=GID(t);if(!v||!gid)return;S.gFocus=[gid,'data-msadd2'];updGoal(gid,x=>((x.milestones=x.milestones||[]).push({id:uid(),title:v}),x));refocus()}});
+$('gstat').addEventListener('click',e=>{const b2=e.target.closest('button');if(!b2)return;const d=b2.dataset,gid=GID(b2);if(!gid)return;
   if(d.gunh){updGoal(gid,x=>(x.habits=(x.habits||[]).filter(y=>y!==d.gunh),x));return}
   if(d.ms2x){updGoal(gid,x=>(x.milestones=(x.milestones||[]).filter(y=>y.id!==d.ms2x),x));return}
   if(d.gm2){updGoal(gid,x=>{const st=new Set(x.metrics||[]);st.has(d.gm2)?st.delete(d.gm2):st.add(d.gm2);x.metrics=[...st];return x});return}
   if(d.gtdone2){b2.textContent='✓';b2.classList.add('on');setTimeout(()=>{doneTask(d.gtdone2);render()},220);return}
-  if(d.gtopen2){openTask(d.gtopen2);return}});
-$('gstat').addEventListener('change',e=>{const t=e.target,d=t.dataset;if(!mapSel?.g)return;const gid=mapSel.g;
-  if(d.gin2==='layer'){mapSel={...mapSel,l:t.value};updGoal(gid,x=>(x.layer=t.value,x));return}
+  if(d.gtopen2){openTask(d.gtopen2);return}
+  if(d.gtog){S.gOpen=S.gOpen===gid?null:gid;mapInfo(mapSel);return}
+  if(d.gdel2!==undefined){if(S.confirmDel!==gid){S.confirmDel=gid;mapInfo(mapSel);return}S.confirmDel=null;removeGoal(gid);return}
+  if(d.gdelno!==undefined){S.confirmDel=null;mapInfo(mapSel);return}});
+$('gstat').addEventListener('change',e=>{const t=e.target,d=t.dataset,gid=GID(t);if(!gid)return;
+  if(d.gin2==='layer'){if(mapSel?.type==='goal')mapSel={...mapSel,l:t.value};updGoal(gid,x=>(x.layer=t.value,x));return}
   if(d.ms2d!==undefined){updGoal(gid,x=>{const m=(x.milestones||[]).find(y=>y.id===d.ms2d);if(m){if(t.value)m.due=t.value;else delete m.due}return x});return}
   if(d.ms2t!==undefined){const v=t.value.trim();if(v)updGoal(gid,x=>{const m=(x.milestones||[]).find(y=>y.id===d.ms2t);if(m)m.title=v;return x})}});
-$('gstat').addEventListener('keydown',e=>{const t=e.target;if(!mapSel?.g)return;
+$('gstat').addEventListener('keydown',e=>{const t=e.target;
   if(t.matches('[data-ms2t]')&&e.key==='Enter'){e.preventDefault();t.blur();return}
-  if(t.matches('[data-tadd2]')&&e.key==='Enter'){e.preventDefault();const v=t.value.trim();if(!v)return;const g=goalOf(mapSel.g);putDoc('todos',uid(),{title:v,col:'none',area:g.board||'personal',goal:g.id,created:key(today()),order:Date.now()});render();brief();$('gstat').querySelector('[data-tadd2]')?.focus()}});
-$('gstat').addEventListener('click',e=>{const b=e.target.closest('[data-ms2]');if(!b||!mapSel?.g)return;const mid=b.dataset.ms2;
-  updGoal(mapSel.g,x=>{const m=(x.milestones||[]).find(y=>y.id===mid);if(m){if(m.done){delete m.done;delete m.doneAt}else{m.done=true;m.doneAt=key(today())}}return x})});
+  if(t.matches('[data-tadd2]')&&e.key==='Enter'){e.preventDefault();const v=t.value.trim(),g=goalOf(GID(t));if(!v||!g)return;putDoc('todos',uid(),{title:v,col:'none',area:g.board||'personal',goal:g.id,created:key(today()),order:Date.now()});S.gFocus=[g.id,'data-tadd2'];render();brief();refocus()}});
+function refocus(){const f=S.gFocus;if(!f)return;S.gFocus=null;$('gstat').querySelector(`[data-gid="${f[0]}"] [${f[1]}]`)?.focus()}
+$('gstat').addEventListener('click',e=>{const b=e.target.closest('[data-ms2]');if(!b)return;const mid=b.dataset.ms2,gid=GID(b);if(!gid)return;
+  updGoal(gid,x=>{const m=(x.milestones||[]).find(y=>y.id===mid);if(m){if(m.done){delete m.done;delete m.doneAt}else{m.done=true;m.doneAt=key(today())}}return x})});
 $('gstat').addEventListener('input',e=>{if(e.target.matches('[data-hname2]'))e.target.size=Math.max(3,e.target.value.length)});
 $('gstat').addEventListener('focusout',e=>{const t=e.target;if(!t.matches('[data-hname2]'))return;const id=t.closest('[data-hid]').dataset.hid,h=S.habits[id],v=t.value.trim();
   if(!h)return;if(!v){t.value=h.name;return}if(v!==h.name)setTimeout(()=>{putDoc('habits',id,{...h,name:v});render()},0)});
@@ -1188,7 +1224,10 @@ function dropAt(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;
   const gb=el.closest('#gviz .gb');if(gb)return{l:gb.dataset.l,el:gb.querySelector('path')||gb};
   const ar=el.closest('#gviz [data-l]');if(ar&&!ar.dataset.g){const l=ar.dataset.l;return{l,el:document.querySelector(`#gviz path.wt[data-l="${l}"]`)||ar}}
   return null}
-function areaGoal(gs,lid){const lg=gs.filter(g=>g.layer===lid);if(lg.length)return[gs,lg[0].id];const id=uid(),l=layers().find(x=>x.id===lid);return[[...gs,{id,layer:lid,name:l?.name||'Goal',why:'',habits:[],metrics:[],milestones:[]}],id]}
+const DEFNAME={fit:'Get fit',sharp:'Stay sharp',creative:'Play piano',social:'Build community'};
+const isAuto=g=>!!g.auto||DEFNAME[g.id]===g.name||(layers().find(l=>l.id===g.layer)?.name===g.name&&!(g.milestones||[]).length);
+const realGoals=lid=>goals().filter(g=>g.layer===lid&&!isAuto(g));
+function areaGoal(gs,lid){const lg=gs.filter(g=>g.layer===lid);if(lg.length)return[gs,(lg.find(isAuto)||lg[0]).id];const id=uid(),l=layers().find(x=>x.id===lid);return[[...gs,{id,auto:true,layer:lid,name:l?.name||'Goal',why:'',habits:[],metrics:[],milestones:[]}],id]}
 function moveHabit(hid,t){const h=S.habits[hid];if(!h)return;let gs=goals(),gid=t.g;
   if(t.l){if(gs.some(g=>g.layer===t.l&&(g.habits||[]).includes(hid)))return;[gs,gid]=areaGoal(gs,t.l)}
   const cur=gs.find(g=>(g.habits||[]).includes(hid));if(cur&&cur.id===gid)return;if(!cur&&!gid)return;
