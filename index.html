@@ -1479,6 +1479,7 @@ async function syncPhone(){const el=$('syncs');if(!cfg){el.textContent='Connect 
     files.sort((a,b)=>{const ka=a.name.slice(0,10)+stampOf(a.name),kb=b.name.slice(0,10)+stampOf(b.name);return ka<kb?-1:ka>kb?1:0});
     const merged={};let last='';
     for(const f of files){let x=null;try{const r2=await gh(f.path);if(!r2.ok)continue;const j=await r2.json();const raw=b64d(j.content||'').replace(/[\r\n]+/g,' ').trim();if(!raw)continue;x=JSON.parse(raw)}catch(e){continue}if(!x)continue;
+      for(const e of moodsIn(x)){const mm=merged[e.k]||(merged[e.k]={});if(!mm._mt||e.t>=mm._mt){mm.mood=e.v;mm._mt=e.t}if(e.k>last)last=e.k}
       let k=String(x.date||'').trim().slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(k))k=f.name.slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;if(k>last)last=k;
       const got={sleep:num(x.sleep),bed:hhmm(x.bed),wake:hhmm(x.wake),active:num(x.active),vo2:num(x.vo2),weight:num(x.weight),score:num(x.score),mood:moodOf(x)};
       /* a wake time later than the moment the file was sent is leftover from the previous night: drop that night */
@@ -1486,7 +1487,7 @@ async function syncPhone(){const el=$('syncs');if(!cfg){el.textContent='Connect 
       if(st&&got.wake&&k===f.name.slice(0,10)&&got.wake.replace(':','')>st){got.bed=got.wake=got.sleep=null}
       const mm=merged[k]||(merged[k]={});for(const[fld,v]of Object.entries(got))if(v!=null&&(v!==0||fld==='active'))mm[fld]=v}
     let n=0;
-    for(const[k,g]of Object.entries(merged)){
+    for(const[k,g]of Object.entries(merged)){delete g._mt;
       if(g.sleep==null&&g.bed&&g.wake){let h=tnum(g.wake)-tnum(g.bed);if(h<0)h+=24;if(h>2&&h<16)g.sleep=h}
       if(g.sleep!=null)g.sleep=Math.round(g.sleep*10)/10;if(g.active!=null)g.active=Math.round(g.active);if(g.vo2!=null)g.vo2=Math.round(g.vo2*10)/10;
       const day={...(S.days[k]||{})},ph={...(day._phone||{})};let ch=false;
@@ -1496,6 +1497,10 @@ async function syncPhone(){const el=$('syncs');if(!cfg){el.textContent='Connect 
     render();fillHealth()}catch(e){console.error(e);el.textContent='Phone sync failed – tap Sync now'}}
 $('syncb').onclick=syncPhone;
 /* Apple Health "State of Mind": valence runs -1 (very unpleasant) to 1 (very pleasant); a plain 1–5 mood is accepted too */
+/* State of Mind entries inside any export file (e.g. Health Auto Export): any object with a valence and a date */
+function moodsIn(x,out=[],d=0){if(!x||typeof x!=='object'||d>8)return out;if(Array.isArray(x)){x.forEach(y=>moodsIn(y,out,d+1));return out}
+  if(x.valence!=null&&d>0){const t=String(x.start||x.startDate||x.date||x.end||x.endDate||'').trim(),k=t.slice(0,10),v=moodOf({valence:x.valence});if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&v!=null)out.push({k,t,v});return out}
+  for(const y of Object.values(x))if(y&&typeof y==='object')moodsIn(y,out,d+1);return out}
 function moodOf(x){const m=num(x.mood);if(m!=null&&m>=1&&m<=5)return Math.round(m);let v=num(x.valence);if(v==null)return null;if(v>1&&v<=100)v=v/50-1;if(v<-1||v>1)return null;
   return v<=-.6?1:v<-.2?2:v<=.2?3:v<.6?4:5}
 
