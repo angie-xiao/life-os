@@ -652,6 +652,17 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 </div></div>
 
 <style id="glass">
+#checkin .cihd{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+#checkin .ciedit{font-size:12.5px;opacity:.75}#checkin .ciedit:hover{opacity:1}
+#checkin .mo.ed{cursor:default}
+#checkin .mname{width:64px;text-align:center;background:rgba(255,255,255,.06);border:1px solid var(--line2);border-radius:8px;padding:3px 4px;font:inherit;font-size:12.5px;color:var(--ink)}
+#checkin .mname:focus{outline:none;border-color:var(--c,#f7c8d3)}
+#checkin .chip.ed{display:inline-flex;align-items:center;gap:4px;padding:3px 6px 3px 10px;border-style:dashed}
+#checkin .tname{background:transparent;border:0;border-bottom:1px solid transparent;font:inherit;color:var(--ink);padding:0;min-width:3ch}
+#checkin .tname:focus{outline:none;border-bottom-color:var(--line2)}
+#checkin .tx{background:none;border:0;color:var(--mute);font-size:14px;line-height:1;padding:0 2px;cursor:pointer}#checkin .tx:hover{color:var(--ink)}
+#checkin .tadd{border-style:dashed;background:transparent;color:var(--ink);width:110px;font:inherit;font-size:13px}
+#checkin .tadd::placeholder{color:var(--mute)}
 /* ---------- glass theme: frosted panels over a glowing backdrop ---------- */
 :root{--panel:rgba(40,52,64,.28);--panel2:rgba(255,255,255,.08);--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.18);
  --glass:blur(30px) saturate(185%) brightness(1.06);--glass-hi:inset 0 1px 0 rgba(255,255,255,.22),inset 1px 0 0 rgba(255,255,255,.06),inset 0 -1px 0 rgba(255,255,255,.04),0 24px 60px -24px rgba(0,0,0,.65);--sheen:linear-gradient(140deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.035) 28%,rgba(255,255,255,0) 55%,rgba(255,255,255,.045) 100%)}
@@ -844,7 +855,7 @@ function brief(){
     bits.push(`<a href="#habits"><span class="dot" style="background:var(--lav)"></span>Slept <b>${d.sleep} h</b>${d.bed&&d.wake?` · ${fmtT(tnum(d.bed))} → ${fmtT(tnum(d.wake))}`:''}${lateBy!=null&&lateBy>10?` · <span class="bad">${lateBy} min past bedtime</span>`:''}</a>`)}
   else bits.push(`<a href="#habits"><span class="dot" style="background:var(--dim)"></span>Last night's sleep arrives after 10:30 am</a>`);
   bits.push(`<a href="#habits"><span class="dot" style="background:var(--ice)"></span><b>${doneT}/${hs.length}</b> habits today</a>`);
-  if(d.mood)bits.push(`<a href="#habits"><span class="dot" style="background:${MOODS[d.mood-1][2]}"></span>Feeling <b>${MOODS[d.mood-1][1].toLowerCase()}</b>${d.score!=null?` · sleep score <b>${d.score}%</b>`:''}</a>`);
+  if(d.mood)bits.push(`<a href="#habits"><span class="dot" style="background:${MOODS[d.mood-1][2]}"></span>Feeling <b>${esc(mName(d.mood).toLowerCase())}</b>${d.score!=null?` · sleep score <b>${d.score}%</b>`:''}</a>`);
   else bits.push(`<a href="#habits"><span class="dot" style="background:var(--dim)"></span>No check-in yet</a>`);
   if(d.active!=null)bits.push(`<a href="#habits"><span class="dot" style="background:var(--mint)"></span><b>${d.active}</b> active kcal</a>`);
   bits.push(`<a href="#todo"><span class="dot" style="background:${late?'var(--coral)':'var(--amber)'}"></span>${late?`<b class="bad">${late}</b> tasks overdue`:'Nothing overdue'}${dueT?` · <b>${dueT}</b> due today`:''}</a>`);
@@ -901,7 +912,9 @@ function tiles(){
   if(S.loaded.d)S.anim=true;
 }
 const MOODS=[[1,'Rough','#d9868f'],[2,'Low','#e9cfa0'],[3,'Okay','#a9b7c6'],[4,'Good','#9fb4c8'],[5,'Great','#a8b58a']];
-const MTAGS=['Calm','Focused','Energized','Grateful','Social','Tired','Anxious','Stressed','Irritable','Sick'];
+const MTAGS0=['Calm','Focused','Energized','Grateful','Social','Tired','Anxious','Stressed','Irritable','Sick'];
+const mName=v=>(S.settings.moodNames||[])[v-1]||MOODS[v-1][1];
+const mTags=()=>S.settings.moodTags||MTAGS0;
 function setDay(k,patch){const d={...(S.days[k]||{})};for(const[f,v]of Object.entries(patch)){if(v==null||v===''||(Array.isArray(v)&&!v.length))delete d[f];else d[f]=v}putDoc('days',k,d)}
 function checkin(){
   const k=S.sel||key(today()),d=S.days[k]||{},dt=parse(k),tk=key(today()),mc=MOODS.find(m=>m[0]===d.mood)?.[2]||'#f7c8d3';
@@ -910,9 +923,9 @@ function checkin(){
   $('checkin').innerHTML=`<div class="ci">
     <div>
       <div class="lbl">Check-in · ${k===tk?'today':DAYL[(dt.getDay()+6)%7]+' '+dt.getDate()+' '+MON[dt.getMonth()]}</div>
-      <h2 style="font-size:24px;margin-top:6px">How are you <span class="sf">feeling?</span></h2>
-      <div class="moods" role="radiogroup" aria-label="Mood">${MOODS.map(([v,l,c])=>`<button class="mo ${d.mood===v?'on':''}" style="--c:${c}" data-mood="${v}" role="radio" aria-checked="${d.mood===v}"><i></i>${l}</button>`).join('')}</div>
-      <div class="chips" style="--mc:${mc}">${MTAGS.map(t=>`<button class="chip ${(d.tags||[]).includes(t)?'on':''}" data-tag="${t}" aria-pressed="${(d.tags||[]).includes(t)}">${t}</button>`).join('')}</div>
+      <div class="cihd"><h2 style="font-size:24px;margin-top:6px">How are you <span class="sf">feeling?</span></h2><button class="lnk ciedit" data-ciedit>${S.ciEdit?'Done':'Edit labels'}</button></div>
+      <div class="moods" role="radiogroup" aria-label="Mood">${MOODS.map(([v,l,c])=>S.ciEdit?`<span class="mo ed" style="--c:${c}"><i></i><input class="mname" data-mname="${v}" value="${esc(mName(v))}" maxlength="14" aria-label="Name for mood ${v}"></span>`:`<button class="mo ${d.mood===v?'on':''}" style="--c:${c}" data-mood="${v}" role="radio" aria-checked="${d.mood===v}" title="Double-click to rename"><i></i>${esc(mName(v))}</button>`).join('')}</div>
+      <div class="chips" style="--mc:${mc}">${mTags().map((t,i)=>S.ciEdit?`<span class="chip ed"><input class="tname" data-tname="${i}" value="${esc(t)}" maxlength="20" size="${Math.max(3,t.length)}" aria-label="Rename tag"><button class="tx" data-tdel="${i}" aria-label="Remove ${esc(t)}">×</button></span>`:`<button class="chip ${(d.tags||[]).includes(t)?'on':''}" data-tag="${esc(t)}" aria-pressed="${(d.tags||[]).includes(t)}" title="Double-click to rename">${esc(t)}</button>`).join('')}${S.ciEdit?`<input class="chip tadd" id="ci-tadd" placeholder="+ New tag" maxlength="20">`:''}</div>
       <div class="cirow"><label>Sleep Cycle score<input id="ci-score" type="number" min="0" max="100" inputmode="numeric" placeholder="e.g. 72" value="${esc(d.score??'')}"></label>
         <label>Note<input id="ci-note" type="text" maxlength="200" placeholder="Anything worth remembering?" value="${esc(d.note??'')}"></label></div>
     </div>
@@ -929,13 +942,25 @@ function moodChart(){const svg=$('c-mood');if(!svg||svg.closest('[hidden]'))retu
     const dd=parse(k);g+=`<text x="${x(i)}" y="${H-6}" font-size="9.5" fill="${k===key(today())?'#fff7e6':'#858684'}" text-anchor="middle">${DAY[(dd.getDay()+6)%7][0]}</text>`});
   let p='',pen=false;ks.forEach((k,i)=>{const m=S.days[k]?.mood;if(m==null){pen=false;return}p+=`${pen?'L':'M'}${x(i).toFixed(1)} ${ym(m).toFixed(1)}`;pen=true});
   if(p)g+=`<path d="${p}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5" pathLength="600" style="stroke-dasharray:600;animation:draw 1.1s var(--ease) both"/>`;
-  ks.forEach((k,i)=>{const m=S.days[k]?.mood;if(m==null)return;const c=MOODS[m-1][2];g+=`<circle cx="${x(i)}" cy="${ym(m)}" r="6" fill="${c}" style="filter:drop-shadow(0 0 6px ${c})"><title>${dshort(k)}: ${MOODS[m-1][1]}</title></circle>`});
+  ks.forEach((k,i)=>{const m=S.days[k]?.mood;if(m==null)return;const c=MOODS[m-1][2];g+=`<circle cx="${x(i)}" cy="${ym(m)}" r="6" fill="${c}" style="filter:drop-shadow(0 0 6px ${c})"><title>${dshort(k)}: ${esc(mName(m))}</title></circle>`});
   if(!ks.some(k=>S.days[k]?.mood!=null||S.days[k]?.score!=null))g+=`<text x="${W/2}" y="${H/2}" font-size="13" fill="#b8b3a8" text-anchor="middle">Your check-ins will chart here</text>`;
   svg.innerHTML=g}
+function setTags(a){putDoc('settings','main',{moodTags:a});checkin()}
+function renTag(i,n){const a=[...mTags()],o=a[i];n=n.trim();if(!n||n===o){checkin();return}if(a.includes(n)){flash('Tag already exists');checkin();return}a[i]=n;
+  for(const[k,d]of Object.entries(S.days))if(d.tags?.includes(o))setDay(k,{tags:d.tags.map(x=>x===o?n:x)});setTags(a);flash('Tag renamed')}
+function ciDbl(id){const now=Date.now(),hit=S._lc&&S._lc.id===id&&now-S._lc.t<450;S._lc=hit?null:{id,t:now};return hit}
+function ciEditAt(isM,idx){S.ciEdit=true;checkin();const i=$('checkin').querySelector(isM?`[data-mname="${idx}"]`:`[data-tname="${idx}"]`);i?.focus();i?.select()}
+$('checkin').addEventListener('keydown',e=>{const t=e.target;
+  if(t.id==='ci-tadd'&&e.key==='Enter'){const n=t.value.trim();if(n&&!mTags().includes(n)){setTags([...mTags(),n]);$('ci-tadd')?.focus()}return}
+  if(t.matches('.mname,.tname')&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();if(e.key==='Escape')t.value=t.defaultValue;t.blur()}});
 $('checkin').addEventListener('click',e=>{const k=S.sel||key(today());
-  const m=e.target.closest('[data-mood]');if(m){const v=+m.dataset.mood;setDay(k,{mood:S.days[k]?.mood===v?null:v});checkin();brief();return}
-  const t=e.target.closest('[data-tag]');if(t){const st=new Set(S.days[k]?.tags||[]);st.has(t.dataset.tag)?st.delete(t.dataset.tag):st.add(t.dataset.tag);setDay(k,{tags:[...st]});checkin()}});
+  if(e.target.closest('[data-ciedit]')){S.ciEdit=!S.ciEdit;checkin();return}
+  const td=e.target.closest('[data-tdel]');if(td){const a=[...mTags()];a.splice(+td.dataset.tdel,1);setTags(a);return}
+  const m=e.target.closest('[data-mood]');if(m){const v=+m.dataset.mood;setDay(k,{mood:S.days[k]?.mood===v?null:v});brief();if(ciDbl('m'+v))return ciEditAt(true,v);checkin();return}
+  const t=e.target.closest('[data-tag]');if(t){const tg=t.dataset.tag,st=new Set(S.days[k]?.tags||[]);st.has(tg)?st.delete(tg):st.add(tg);setDay(k,{tags:[...st]});if(ciDbl('t'+tg))return ciEditAt(false,mTags().indexOf(tg));checkin()}});
 $('checkin').addEventListener('change',e=>{const k=S.sel||key(today());
+  if(e.target.matches('.mname')){const v=+e.target.dataset.mname,n=e.target.value.trim(),a=MOODS.map(m=>mName(m[0]));a[v-1]=n||MOODS[v-1][1];putDoc('settings','main',{moodNames:a});e.target.defaultValue=a[v-1];flash('Mood renamed');brief();return}
+  if(e.target.matches('.tname')){renTag(+e.target.dataset.tname,e.target.value);return}
   if(e.target.id==='ci-score'){const v=e.target.value;setDay(k,{score:v===''?null:Math.max(0,Math.min(100,Math.round(+v)))});flash('Sleep score saved');checkin();brief()}
   if(e.target.id==='ci-note'){setDay(k,{note:e.target.value.trim()||null});flash('Note saved')}});
 function heat(hs){
