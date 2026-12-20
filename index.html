@@ -368,9 +368,12 @@ main{padding:clamp(28px,4vw,48px) clamp(16px,3.5vw,44px) 120px;max-width:1640px;
 .egt{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:0 2px 4px}
 .egt b{font-size:15.5px;font-weight:620;letter-spacing:-.01em}.egt span{font-size:12px;color:var(--dim)}
 .gnewrow span{color:var(--c)}
-.hrow{display:grid;grid-template-columns:16px minmax(0,1fr) auto auto 26px;grid-template-areas:"g n p k x" "g w p k x";align-items:center;gap:0 12px;padding:8px 8px 8px 6px;border-radius:12px;transition:background .15s}
+.hrow{display:grid;grid-template-columns:14px 26px minmax(0,1fr) auto auto 26px;grid-template-areas:"g c n p k x" "g c w p k x";align-items:center;gap:0 12px;padding:8px 8px 8px 6px;border-radius:12px;transition:background .15s}
 .hrow:hover,.hrow:focus-within{background:rgba(255,255,255,.04)}
-.hrow .grip{grid-area:g}.hrow input{grid-area:n}.hrow .tpips{grid-area:p}.hrow .kseg{grid-area:k}.hrow .ax{grid-area:x}.hrow .hwk{grid-area:w;font-size:11.5px;color:var(--dim)}
+.hrow .grip{grid-area:g}.hrow .hck{grid-area:c}
+.hck{width:22px;height:22px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--c) 70%,#fff);background:transparent;padding:0;color:#2d3a47;font-size:12px;font-weight:700;line-height:1;transition:background .15s,transform .15s}
+.hck:hover{transform:scale(1.08);background:color-mix(in srgb,var(--c) 30%,transparent)}.hck.on{background:var(--c);box-shadow:0 0 10px color-mix(in srgb,var(--c) 60%,transparent)}
+.hrow.did input{color:var(--mute)}.hrow input{grid-area:n}.hrow .tpips{grid-area:p}.hrow .kseg{grid-area:k}.hrow .ax{grid-area:x}.hrow .hwk{grid-area:w;font-size:11.5px;color:var(--dim)}
 .hrow input{min-width:0;border:0;background:transparent;font-size:15px;font-weight:560;color:var(--ink);padding:2px 0;outline:none;border-bottom:1px solid transparent}
 .hrow input:focus{border-bottom-color:var(--c)}
 .tpips{display:flex;align-items:center;gap:4px}
@@ -386,13 +389,13 @@ main{padding:clamp(28px,4vw,48px) clamp(16px,3.5vw,44px) 120px;max-width:1640px;
 .hrow .ax{width:26px;height:26px;border-radius:50%;border:0;background:transparent;color:var(--dim);font-size:16px;padding:0;opacity:.5}
 .hrow:hover .ax{opacity:1}.hrow .ax:hover{color:var(--coral);background:rgba(217,134,143,.12)}
 .hrow.arm{background:rgba(217,134,143,.08);box-shadow:inset 0 0 0 1px rgba(217,134,143,.35)}
-.hrow.arm{grid-template-columns:16px minmax(0,1fr) auto auto auto;grid-template-areas:"g n c y o" "g w c y o"}
-.hconf{grid-area:c;font-size:12.5px;color:var(--mute)}.hrow .ay{grid-area:y;border:0;border-radius:999px;background:var(--coral);color:#1a0d0d;font-size:12px;font-weight:600;padding:5px 12px}.hrow .an{grid-area:o;border:0;background:transparent;color:var(--mute);font-size:12px}
+.hrow.arm{grid-template-columns:14px 26px minmax(0,1fr) auto auto auto;grid-template-areas:"g c n q y o" "g c w q y o"}
+.hconf{grid-area:q;font-size:12.5px;color:var(--mute)}.hrow .ay{grid-area:y;border:0;border-radius:999px;background:var(--coral);color:#1a0d0d;font-size:12px;font-weight:600;padding:5px 12px}.hrow .an{grid-area:o;border:0;background:transparent;color:var(--mute);font-size:12px}
 .hnew{display:flex;align-items:center;gap:10px;padding:8px 8px 4px 8px;color:var(--dim)}
 .hnew span{width:16px;text-align:center;font-size:15px}
 .hnew .hadd{flex:1;border:0;border-bottom:1px dashed var(--line2);border-radius:0;background:transparent;padding:5px 0;font-size:14px;color:var(--ink);outline:none}
 .hnew .hadd:focus{border-bottom:1px solid var(--c)}
-@media(max-width:560px){.hrow{grid-template-columns:16px minmax(0,1fr) 26px;grid-template-areas:"g n x" "g p p" "g k k"}.hrow .hwk{display:none}.hrow .tpips{margin-top:6px}.hrow .kseg{justify-self:start;margin-top:6px}}
+@media(max-width:560px){.hrow{grid-template-columns:14px 26px minmax(0,1fr) 26px;grid-template-areas:"g c n x" "g c p p" "g c k k"}.hrow .hwk{display:none}.hrow .tpips{margin-top:6px}.hrow .kseg{justify-self:start;margin-top:6px}}
 .dg.dropon{background:rgba(247,200,211,.07);box-shadow:inset 0 0 0 1.5px rgba(247,200,211,.55)}
 #gviz .dropon{stroke:#fff!important;stroke-width:2!important;stroke-opacity:1!important}
 #gstat .tp[data-h]{cursor:grab;touch-action:manipulation}
@@ -1090,7 +1093,8 @@ Object.entries(S.todos).forEach(([id,t])=>{if(t.goal===gid){const n={...t};delet
 document.querySelector('.mapw').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!e.target.closest('#gviz')){mapAct(b);return}
   const t=e.target.closest('[data-tsel]');if(t){mapSel={type:t.dataset.tsel,l:t.dataset.l,g:t.dataset.g};mapInfo(mapSel);$('gstat').scrollIntoView({behavior:'smooth',block:'start'})}});
 function hchip(h){const lim=h.kind==='limit',arm=S.hDel===h.id,n=countWeek(S.week,h.id);
-  return`<div class="hrow ${arm?'arm':''} ${lim?'lim':''}" data-hid="${esc(h.id)}"><span class="grip" aria-hidden="true" title="Drag to another goal">⋮⋮</span>
+  const dk=S.sel||key(today()),on=done(dk,h.id);
+  return`<div class="hrow ${arm?'arm':''} ${lim?'lim':''} ${on?'did':''}" data-hid="${esc(h.id)}"><span class="grip" aria-hidden="true" title="Drag to another goal">⋮⋮</span><button class="hck ${on?'on':''}" data-hk2 aria-pressed="${on}" aria-label="${on?'Undo':'Log'} ${esc(h.name)}">${on?'✓':''}</button>
     <input value="${esc(h.name)}" data-hname2 aria-label="Rename ${esc(h.name)}">
     ${arm?`<span class="hconf">Delete? History stays.</span><button class="ay" data-hyes>Delete</button><button class="an" data-hno>Cancel</button>`:`
     <span class="tpips" role="radiogroup" aria-label="Times per week">${[1,2,3,4,5,6,7].map(x=>`<button class="${x<=h.target?'on':''}" data-hset="${x}" role="radio" aria-checked="${x===h.target}" aria-label="${x} per week" title="${lim?'At most':'At least'} ${x}× a week"></button>`).join('')}<b class="num">${lim?'≤':''}${h.target}×</b></span>
@@ -1105,12 +1109,12 @@ function mapInfo(sel){const box=$('gstat'),el={style:box.style,set innerHTML(h){
   if(!sel||!l){el.style.removeProperty('--c');
     if(!hs.length){el.innerHTML=`<div><h2>No habits yet</h2><p class="mute">Add the daily habits you want to track.</p><button class="btn pri" data-mapnewhabit>Add a habit</button></div>`;return}
     const b=hs.filter(h=>h.kind!=='limit'),hT=b.filter(h=>done(k,h.id)).length,lsc=layers().map(x=>layerScore(x).score).filter(x=>x!=null),all=avg(lsc);
-    const E=!!S.hEdit,seen=new Set();let grp='';
+    const E=true,seen=new Set();let grp='';
     if(E&&S.hOpen===undefined)S.hOpen=(mapSel?.l)||layers().find(l=>goals().some(g=>g.layer===l.id&&(g.habits||[]).length))?.id||'';
     const edGroup=(lid,col,area,arr)=>{const open=S.hOpen===lid;
       return`<div class="dg ed ${open?'open':''}" style="--c:${col}" data-dropl="${esc(lid)}">
         <button class="egh" data-hopen="${esc(lid)}" aria-expanded="${open}"><span class="tgo2"><b>${esc(area)}</b></span>
-          <span class="eprev">${(()=>{const n=lid?realGoals(lid).length:0;return open?[n?`${n} goal${n===1?'':'s'}`:'',`${arr.length} habit${arr.length===1?'':'s'}`].filter(Boolean).join(' · '):(arr.map(h=>esc(h.name)).join(' · ')||'No habits yet')})()}</span><i class="chev">›</i></button>
+          <span class="eprev">${(()=>{const n=lid?realGoals(lid).length:0;return open?[n?`${n} goal${n===1?'':'s'}`:'',`${arr.length} habit${arr.length===1?'':'s'}`].filter(Boolean).join(' · '):(arr.map(h=>(done(k,h.id)?'✓ ':'')+esc(h.name)).join(' · ')||'No habits yet')})()}</span><i class="chev">›</i></button>
         ${open?edBody(lid,arr):''}</div>`};
     /* inside an area: its goals, each with its own habits, then any loose habits */
     const edBody=(lid,arr)=>{if(!lid)return chips(arr,'');const rg=realGoals(lid),inG=new Set(rg.flatMap(g=>g.habits||[])),loose=arr.filter(h=>!inG.has(h.id));
@@ -1125,9 +1129,8 @@ function mapInfo(sel){const box=$('gstat'),el={style:box.style,set innerHTML(h){
     const rest=hs.filter(h=>!seen.has(h.id));
     if(E)grp+=edGroup('','var(--mute)','No area yet',rest);
     else if(rest.length||S.dragging)grp+=`<div class="dg" style="--c:var(--mute)" data-dropl=""><div class="tgo" style="--c:var(--mute)"><b>No area yet</b></div>${chips(rest,'')}</div>`;
-    el.innerHTML=`<div><div class="phd"><div class="lbl">${E?'Editing habits':dlbl}</div><button class="${E?'btn pri':'lnk'}" data-hedit ${E?'style="min-height:34px;padding:6px 16px"':''}>${E?'Done':'Edit habits'}</button></div>
-      ${E?'<p class="mute" style="font-size:13px;margin:6px 0 0">Area → goals → habits · tap a dot to set times per week · drag ⋮⋮ onto any goal or area to move.</p>':''}<div class="tsum" ${E?'hidden':''}><span style="--c:#f7c8d3">Habits <b class="num">${hT}/${b.length}</b></span><span style="--c:#a9b7c6">Sleep <b>${dd.sleep!=null?dd.sleep+' h':'–'}</b></span><span style="--c:#a8b58a">Active <b>${dd.active!=null?dd.active+' kcal':'–'}</b></span><span style="--c:#e9cfa0">Life score <b class="num">${all==null?'–':all.toFixed(1)}</b></span></div></div>
-      <div>${grp}</div>${E?'':daysel}
+    el.innerHTML=`<div><div class="phd"><div class="lbl">${dlbl}</div></div><div class="tsum"><span style="--c:#f7c8d3">Habits <b class="num">${hT}/${b.length}</b></span><span style="--c:#a9b7c6">Sleep <b>${dd.sleep!=null?dd.sleep+' h':'–'}</b></span><span style="--c:#a8b58a">Active <b>${dd.active!=null?dd.active+' kcal':'–'}</b></span><span style="--c:#e9cfa0">Life score <b class="num">${all==null?'–':all.toFixed(1)}</b></span></div></div>
+      ${daysel}<div>${grp}</div><p class="mute" style="font-size:12px;margin:2px 0 0">Tick ○ to log · tap a dot for times per week · drag ⋮⋮ onto any goal or area to move.</p>
       `;return}
   el.style.setProperty('--c',l.color);
   const back=`<button class="lnk" data-mapclear>← Today</button>`;
@@ -1216,6 +1219,7 @@ $('gstat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(d.mapedit==='layer'&&cur)openEdit('layer',cur.l);
   if(d.mapedit==='goal'&&cur?.g)openEdit('goal',cur.g)});
 $('gstat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,chip=b.closest('[data-hid]'),id=chip?.dataset.hid,h=id&&S.habits[id];
+  if('hk2'in d){toggle(S.sel||key(today()),id);return}
   if('hedit'in d){S.hEdit=!S.hEdit;S.hDel=null;S.hOpen=S.hEdit?(mapSel?.g||undefined):undefined;mapSel=null;mapFocus(null);mapInfo(null);return}
   if(d.hopen!==undefined){S.hOpen=S.hOpen===d.hopen?null:d.hopen;S.hDel=null;mapInfo(null);return}
   if(!h)return;
