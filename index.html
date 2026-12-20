@@ -283,9 +283,9 @@ main{padding:clamp(28px,3.2vw,64px) clamp(16px,4.5vw,120px) 120px;max-width:2600
 #gviz{width:100%;height:auto;max-height:min(82vh,1100px);display:block;overflow:visible;margin:0 auto}
 #gviz .gn{cursor:pointer}#gviz .gn:hover circle{stroke-width:2.5}
 #gviz text{font-family:Geist,system-ui,sans-serif}
-#gviz .ab text{paint-order:stroke;stroke:rgba(24,32,42,.5);stroke-width:3px;stroke-linejoin:round}
+#gviz .ab text{paint-order:stroke;stroke:rgba(24,32,42,.62);stroke-width:3.5px;stroke-linejoin:round}
 #gviz{transition:opacity .2s}
-#gviz .gb text{paint-order:stroke;stroke:rgba(24,32,42,.55);stroke-width:3px;stroke-linejoin:round}
+#gviz .gb text{paint-order:stroke;stroke:rgba(24,32,42,.62);stroke-width:3.5px;stroke-linejoin:round}
 #gviz .gb text:not(.gn1){stroke-width:2px;stroke:rgba(24,32,42,.4)}
 .mhd{display:flex;justify-content:space-between;align-items:center}
 .astrip{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
@@ -1026,10 +1026,10 @@ function lifeMap(){const ls=layers(),gs=goals(),cx=380,cy=380,R0=64,R=268,N=Math
   const starts=spans.map((_,i)=>st+spans.slice(0,i).reduce((a,b)=>a+b,0));lifeMap.ex=selL;
   ls.forEach((l,i)=>{const isEx=!ex||l.id===ex,showItems=l.id===selL,a0=starts[i]+GAP/2,a1=starts[i]+spans[i]-GAP/2,am=(a0+a1)/2,{score}=layerScore(l),rs=R0+(R-R0)*Math.min(1,(score||0)/10),rt=R0+(R-R0)*(l.target||8)/10;
     const lg=gs.filter(g=>g.layer===l.id);
-    df+=`<radialGradient id="rt${i}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${R}"><stop offset="${R0/R}" stop-color="${l.color}" stop-opacity=".07"/><stop offset=".7" stop-color="${l.color}" stop-opacity=".13"/><stop offset="1" stop-color="${l.color}" stop-opacity=".2"/></radialGradient>`;
-    df+=`<radialGradient id="rf${i}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${R}"><stop offset="${R0/R}" stop-color="${l.color}" stop-opacity=".08"/><stop offset="1" stop-color="${l.color}" stop-opacity=".5"/></radialGradient>`;
+    df+=`<radialGradient id="rt${i}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${R}"><stop offset="${R0/R}" stop-color="${l.color}" stop-opacity=".14"/><stop offset=".7" stop-color="${l.color}" stop-opacity=".24"/><stop offset="1" stop-color="${l.color}" stop-opacity=".34"/></radialGradient>`;
+    df+=`<radialGradient id="rf${i}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${R}"><stop offset="${R0/R}" stop-color="${l.color}" stop-opacity=".32"/><stop offset="1" stop-color="${l.color}" stop-opacity=".78"/></radialGradient>`;
     let g=`<g class="wg">`;
-    g+=`<path ${A({l:l.id})} class="mk hit wt" data-sel="layer" d="${sector(R0,R,a0,a1)}" fill="url(#rt${i})" stroke="rgba(255,255,255,.09)"/>`;
+    g+=`<path ${A({l:l.id})} class="mk hit wt" data-sel="layer" d="${sector(R0,R,a0,a1)}" fill="url(#rt${i})" stroke="rgba(20,28,36,.35)" stroke-width="1.5"/>`;
     if(false)g+=`<path ${A({l:l.id})} class="mk" d="${sector(R0,rs,a0,a1)}" fill="url(#rf${i})" stroke="${l.color}" stroke-opacity=".6" pointer-events="none"/>`;
     g+=`<path ${A({l:l.id})} class="mk" d="${arc(rt,a0+.02,a1-.02)}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-dasharray="3 5" pointer-events="none"/>`;
     if(!showItems){
