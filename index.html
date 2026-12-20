@@ -289,7 +289,8 @@ main{padding:clamp(28px,4vw,48px) clamp(16px,3.5vw,44px) 120px;max-width:1640px;
 .achip{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));background:color-mix(in srgb,var(--c) 8%,transparent);transition:border-color .2s}
 .achip:focus-within{border-color:var(--c)}
 .achip .adot{width:14px;height:14px;border-radius:50%;border:0;padding:0;background:var(--c);box-shadow:0 0 8px color-mix(in srgb,var(--c) 70%,transparent);flex:none}
-.achip input{border:0;background:transparent;font-size:13.5px;font-weight:550;color:var(--ink);padding:3px 2px;outline:none;field-sizing:content;min-width:3ch;max-width:16ch;width:9ch}
+.achip input:hover{background:rgba(255,255,255,.08);border-radius:6px}
+.achip input{cursor:text;border:0;background:transparent;font-size:13.5px;font-weight:550;color:var(--ink);padding:3px 2px;outline:none;field-sizing:content;min-width:3ch;max-width:16ch;width:9ch}
 .achip .ax{width:22px;height:22px;border-radius:50%;border:0;background:transparent;color:var(--dim);font-size:14px;padding:0;line-height:1}
 .achip .ax:hover{color:var(--coral);background:rgba(217,134,143,.12)}
 .achip.arm{border-color:var(--coral);background:rgba(217,134,143,.1)}
@@ -1054,7 +1055,7 @@ function areaStrip(){const box=$('astrip');if(box.contains(document.activeElemen
   const ls=layers(),gs=goals();
   box.innerHTML=`<span class="ah">Areas</span>`+ls.map(l=>{const n=gs.filter(g=>g.layer===l.id).length,arm=S.areaDel===l.id;
     return`<span class="achip ${arm?'arm':''}" style="--c:${l.color}" data-aid="${esc(l.id)}"><button class="adot" data-acol aria-label="Change colour of ${esc(l.name)}" title="Change colour"></button>
-      <input value="${esc(l.name)}" data-aname aria-label="Rename ${esc(l.name)}" size="${Math.max(3,l.name.length)}">
+      <input value="${esc(l.name)}" data-aname title="Click to rename" aria-label="Rename ${esc(l.name)}" size="${Math.max(3,l.name.length)}">
       ${arm?`<button class="ay" data-ayes>Remove${n?` + ${n} goal${n===1?'':'s'}`:''}</button><button class="an" data-ano>Cancel</button>`:`<button class="ax" data-adel aria-label="Remove ${esc(l.name)}" title="Remove">×</button>`}</span>`}).join('')+
     `<button class="aadd" data-aadd>+ Add area</button>`}
 $('astrip').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const chip=b.closest('[data-aid]'),id=chip?.dataset.aid,d=b.dataset;
@@ -1142,7 +1143,7 @@ function mapInfo(sel){const box=$('gstat'),el={style:box.style,set innerHTML(h){
           ${cdel===g.id?`<span class="cfm2">Remove goal? <button class="ay" data-gdel2>Remove</button><button class="an" data-gdelno>Cancel</button></span>`:`<button class="lnk del" data-gdel2>Remove goal</button>`}</div></div>`};
     const habitsSec=(title,list,empty)=>`<div class="acard open"><div class="ahd"><span class="ahl">${title}</span><span class="aprev">${dlbl}</span></div><div class="mi-l">${list.map(h=>hrow(h)).join('')||`<span class="mute">${empty}</span>`}</div>
         <label class="hnew"><span>+</span><input class="hadd" data-haddl="${esc(l.id)}" placeholder="New habit – press Enter" aria-label="Add a habit"></label></div>`;
-    el.innerHTML=`<div><div class="lbl" style="color:var(--c)">Area of life</div><div class="mi-t">${esc(l.name)}</div><div class="mute" style="font-size:13px;margin-top:6px">This week <b style="color:var(--ink)">${score??'–'}</b> / ${l.target||8} target</div></div>
+    el.innerHTML=`<div><div class="lbl" style="color:var(--c)">Area of life</div><input class="mi-tin" data-ain value="${esc(l.name)}" aria-label="Rename this area" title="Click to rename"><div class="mute" style="font-size:13px;margin-top:6px">This week <b style="color:var(--ink)">${score??'–'}</b> / ${l.target||8} target</div></div>
       <div class="astack">${rg.length?`<div class="lbl">Goals <span class="mute" style="letter-spacing:0;text-transform:none;font-weight:500">· tap one to see its habits</span></div>${rg.map(block).join('')}
         ${other.length?habitsSec('Other habits',other,''):''}<button class="gadd2" data-mapadd>+ Goal</button>`
        :`${habitsSec('Habits',other,'No habits yet.')}<button class="acard gbc gnew" data-mapadd><span class="gbct"><b>+ Add a goal</b><small>Optional – for something with a finish line</small></span><span></span><span></span><i class="chev">›</i></button>`}</div>
@@ -1222,6 +1223,11 @@ $('gstat').addEventListener('keydown',e=>{const t=e.target;
     putDoc('habits',id,{name:v,target:3,kind:'build',tier:'ongoing',order:99,created:key(monday(today()))});
     if(gid)updGoal(gid,g=>(g.habits=[...(g.habits||[]),id],g));else render();
     const n=$('gstat').querySelector(`[data-hadd="${gid}"]`);n?.focus()}});
+/* rename an area straight from its panel */
+$('gstat').addEventListener('focusout',e=>{const t=e.target;if(!t.matches('[data-ain]')||!mapSel?.l)return;const l=layers().find(x=>x.id===mapSel.l),v=t.value.trim();if(!l)return;if(!v){t.value=l.name;return}if(v!==l.name)setTimeout(()=>updLayer(l.id,x=>(x.name=v,x)),0)});
+$('gstat').addEventListener('keydown',e=>{const t=e.target;if(!t.matches('[data-ain]'))return;if(e.key==='Enter'){e.preventDefault();t.blur()}if(e.key==='Escape'){t.value=layers().find(x=>x.id===mapSel?.l)?.name||'';t.blur()}});
+/* double-click an area on the chart to rename it */
+$('gviz').addEventListener('dblclick',e=>{const t=e.target.closest('[data-l]');if(!t)return;e.preventDefault();S.gOpen=undefined;mapSel={type:'layer',l:t.dataset.l};mapFocus(mapSel);mapInfo(mapSel);setTimeout(()=>{const i=$('gstat').querySelector('[data-ain]');i?.focus();i?.select()},20)});
 /* goal edits work wherever a goal block sits (area panel or goal panel) */
 const GID=t=>t?.closest?.('[data-gid]')?.dataset.gid||mapSel?.g;
 $('gstat').addEventListener('focusout',e=>{const t=e.target;if(!t.matches('[data-gin]'))return;const g=goalOf(GID(t)),f=t.dataset.gin,v=t.value.trim();
