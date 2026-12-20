@@ -286,8 +286,7 @@ main{padding:clamp(28px,4vw,48px) clamp(16px,3.5vw,44px) 120px;max-width:1400px;
 #gviz .mk{transition:opacity .35s var(--ease)}
 #gviz.focus .mk:not(.hi){opacity:.1}
 #gviz .hit{cursor:pointer;outline:none}
-#gviz .orb{transition:transform .35s var(--ease),opacity .35s var(--ease)}
-#gviz .orb:hover,#gviz .orb.sel,#gviz .orb:focus-visible{transform:scale(1.15)}
+#gviz .dot{transition:stroke .2s,stroke-width .2s}
 #gviz g.hit:hover .dot,#gviz g.sel .dot,#gviz g.hit:focus-visible .dot{stroke:#fff;stroke-width:2;stroke-opacity:1}
 #gviz text.sel{fill:#fff;font-weight:700}
 .gstat{transition:opacity .2s}
@@ -843,7 +842,7 @@ function mapInfo(sel){const el=$('gstat'),tk=key(today()),k=S.sel||tk,kd=parse(k
     el.innerHTML=`<div><div class="lbl">${dlbl}</div>
       <div class="tsum"><span style="--c:#c9d4ff">Habits <b class="num">${hT}/${b.length}</b></span><span style="--c:#c4b5fd">Sleep <b>${dd.sleep!=null?dd.sleep+' h':'–'}</b></span><span style="--c:#8fe3c0">Active <b>${dd.active!=null?dd.active+' kcal':'–'}</b></span><span style="--c:#f6c97a">Life score <b class="num">${all==null?'–':all.toFixed(1)}</b></span></div></div>
       <div>${grp}</div>${daysel}
-      <div class="pfoot">${rest.length?`<span>Assign:</span>${rest.map(h=>`<select data-hto="${esc(h.id)}" aria-label="Add ${esc(h.name)} to a goal"><option value="">${esc(h.name)} →</option>${goals().map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select>`).join('')}`:'<span>Tap a goal or layer on the map to focus it.</span>'}
+      <div class="pfoot">${rest.length?`<span>Assign:</span>${rest.map(h=>`<select data-hto="${esc(h.id)}" aria-label="Add ${esc(h.name)} to a goal"><option value="">${esc(h.name)} →</option>${goals().map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select>`).join('')}`:'<span>Hover the map to highlight; click a goal or layer to open it.</span>'}
         <button class="lnk" data-mapnewlayer style="margin-left:auto">+ Layer</button></div>`;return}
   el.style.setProperty('--c',l.color);
   const back=`<button class="lnk" data-mapclear>← Today</button>`;
@@ -869,9 +868,13 @@ function mapFocus(sel){const svg=$('gviz');svg.classList.toggle('focus',!!sel);
   if(mapSel){svg.querySelectorAll(`[data-sel="${mapSel.type}"]`).forEach(e=>{const d=e.dataset;if(d.l===mapSel.l&&(d.g||'')===(mapSel.g||'')&&(d.h||'')===(mapSel.h||''))e.classList.add('sel')})}}
 const selOf=e=>{const t=e.closest?.('[data-sel]');if(!t)return null;const d=t.dataset;return{type:d.sel,l:d.l,g:d.g,h:d.h}};
 const same=(a,b)=>a&&b&&a.type===b.type&&a.l===b.l&&(a.g||'')===(b.g||'')&&(a.h||'')===(b.h||'');
-$('gviz').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||mapSel)return;const s2=selOf(e.target);mapFocus(s2);mapInfo(s2)});
-$('gviz').addEventListener('pointerleave',()=>{if(mapSel)return;mapFocus(null);mapInfo(null)});
-$('gviz').addEventListener('click',e=>{const s2=selOf(e.target);if(!s2||same(s2,mapSel)){mapSel=null;mapFocus(null);mapInfo(null);return}mapSel=s2;mapFocus(s2);mapInfo(s2)});
+let hoverSel=null,hoverT=null;
+/* hover only highlights the map; the panel changes on click, so nothing jumps while you move the mouse */
+$('gviz').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||mapSel)return;const s2=selOf(e.target);clearTimeout(hoverT);
+  if(!s2){hoverT=setTimeout(()=>{hoverSel=null;mapFocus(null)},140);return}
+  if(same(s2,hoverSel))return;hoverSel=s2;mapFocus(s2)});
+$('gviz').addEventListener('pointerleave',()=>{clearTimeout(hoverT);hoverSel=null;if(!mapSel)mapFocus(null)});
+$('gviz').addEventListener('click',e=>{clearTimeout(hoverT);hoverSel=null;const s2=selOf(e.target);if(!s2||same(s2,mapSel)){mapSel=null;mapFocus(null);mapInfo(null);return}mapSel=s2;mapFocus(s2);mapInfo(s2)});
 $('gviz').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const s2=selOf(e.target);if(!s2)return;e.preventDefault();mapSel=same(s2,mapSel)?null:s2;mapFocus(mapSel);mapInfo(mapSel)});
 $('gstat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,cur=mapSel;
   if(d.mapgo){mapSel={type:'goal',l:d.l||cur?.l||goalOf(d.mapgo)?.layer,g:d.mapgo};mapFocus(mapSel);mapInfo(mapSel);return}
