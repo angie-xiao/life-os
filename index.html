@@ -652,6 +652,38 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 </div></div>
 
 <style id="glass">
+#checkin .cihd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#checkin .ciedit{font-size:12.5px;opacity:.7;margin-top:4px}#checkin .ciedit:hover{opacity:1}
+#checkin .mo{display:grid;justify-items:center;gap:6px;padding:4px 0}
+#checkin .orb{position:relative;width:50px;height:50px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;
+  background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.55),color-mix(in srgb,var(--c) 70%,transparent) 45%,color-mix(in srgb,var(--c) 30%,#0f141a) 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transition:transform .3s var(--ease),box-shadow .3s}
+#checkin .orb span{font-size:24px;filter:grayscale(.75);opacity:.55;transition:all .3s}
+#checkin .orb:hover{transform:translateY(-2px)}#checkin .orb:hover span{opacity:.85}
+#checkin .mo.on .orb{transform:scale(1.08);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5),0 0 22px color-mix(in srgb,var(--c) 70%,transparent)}
+#checkin .mo.on .orb span{filter:none;opacity:1}
+#checkin .memo{width:40px;text-align:center;font-size:22px;background:rgba(0,0,0,.25);border:1px dashed rgba(255,255,255,.4);border-radius:50%;height:40px;color:#fff;padding:0}
+#checkin .lab{width:100%;max-width:78px;text-align:center;background:transparent;border:1px solid transparent;border-radius:7px;padding:2px 3px;font:inherit;font-size:12.5px;font-weight:550;color:var(--mute);cursor:text;transition:border-color .2s,background .2s,color .2s}
+#checkin .lab:hover{border-color:var(--line2);color:var(--ink)}#checkin .lab:focus{outline:none;border-color:color-mix(in srgb,var(--c) 70%,transparent);background:rgba(255,255,255,.06);color:var(--ink)}
+#checkin .mo.on .lab,#checkin .en.eon .lab{color:var(--ink)}
+#checkin .energy{display:flex;gap:8px;margin:10px 0 4px;max-width:440px}
+#checkin .en{flex:1;display:grid;justify-items:center;gap:6px}
+#checkin .ebar{box-sizing:border-box;width:100%;max-width:58px;height:46px;border:1px solid var(--line2);border-radius:12px;background:rgba(255,255,255,.03);display:flex;align-items:flex-end;justify-content:center;padding:5px;cursor:pointer;transition:border-color .25s,transform .25s var(--ease)}
+#checkin .ebar:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--c) 60%,transparent)}
+#checkin .ebar i{display:block;flex:none;width:100%;border-radius:7px;background:var(--c);opacity:.16;transition:opacity .3s,box-shadow .3s}
+#checkin .en.efill .ebar i{opacity:.75}#checkin .en.eon .ebar{border-color:color-mix(in srgb,var(--c) 75%,transparent)}#checkin .en.eon .ebar i{opacity:1;box-shadow:0 0 16px color-mix(in srgb,var(--c) 70%,transparent)}
+#checkin .est{font-weight:500;color:var(--mute);font-size:11.5px;margin-left:4px}
+#checkin .cav{flex-wrap:wrap;gap:22px}
+#checkin .cvis{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:18px;align-items:end}
+@media(max-width:560px){#checkin .cvis{grid-template-columns:1fr}#checkin .jarw{justify-self:center}}
+#checkin .clg{display:flex;gap:14px;font-size:11.5px;color:var(--mute);margin-top:6px}#checkin .clg span{display:flex;align-items:center;gap:6px}
+#checkin .clg i{width:10px;height:10px;border-radius:50%;display:inline-block}#checkin .clg i.dsh{width:14px;height:0;border-top:2px dashed #e2cf9c;border-radius:0}
+#checkin .jarw{display:grid;justify-items:center;gap:6px}
+#checkin .jar{position:relative;width:180px;height:230px}
+#checkin .jar svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#checkin .je{position:absolute;font-size:20px;line-height:1;transform:rotate(var(--r));filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+#checkin .je.drop{animation:jdrop .9s cubic-bezier(.3,.7,.4,1) both}
+@keyframes jdrop{0%{transform:translateY(-230px) rotate(0);opacity:0}15%{opacity:1}70%{transform:translateY(6px) rotate(var(--r))}85%{transform:translateY(-6px) rotate(var(--r))}100%{transform:translateY(0) rotate(var(--r))}}
+#checkin .jcap{font-size:11.5px;color:var(--mute);letter-spacing:.3px}
 #checkin .cihd{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 #checkin .ciedit{font-size:12.5px;opacity:.75}#checkin .ciedit:hover{opacity:1}
 #checkin .mo.ed{cursor:default}
@@ -809,9 +841,9 @@ const MET={
   active:{label:'Active calories',unit:'kcal',kind:'bar',get:d=>d.active,goal:()=>S.settings.activeGoal,good:'high',fmt:v=>String(Math.round(v)),links:['gym'],shift:0,src:'Activity shortcut, each night'},
   vo2:{label:'Cardio fitness',unit:'VO₂',kind:'line',get:d=>d.vo2,goal:()=>null,good:'high',fmt:v=>v.toFixed(1),links:['gym'],shift:0,src:'Activity shortcut, when your Watch updates it'},
   mood:{label:'Mood',unit:'/ 5',kind:'line',get:d=>d.mood,goal:()=>null,good:'high',fmt:v=>v.toFixed(1),links:['gym','friends','gaming'],shift:0,src:'morning check-in'},
-  score:{label:'Sleep score',unit:'%',kind:'bar',get:d=>d.score,goal:()=>80,good:'high',fmt:v=>String(Math.round(v)),links:['gaming','read','gym'],shift:1,src:'Sleep Cycle score, typed in your check-in'},
+  score:{label:'Sleep score',unit:'%',kind:'bar',get:(d,k)=>d.score??(k?sleepEst(k):null),goal:()=>80,good:'high',fmt:v=>String(Math.round(v)),links:['gaming','read','gym'],shift:1,src:'Sleep Cycle score, typed in your check-in'},
   weight:{label:'Weight',unit:'lb',kind:'line',get:d=>d.weight,goal:k=>plan(k),good:'low',fmt:v=>v.toFixed(1),links:['food','gym'],shift:0,src:'typed here, any morning'}};
-const series=(m,n,end=today())=>Array.from({length:n},(_,i)=>{const k=key(add(end,i-n+1)),d=S.days[k];return{k,v:d?MET[m].get(d)??null:null}});
+const series=(m,n,end=today())=>Array.from({length:n},(_,i)=>{const k=key(add(end,i-n+1)),d=S.days[k];return{k,v:d?MET[m].get(d,k)??null:null}});
 const atGoal=(m,v,k)=>{const g=MET[m].goal(k);if(g==null||v==null)return null;return MET[m].good==='low'?v<=g+(MET[m].kind==='time'?1/6:0):v>=g};
 function stats(m,n){const cur=series(m,n),prev=series(m,n,add(today(),-n));const vals=cur.filter(x=>x.v!=null);
   const a=avg(vals.map(x=>x.v)),pa=avg(prev.filter(x=>x.v!=null).map(x=>x.v));
@@ -855,7 +887,7 @@ function brief(){
     bits.push(`<a href="#habits"><span class="dot" style="background:var(--lav)"></span>Slept <b>${d.sleep} h</b>${d.bed&&d.wake?` · ${fmtT(tnum(d.bed))} → ${fmtT(tnum(d.wake))}`:''}${lateBy!=null&&lateBy>10?` · <span class="bad">${lateBy} min past bedtime</span>`:''}</a>`)}
   else bits.push(`<a href="#habits"><span class="dot" style="background:var(--dim)"></span>Last night's sleep arrives after 10:30 am</a>`);
   bits.push(`<a href="#habits"><span class="dot" style="background:var(--ice)"></span><b>${doneT}/${hs.length}</b> habits today</a>`);
-  if(d.mood)bits.push(`<a href="#habits"><span class="dot" style="background:${MOODS[d.mood-1][2]}"></span>Feeling <b>${esc(mName(d.mood).toLowerCase())}</b>${d.score!=null?` · sleep score <b>${d.score}%</b>`:''}</a>`);
+  if(d.mood)bits.push(`<a href="#habits"><span class="dot" style="background:${MOODS[d.mood-1][2]}"></span>${esc(mEmo(d.mood))} Feeling <b>${esc(mName(d.mood).toLowerCase())}</b>${d.energy?` · energy <b>${esc(eName(d.energy).toLowerCase())}</b>`:''}${d.score!=null?` · sleep score <b>${d.score}%</b>`:''}</a>`);
   else bits.push(`<a href="#habits"><span class="dot" style="background:var(--dim)"></span>No check-in yet</a>`);
   if(d.active!=null)bits.push(`<a href="#habits"><span class="dot" style="background:var(--mint)"></span><b>${d.active}</b> active kcal</a>`);
   bits.push(`<a href="#todo"><span class="dot" style="background:${late?'var(--coral)':'var(--amber)'}"></span>${late?`<b class="bad">${late}</b> tasks overdue`:'Nothing overdue'}${dueT?` · <b>${dueT}</b> due today`:''}</a>`);
@@ -916,50 +948,88 @@ const MTAGS0=['Calm','Focused','Energized','Grateful','Social','Tired','Anxious'
 const mName=v=>(S.settings.moodNames||[])[v-1]||MOODS[v-1][1];
 const mTags=()=>S.settings.moodTags||MTAGS0;
 function setDay(k,patch){const d={...(S.days[k]||{})};if(d._phone){d._phone={...d._phone};for(const f in patch)delete d._phone[f]}for(const[f,v]of Object.entries(patch)){if(v==null||v===''||(Array.isArray(v)&&!v.length))delete d[f];else d[f]=v}putDoc('days',k,d)}
+const MEMO0=['😣','😕','😐','🙂','😄'];
+const ENERGY=[[1,'Drained','#8f98a8'],[2,'Low','#a9b7c6'],[3,'Steady','#c4c6a4'],[4,'Good','#e2cf9c'],[5,'Charged','#fff1c9']];
+const mEmo=v=>(S.settings.moodEmoji||[])[v-1]||MEMO0[v-1];
+const eName=v=>(S.settings.energyNames||[])[v-1]||ENERGY[v-1][1];
+/* sleep score estimate from Health data, using Apple's published weighting: duration 50, bedtime consistency 30, interruptions 20 */
+function sleepEst(k){const d=S.days[k];if(!d||d.sleep==null)return null;const goal=S.settings.sleepGoal||7.5;
+  let pts=50*Math.min(1,d.sleep/goal);
+  const bm=t=>{const h=tnum(t);return h==null?null:(h<12?h+24:h)};const b=bm(d.bed);
+  const prev=Array.from({length:14},(_,i)=>bm(S.days[key(add(parse(k),-i-1))]?.bed)).filter(x=>x!=null).sort((a,c)=>a-c);
+  if(b!=null&&prev.length>=3){const med=prev[Math.floor(prev.length/2)];pts+=30*Math.max(0,1-Math.abs(b-med)/2)}else pts+=b!=null?24:0;
+  if(d.bed&&d.wake){let span=tnum(d.wake)-tnum(d.bed);if(span<0)span+=24;const awake=Math.max(0,span-d.sleep);pts+=20*Math.max(0,1-awake/1.5)}else pts+=10;
+  return Math.max(0,Math.min(100,Math.round(pts)))}
+const sScore=k=>{const d=S.days[k];return d?.score!=null?{v:d.score,est:false}:(e=>e==null?null:{v:e,est:true})(sleepEst(k))};
 function checkin(){
-  const k=S.sel||key(today()),d=S.days[k]||{},dt=parse(k),tk=key(today()),mc=MOODS.find(m=>m[0]===d.mood)?.[2]||'#f7c8d3';
-  const last=Array.from({length:14},(_,i)=>S.days[key(add(today(),i-13))]||{});
-  const am=avg(last.map(x=>x.mood).filter(x=>x!=null)),as=avg(last.map(x=>x.score).filter(x=>x!=null));
+  const k=S.sel||key(today()),d=S.days[k]||{},dt=parse(k),tk=key(today()),mc=MOODS.find(m=>m[0]===d.mood)?.[2]||'#f7c8d3',ed=!!S.ciEdit;
+  const ks14=Array.from({length:14},(_,i)=>key(add(today(),i-13))),last=ks14.map(x=>S.days[x]||{});
+  const am=avg(last.map(x=>x.mood).filter(x=>x!=null)),ae=avg(last.map(x=>x.energy).filter(x=>x!=null)),as=avg(ks14.map(x=>sScore(x)?.v).filter(x=>x!=null));
+  const est=sleepEst(k);
   $('checkin').innerHTML=`<div class="ci">
     <div>
-      <div class="lbl">Check-in · ${k===tk?'today':DAYL[(dt.getDay()+6)%7]+' '+dt.getDate()+' '+MON[dt.getMonth()]}</div>
-      <div class="cihd"><h2 style="font-size:24px;margin-top:6px">How are you <span class="sf">feeling?</span></h2><button class="lnk ciedit" data-ciedit>${S.ciEdit?'Done':'Edit labels'}</button></div>
-      <div class="moods" role="radiogroup" aria-label="Mood">${MOODS.map(([v,l,c])=>S.ciEdit?`<span class="mo ed" style="--c:${c}"><i></i><input class="mname" data-mname="${v}" value="${esc(mName(v))}" maxlength="14" aria-label="Name for mood ${v}"></span>`:`<button class="mo ${d.mood===v?'on':''}" style="--c:${c}" data-mood="${v}" role="radio" aria-checked="${d.mood===v}" title="Double-click to rename"><i></i>${esc(mName(v))}</button>`).join('')}</div>
-      <div class="chips" style="--mc:${mc}">${mTags().map((t,i)=>S.ciEdit?`<span class="chip ed"><input class="tname" data-tname="${i}" value="${esc(t)}" maxlength="20" size="${Math.max(3,t.length)}" aria-label="Rename tag"><button class="tx" data-tdel="${i}" aria-label="Remove ${esc(t)}">×</button></span>`:`<button class="chip ${(d.tags||[]).includes(t)?'on':''}" data-tag="${esc(t)}" aria-pressed="${(d.tags||[]).includes(t)}" title="Double-click to rename">${esc(t)}</button>`).join('')}${S.ciEdit?`<input class="chip tadd" id="ci-tadd" placeholder="+ New tag" maxlength="20">`:''}</div>
-      <div class="cirow"><label>Sleep Cycle score<input id="ci-score" type="number" min="0" max="100" inputmode="numeric" placeholder="e.g. 72" value="${esc(d.score??'')}"></label>
+      <div class="cihd"><div><div class="lbl">Check-in · ${k===tk?'today':DAYL[(dt.getDay()+6)%7]+' '+dt.getDate()+' '+MON[dt.getMonth()]}</div>
+        <h2 style="font-size:24px;margin-top:6px">How are you <span class="sf">feeling?</span></h2></div><button class="lnk ciedit" data-ciedit>${ed?'Done':'Edit emoji & tags'}</button></div>
+      <div class="moods" role="radiogroup" aria-label="Mood">${MOODS.map(([v,l,c])=>`<div class="mo ${d.mood===v?'on':''}" style="--c:${c}">
+        ${ed?`<span class="orb"><input class="memo" data-memo="${v}" value="${esc(mEmo(v))}" maxlength="4" aria-label="Emoji for mood ${v}"></span>`:`<button class="orb" data-mood="${v}" role="radio" aria-checked="${d.mood===v}" aria-label="${esc(mName(v))}"><span>${esc(mEmo(v))}</span></button>`}
+        <input class="lab" data-mname="${v}" value="${esc(mName(v))}" maxlength="14" aria-label="Rename mood ${v}" title="Click to rename"></div>`).join('')}</div>
+      <div class="lbl" style="margin-top:22px">Energy</div>
+      <div class="energy" role="radiogroup" aria-label="Energy">${ENERGY.map(([v,l,c])=>`<div class="en ${d.energy===v?'eon':''} ${d.energy>=v?'efill':''}" style="--c:${c}">
+        <button class="ebar" data-energy="${v}" role="radio" aria-checked="${d.energy===v}" aria-label="${esc(eName(v))}"><i style="height:${12+v*17}%"></i></button>
+        <input class="lab" data-ename="${v}" value="${esc(eName(v))}" maxlength="14" aria-label="Rename energy level ${v}" title="Click to rename"></div>`).join('')}</div>
+      <div class="chips" style="--mc:${mc}">${mTags().map((t,i)=>ed?`<span class="chip ed"><input class="tname" data-tname="${i}" value="${esc(t)}" maxlength="20" size="${Math.max(3,t.length)}" aria-label="Rename tag"><button class="tx" data-tdel="${i}" aria-label="Remove ${esc(t)}">×</button></span>`:`<button class="chip ${(d.tags||[]).includes(t)?'on':''}" data-tag="${esc(t)}" aria-pressed="${(d.tags||[]).includes(t)}" title="Double-click to rename">${esc(t)}</button>`).join('')}${ed?`<input class="chip tadd" id="ci-tadd" placeholder="+ New tag" maxlength="20">`:''}</div>
+      <div class="cirow"><label>Sleep score${d.score==null&&est!=null?` <span class="est">est. ${est} from Health</span>`:''}<input id="ci-score" type="number" min="0" max="100" inputmode="numeric" placeholder="${est!=null?est+' (estimated)':'e.g. 72'}" value="${esc(d.score??'')}" title="Leave blank to use the estimate, or type Sleep Cycle's score"></label>
         <label>Note<input id="ci-note" type="text" maxlength="200" placeholder="Anything worth remembering?" value="${esc(d.note??'')}"></label></div>
     </div>
     <div>
-      <div class="chd" style="margin-bottom:12px"><div class="lbl">Mood &amp; sleep score · 14 days</div><span><button class="lnk" data-met="mood">Mood ›</button><button class="lnk" data-met="score">Score ›</button></span></div>
-      <div class="cav"><span><b class="num">${am==null?'–':am.toFixed(1)}</b>avg mood</span><span><b class="num">${as==null?'–':Math.round(as)+'%'}</b>avg sleep score</span></div>
-      <svg id="c-mood" role="img" aria-label="Mood and sleep score, last 14 days"></svg>
+      <div class="chd" style="margin-bottom:12px"><div class="lbl">Mood, energy &amp; sleep · 14 days</div><span><button class="lnk" data-met="mood">Mood ›</button><button class="lnk" data-met="score">Score ›</button></span></div>
+      <div class="cav"><span><b class="num">${am==null?'–':am.toFixed(1)}</b>avg mood</span><span><b class="num">${ae==null?'–':ae.toFixed(1)}</b>avg energy</span><span><b class="num">${as==null?'–':Math.round(as)+'%'}</b>avg sleep score</span></div>
+      <div class="cvis"><div><svg id="c-mood" role="img" aria-label="Mood, energy and sleep score, last 14 days"></svg>
+        <div class="clg"><span><i style="background:#f7c8d3"></i>Mood</span><span><i class="dsh"></i>Energy</span><span><i style="background:rgba(169,183,198,.4);border-radius:2px"></i>Sleep score</span></div></div>
+        ${jar(k)}</div>
     </div></div>`;
-  requestAnimationFrame(moodChart)}
-function moodChart(){const svg=$('c-mood');if(!svg||svg.closest('[hidden]'))return;const W=svg.clientWidth||520,H=190,L=6,R=6,T=12,B=22;
+  S.jarDrop=null;requestAnimationFrame(moodChart)}
+/* the mood jar: one emoji per day of the month you've logged */
+function jar(k){const dt=parse(k),y=dt.getFullYear(),m=dt.getMonth(),n=new Date(y,m+1,0).getDate();
+  const ds=Array.from({length:n},(_,i)=>key(new Date(y,m,i+1))).filter(x=>S.days[x]?.mood!=null);
+  const rnd=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return((h>>>0)%1000)/1000};
+  const items=ds.map((x,i)=>{const row=Math.floor(i/9)*2+(i%9>=5?1:0),col=i%9>=5?i%9-5:i%9,off=row%2?12:0,cx=28+col*25+off,r=(rnd(x)-.5)*40,j=(rnd(x+'j')-.5)*5;
+    return`<span class="je ${x===S.jarDrop?'drop':''}" style="left:${cx+j}px;bottom:${12+row*22+Math.abs(j)}px;--r:${r}deg" title="${dshort(x)}: ${esc(mName(S.days[x].mood))}">${esc(mEmo(S.days[x].mood))}</span>`}).join('');
+  return`<div class="jarw"><div class="jar">${items}<svg viewBox="0 0 180 230" aria-hidden="true"><defs><linearGradient id="jg" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".25" stop-color="#fff" stop-opacity=".04"/><stop offset=".8" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient></defs>
+    <rect x="44" y="4" width="92" height="16" rx="5" fill="rgba(255,247,230,.14)" stroke="rgba(255,255,255,.28)"/><path d="M52 20h76v10c0 6 30 12 30 34v138c0 14-10 24-24 24H46c-14 0-24-10-24-24V64c0-22 30-28 30-34z" fill="url(#jg)" stroke="rgba(255,255,255,.3)" stroke-width="1.4"/>
+    <path d="M34 70c0 0-2 40 0 110" stroke="#fff" stroke-opacity=".22" stroke-width="5" stroke-linecap="round" fill="none"/></svg></div>
+    <div class="jcap">${MON[m]} jar · ${ds.length} ${ds.length===1?'day':'days'}</div></div>`}
+function moodChart(){const svg=$('c-mood');if(!svg||svg.closest('[hidden]'))return;const W=svg.clientWidth||420,H=190,L=6,R=6,T=12,B=22;
   const ks=Array.from({length:14},(_,i)=>key(add(today(),i-13))),bw=(W-L-R)/14,x=i=>L+bw*(i+.5),ym=v=>T+(5-v)/4*(H-T-B),ys=v=>H-B-(v/100)*(H-T-B);let g='';
   [1,3,5].forEach(v=>g+=`<line x1="${L}" x2="${W-R}" y1="${ym(v)}" y2="${ym(v)}" stroke="rgba(255,255,255,.05)"/>`);
-  ks.forEach((k,i)=>{const d=S.days[k]||{};if(d.score!=null)g+=`<rect x="${x(i)-bw*.3}" y="${ys(d.score)}" width="${bw*.6}" height="${ys(0)-ys(d.score)}" rx="5" fill="#a9b7c6" fill-opacity=".16"><title>${dshort(k)}: sleep score ${d.score}%</title></rect>`;
+  ks.forEach((k,i)=>{const sc=sScore(k);if(sc)g+=`<rect x="${x(i)-bw*.3}" y="${ys(sc.v)}" width="${bw*.6}" height="${ys(0)-ys(sc.v)}" rx="5" fill="#a9b7c6" fill-opacity="${sc.est?.09:.18}" ${sc.est?'stroke="rgba(169,183,198,.3)" stroke-dasharray="2 3"':''}><title>${dshort(k)}: sleep score ${sc.v}%${sc.est?' (estimated)':''}</title></rect>`;
     const dd=parse(k);g+=`<text x="${x(i)}" y="${H-6}" font-size="9.5" fill="${k===key(today())?'#fff7e6':'#858684'}" text-anchor="middle">${DAY[(dd.getDay()+6)%7][0]}</text>`});
-  let p='',pen=false;ks.forEach((k,i)=>{const m=S.days[k]?.mood;if(m==null){pen=false;return}p+=`${pen?'L':'M'}${x(i).toFixed(1)} ${ym(m).toFixed(1)}`;pen=true});
-  if(p)g+=`<path d="${p}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5" pathLength="600" style="stroke-dasharray:600;animation:draw 1.1s var(--ease) both"/>`;
+  const pth=f=>{let p='',pen=false;ks.forEach((k,i)=>{const m=S.days[k]?.[f];if(m==null){pen=false;return}p+=`${pen?'L':'M'}${x(i).toFixed(1)} ${ym(m).toFixed(1)}`;pen=true});return p};
+  const pe=pth('energy'),pm=pth('mood');
+  if(pe)g+=`<path d="${pe}" fill="none" stroke="#e2cf9c" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+  ks.forEach((k,i)=>{const e=S.days[k]?.energy;if(e!=null)g+=`<rect x="${x(i)-3.5}" y="${ym(e)-3.5}" width="7" height="7" rx="1.5" fill="#e2cf9c" transform="rotate(45 ${x(i)} ${ym(e)})"><title>${dshort(k)}: energy ${esc(eName(e))}</title></rect>`});
+  if(pm)g+=`<path d="${pm}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5" pathLength="600" style="stroke-dasharray:600;animation:draw 1.1s var(--ease) both"/>`;
   ks.forEach((k,i)=>{const m=S.days[k]?.mood;if(m==null)return;const c=MOODS[m-1][2];g+=`<circle cx="${x(i)}" cy="${ym(m)}" r="6" fill="${c}" style="filter:drop-shadow(0 0 6px ${c})"><title>${dshort(k)}: ${esc(mName(m))}</title></circle>`});
-  if(!ks.some(k=>S.days[k]?.mood!=null||S.days[k]?.score!=null))g+=`<text x="${W/2}" y="${H/2}" font-size="13" fill="#b8b3a8" text-anchor="middle">Your check-ins will chart here</text>`;
+  if(!ks.some(k=>S.days[k]?.mood!=null||S.days[k]?.energy!=null||sScore(k)))g+=`<text x="${W/2}" y="${H/2}" font-size="13" fill="#b8b3a8" text-anchor="middle">Your check-ins will chart here</text>`;
   svg.innerHTML=g}
 function setTags(a){putDoc('settings','main',{moodTags:a});checkin()}
 function renTag(i,n){const a=[...mTags()],o=a[i];n=n.trim();if(!n||n===o){checkin();return}if(a.includes(n)){flash('Tag already exists');checkin();return}a[i]=n;
   for(const[k,d]of Object.entries(S.days))if(d.tags?.includes(o))setDay(k,{tags:d.tags.map(x=>x===o?n:x)});setTags(a);flash('Tag renamed')}
 function ciDbl(id){const now=Date.now(),hit=S._lc&&S._lc.id===id&&now-S._lc.t<450;S._lc=hit?null:{id,t:now};return hit}
-function ciEditAt(isM,idx){S.ciEdit=true;checkin();const i=$('checkin').querySelector(isM?`[data-mname="${idx}"]`:`[data-tname="${idx}"]`);i?.focus();i?.select()}
+function ciEditAt(isM,idx){S.ciEdit=true;checkin();const i=$('checkin').querySelector(`[data-tname="${idx}"]`);i?.focus();i?.select()}
 $('checkin').addEventListener('keydown',e=>{const t=e.target;
   if(t.id==='ci-tadd'&&e.key==='Enter'){const n=t.value.trim();if(n&&!mTags().includes(n)){setTags([...mTags(),n]);$('ci-tadd')?.focus()}return}
-  if(t.matches('.mname,.tname')&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();if(e.key==='Escape')t.value=t.defaultValue;t.blur()}});
+  if(t.matches('.lab,.tname,.memo')&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();if(e.key==='Escape')t.value=t.defaultValue;t.blur()}});
 $('checkin').addEventListener('click',e=>{const k=S.sel||key(today());
   if(e.target.closest('[data-ciedit]')){S.ciEdit=!S.ciEdit;checkin();return}
   const td=e.target.closest('[data-tdel]');if(td){const a=[...mTags()];a.splice(+td.dataset.tdel,1);setTags(a);return}
-  const m=e.target.closest('[data-mood]');if(m){const v=+m.dataset.mood;setDay(k,{mood:S.days[k]?.mood===v?null:v});brief();if(ciDbl('m'+v))return ciEditAt(true,v);checkin();return}
+  const m=e.target.closest('[data-mood]');if(m){const v=+m.dataset.mood,was=S.days[k]?.mood;setDay(k,{mood:was===v?null:v});if(was!==v)S.jarDrop=k;brief();checkin();return}
+  const en=e.target.closest('[data-energy]');if(en){const v=+en.dataset.energy;setDay(k,{energy:S.days[k]?.energy===v?null:v});checkin();return}
   const t=e.target.closest('[data-tag]');if(t){const tg=t.dataset.tag,st=new Set(S.days[k]?.tags||[]);st.has(tg)?st.delete(tg):st.add(tg);setDay(k,{tags:[...st]});if(ciDbl('t'+tg))return ciEditAt(false,mTags().indexOf(tg));checkin()}});
 $('checkin').addEventListener('change',e=>{const k=S.sel||key(today());
-  if(e.target.matches('.mname')){const v=+e.target.dataset.mname,n=e.target.value.trim(),a=MOODS.map(m=>mName(m[0]));a[v-1]=n||MOODS[v-1][1];putDoc('settings','main',{moodNames:a});e.target.defaultValue=a[v-1];flash('Mood renamed');brief();return}
+  if(e.target.matches('[data-mname]')){const v=+e.target.dataset.mname,n=e.target.value.trim(),a=MOODS.map(m=>mName(m[0]));a[v-1]=n||MOODS[v-1][1];e.target.value=a[v-1];putDoc('settings','main',{moodNames:a});flash('Mood renamed');brief();return}
+  if(e.target.matches('[data-ename]')){const v=+e.target.dataset.ename,n=e.target.value.trim(),a=ENERGY.map(m=>eName(m[0]));a[v-1]=n||ENERGY[v-1][1];e.target.value=a[v-1];putDoc('settings','main',{energyNames:a});flash('Energy level renamed');return}
+  if(e.target.matches('[data-memo]')){const v=+e.target.dataset.memo,n=[...e.target.value.trim()].slice(0,2).join(''),a=MOODS.map(m=>mEmo(m[0]));a[v-1]=n||MEMO0[v-1];putDoc('settings','main',{moodEmoji:a});flash('Emoji updated');return}
   if(e.target.matches('.tname')){renTag(+e.target.dataset.tname,e.target.value);return}
   if(e.target.id==='ci-score'){const v=e.target.value;setDay(k,{score:v===''?null:Math.max(0,Math.min(100,Math.round(+v)))});flash('Sleep score saved');checkin();brief()}
   if(e.target.id==='ci-note'){setDay(k,{note:e.target.value.trim()||null});flash('Note saved')}});
