@@ -915,7 +915,7 @@ const MOODS=[[1,'Rough','#d9868f'],[2,'Low','#e9cfa0'],[3,'Okay','#a9b7c6'],[4,'
 const MTAGS0=['Calm','Focused','Energized','Grateful','Social','Tired','Anxious','Stressed','Irritable','Sick'];
 const mName=v=>(S.settings.moodNames||[])[v-1]||MOODS[v-1][1];
 const mTags=()=>S.settings.moodTags||MTAGS0;
-function setDay(k,patch){const d={...(S.days[k]||{})};for(const[f,v]of Object.entries(patch)){if(v==null||v===''||(Array.isArray(v)&&!v.length))delete d[f];else d[f]=v}putDoc('days',k,d)}
+function setDay(k,patch){const d={...(S.days[k]||{})};if(d._phone){d._phone={...d._phone};for(const f in patch)delete d._phone[f]}for(const[f,v]of Object.entries(patch)){if(v==null||v===''||(Array.isArray(v)&&!v.length))delete d[f];else d[f]=v}putDoc('days',k,d)}
 function checkin(){
   const k=S.sel||key(today()),d=S.days[k]||{},dt=parse(k),tk=key(today()),mc=MOODS.find(m=>m[0]===d.mood)?.[2]||'#f7c8d3';
   const last=Array.from({length:14},(_,i)=>S.days[key(add(today(),i-13))]||{});
@@ -1480,7 +1480,7 @@ async function syncPhone(){const el=$('syncs');if(!cfg){el.textContent='Connect 
     const merged={};let last='';
     for(const f of files){let x=null;try{const r2=await gh(f.path);if(!r2.ok)continue;const j=await r2.json();const raw=b64d(j.content||'').replace(/[\r\n]+/g,' ').trim();if(!raw)continue;x=JSON.parse(raw)}catch(e){continue}if(!x)continue;
       let k=String(x.date||'').trim().slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(k))k=f.name.slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;if(k>last)last=k;
-      const got={sleep:num(x.sleep),bed:hhmm(x.bed),wake:hhmm(x.wake),active:num(x.active),vo2:num(x.vo2),weight:num(x.weight),score:num(x.score)};
+      const got={sleep:num(x.sleep),bed:hhmm(x.bed),wake:hhmm(x.wake),active:num(x.active),vo2:num(x.vo2),weight:num(x.weight),score:num(x.score),mood:moodOf(x)};
       /* a wake time later than the moment the file was sent is leftover from the previous night: drop that night */
       const st=(f.name.match(/-(\d{4})\.json$/)||[])[1];
       if(st&&got.wake&&k===f.name.slice(0,10)&&got.wake.replace(':','')>st){got.bed=got.wake=got.sleep=null}
@@ -1495,6 +1495,9 @@ async function syncPhone(){const el=$('syncs');if(!cfg){el.textContent='Connect 
     el.textContent=last?`Phone: latest ${dshort(last)}${n?` · updated ${n} day${n===1?'':'s'}`:''}`:'Phone sync: nothing in the last 2 weeks';
     render();fillHealth()}catch(e){console.error(e);el.textContent='Phone sync failed – tap Sync now'}}
 $('syncb').onclick=syncPhone;
+/* Apple Health "State of Mind": valence runs -1 (very unpleasant) to 1 (very pleasant); a plain 1–5 mood is accepted too */
+function moodOf(x){const m=num(x.mood);if(m!=null&&m>=1&&m<=5)return Math.round(m);let v=num(x.valence);if(v==null)return null;if(v>1&&v<=100)v=v/50-1;if(v<-1||v>1)return null;
+  return v<=-.6?1:v<-.2?2:v<=.2?3:v<.6?4:5}
 
 /* ---------- to-do board ---------- */
 const TCOLS=[['mon','Monday','#d9868f'],['tue','Tuesday','#a9b7c6'],['wed','Wednesday','#a8b58a'],['thu','Thursday','#a9b7c6'],['fri','Friday','#e9cfa0'],['standing','Standing','#b9b0b5'],['follow','Follow-Up','#e2b48f'],['none','No day','#9fb4c8']];
