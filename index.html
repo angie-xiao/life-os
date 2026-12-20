@@ -1161,8 +1161,11 @@ $('gviz').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||mapSel)
   if(!s2){hoverT=setTimeout(()=>{hoverSel=null;mapFocus(null)},140);return}
   if(same(s2,hoverSel))return;hoverSel=s2;mapFocus(s2)});
 $('gviz').addEventListener('pointerleave',()=>{clearTimeout(hoverT);hoverSel=null;if(!mapSel)mapFocus(null)});
-$('gviz').addEventListener('click',e=>{clearTimeout(hoverT);hoverSel=null;const act=e.target.closest('[data-act]');e.stopPropagation();if(act){mapAct(act);return}const s2=selOf(e.target);S.confirmDel=null;S.gOpen=undefined;if(!s2||same(s2,mapSel)){mapSel=null;mapFocus(null);mapInfo(null);return}mapSel=s2;mapFocus(s2);mapInfo(s2)});
-$('gviz').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const s2=selOf(e.target);if(!s2)return;e.preventDefault();mapSel=same(s2,mapSel)?null:s2;mapFocus(mapSel);mapInfo(mapSel)});
+$('gviz').addEventListener('click',e=>{clearTimeout(hoverT);hoverSel=null;const act=e.target.closest('[data-act]');e.stopPropagation();if(act){mapAct(act);return}let s2=selOf(e.target);S.confirmDel=null;S.gOpen=undefined;
+  /* anything on the chart opens its area; a habit opens with its goal expanded */
+  if(s2&&s2.type!=='layer'){const rg=realGoals(s2.l),hg=s2.h?rg.find(g=>(g.habits||[]).includes(s2.h)):rg.find(g=>g.id===s2.g);S.gOpen=hg?.id;s2={type:'layer',l:s2.l}}
+  if(!s2||same(s2,mapSel)){mapSel=null;mapFocus(null);mapInfo(null);return}mapSel=s2;mapFocus(s2);mapInfo(s2)});
+$('gviz').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;let s2=selOf(e.target);if(!s2)return;e.preventDefault();if(s2.type!=='layer'){const hg=realGoals(s2.l).find(g=>(g.habits||[]).includes(s2.h));S.gOpen=hg?.id;s2={type:'layer',l:s2.l}}mapSel=same(s2,mapSel)?null:s2;mapFocus(mapSel);mapInfo(mapSel)});
 $('gstat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,cur=mapSel;
   if(d.mapl){S.gOpen=undefined;mapSel={type:'layer',l:d.mapl};mapFocus(mapSel);mapInfo(mapSel);return}
   if(d.mapgo){mapSel={type:'goal',l:d.l||cur?.l||goalOf(d.mapgo)?.layer,g:d.mapgo};mapFocus(mapSel);mapInfo(mapSel);return}
