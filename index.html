@@ -345,6 +345,35 @@ main{padding:clamp(28px,4vw,48px) clamp(16px,3.5vw,44px) 120px;max-width:1400px;
 @media(min-width:901px){.gmap{min-height:520px}}
 .gstat{align-self:start}
 .dg{border-radius:14px;margin:0 -8px;padding:0 8px 2px;transition:background .15s,box-shadow .15s}
+.dg.ed{margin:12px 0 0;padding:4px 12px 12px;border:1px solid var(--line);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 9%,transparent),transparent 60%),rgba(255,255,255,.02);position:relative;overflow:hidden}
+.dg.ed::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--c);box-shadow:0 0 10px var(--c)}
+.dg.ed .tgo{margin-top:10px}
+.hed{display:grid;gap:4px}
+.hrow{display:grid;grid-template-columns:16px minmax(0,1fr) auto auto 26px;grid-template-areas:"g n p k x" "g w p k x";align-items:center;gap:0 12px;padding:8px 8px 8px 6px;border-radius:12px;transition:background .15s}
+.hrow:hover,.hrow:focus-within{background:rgba(255,255,255,.04)}
+.hrow .grip{grid-area:g}.hrow input{grid-area:n}.hrow .tpips{grid-area:p}.hrow .kseg{grid-area:k}.hrow .ax{grid-area:x}.hrow .hwk{grid-area:w;font-size:11.5px;color:var(--dim)}
+.hrow input{min-width:0;border:0;background:transparent;font-size:15px;font-weight:560;color:var(--ink);padding:2px 0;outline:none;border-bottom:1px solid transparent}
+.hrow input:focus{border-bottom-color:var(--c)}
+.tpips{display:flex;align-items:center;gap:4px}
+.tpips button{width:11px;height:11px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:transparent;padding:0;transition:transform .12s,background .15s}
+.tpips button:hover{transform:scale(1.35)}
+.tpips button.on{background:var(--c);border-color:var(--c);box-shadow:0 0 6px color-mix(in srgb,var(--c) 70%,transparent)}
+.hrow.lim .tpips button.on{background:var(--coral);border-color:var(--coral);box-shadow:0 0 6px rgba(255,155,143,.6)}
+.tpips b{font-size:12.5px;font-weight:600;min-width:2.6em;text-align:right;color:var(--mute)}
+.kseg{display:flex;padding:2px;border-radius:999px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+.kseg button{border:0;background:transparent;border-radius:999px;font-size:11.5px;font-weight:550;color:var(--dim);padding:3px 9px}
+.kseg button.on{background:var(--panel2);color:var(--ink)}
+.hrow.lim .kseg button.on{color:var(--coral)}
+.hrow .ax{width:26px;height:26px;border-radius:50%;border:0;background:transparent;color:var(--dim);font-size:16px;padding:0;opacity:.5}
+.hrow:hover .ax{opacity:1}.hrow .ax:hover{color:var(--coral);background:rgba(255,155,143,.12)}
+.hrow.arm{background:rgba(255,155,143,.08);box-shadow:inset 0 0 0 1px rgba(255,155,143,.35)}
+.hrow.arm{grid-template-columns:16px minmax(0,1fr) auto auto auto;grid-template-areas:"g n c y o" "g w c y o"}
+.hconf{grid-area:c;font-size:12.5px;color:var(--mute)}.hrow .ay{grid-area:y;border:0;border-radius:999px;background:var(--coral);color:#1a0d0d;font-size:12px;font-weight:600;padding:5px 12px}.hrow .an{grid-area:o;border:0;background:transparent;color:var(--mute);font-size:12px}
+.hnew{display:flex;align-items:center;gap:10px;padding:8px 8px 4px 8px;color:var(--dim)}
+.hnew span{width:16px;text-align:center;font-size:15px}
+.hnew .hadd{flex:1;border:0;border-bottom:1px dashed var(--line2);border-radius:0;background:transparent;padding:5px 0;font-size:14px;color:var(--ink);outline:none}
+.hnew .hadd:focus{border-bottom:1px solid var(--c)}
+@media(max-width:560px){.hrow{grid-template-columns:16px minmax(0,1fr) 26px;grid-template-areas:"g n x" "g p p" "g k k"}.hrow .hwk{display:none}.hrow .tpips{margin-top:6px}.hrow .kseg{justify-self:start;margin-top:6px}}
 .dg.dropon{background:rgba(201,212,255,.07);box-shadow:inset 0 0 0 1.5px rgba(201,212,255,.55)}
 #gviz .dropon{stroke:#fff!important;stroke-width:2!important;stroke-opacity:1!important}
 #gstat .tp[data-h]{cursor:grab;touch-action:manipulation}
@@ -945,11 +974,14 @@ function mapAct(b){const d=b.dataset;
 function removeGoal(gid){Object.entries(S.todos).forEach(([id,t])=>{if(t.goal===gid){const n={...t};delete n.goal;delete n.milestone;putDoc('todos',id,n)}});saveGoals(goals().filter(g=>g.id!==gid))}
 document.querySelector('.mapw').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!e.target.closest('#gviz')){mapAct(b);return}
   const t=e.target.closest('[data-tsel]');if(t){mapSel={type:t.dataset.tsel,l:t.dataset.l,g:t.dataset.g};mapInfo(mapSel);$('gstat').scrollIntoView({behavior:'smooth',block:'start'})}});
-function hchip(h){const lim=h.kind==='limit',arm=S.hDel===h.id;
-  return`<span class="hchip ${arm?'arm':''}" data-hid="${esc(h.id)}"><span class="grip" aria-hidden="true">⋮⋮</span><input value="${esc(h.name)}" data-hname2 size="${Math.max(3,h.name.length)}" aria-label="Rename ${esc(h.name)}">
-    <button class="hk" data-hkind title="Build = at least, Limit = at most">${lim?'Limit ≤':'Build'}</button>
-    <span class="step"><button data-hst="-1" aria-label="Fewer">−</button><b class="num">${h.target}×</b><button data-hst="1" aria-label="More">+</button></span>
-    ${arm?`<button class="ay" data-hyes>Delete</button><button class="an" data-hno>Cancel</button>`:`<button class="ax" data-hdel aria-label="Delete ${esc(h.name)}">×</button>`}</span>`}
+function hchip(h){const lim=h.kind==='limit',arm=S.hDel===h.id,n=countWeek(S.week,h.id);
+  return`<div class="hrow ${arm?'arm':''} ${lim?'lim':''}" data-hid="${esc(h.id)}"><span class="grip" aria-hidden="true" title="Drag to another goal">⋮⋮</span>
+    <input value="${esc(h.name)}" data-hname2 aria-label="Rename ${esc(h.name)}">
+    ${arm?`<span class="hconf">Delete? History stays.</span><button class="ay" data-hyes>Delete</button><button class="an" data-hno>Cancel</button>`:`
+    <span class="tpips" role="radiogroup" aria-label="Times per week">${[1,2,3,4,5,6,7].map(x=>`<button class="${x<=h.target?'on':''}" data-hset="${x}" role="radio" aria-checked="${x===h.target}" aria-label="${x} per week" title="${lim?'At most':'At least'} ${x}× a week"></button>`).join('')}<b class="num">${lim?'≤':''}${h.target}×</b></span>
+    <span class="kseg" role="group" aria-label="Type"><button class="${lim?'':'on'}" data-hk="build">Build</button><button class="${lim?'on':''}" data-hk="limit">Limit</button></span>
+    <button class="ax" data-hdel aria-label="Delete ${esc(h.name)}" title="Delete">×</button>`}
+    <span class="hwk num" title="This week">${n} this wk</span></div>`}
 function tpill(h,k){const on=done(k,h.id),lim=h.kind==='limit';return`<button class="tp ${on?'on':''} ${lim?'lim':''}" data-k="${k}" data-h="${esc(h.id)}" aria-pressed="${on}">${esc(h.name)}${lim?' ≤'+h.target:''}</button>`}
 function mapInfo(sel){const box=$('gstat'),el={style:box.style,set innerHTML(h){if(box._h!==h){box.innerHTML=h;box._h=h}}},tk=key(today()),k=S.sel||tk,kd=parse(k),dd=S.days[k]||{},st=S.settings,hs=list(),keys=weekKeys(S.week);
   const daysel=`<div class="dchs">${keys.map((x,i)=>`<button class="dch ${x===k?'sel':''} ${hs.some(h=>done(x,h.id))?'has':''}" data-sel="${x}" ${x>tk?'disabled':''} aria-label="Log ${DAYL[i]}">${DAY[i][0]}</button>`).join('')}<small>tap a day to back-fill</small></div>`;
@@ -959,13 +991,13 @@ function mapInfo(sel){const box=$('gstat'),el={style:box.style,set innerHTML(h){
     if(!hs.length){el.innerHTML=`<div><h2>No habits yet</h2><p class="mute">Add the daily habits you want to track.</p><button class="btn pri" data-mapnewhabit>Add a habit</button></div>`;return}
     const b=hs.filter(h=>h.kind!=='limit'),hT=b.filter(h=>done(k,h.id)).length,lsc=layers().map(x=>layerScore(x).score).filter(x=>x!=null),all=avg(lsc);
     const E=!!S.hEdit,seen=new Set();let grp='';
-    const chips=(arr,gid)=>E?`<div class="hed">${arr.map(hchip).join('')}<input class="hadd" data-hadd="${esc(gid||'')}" placeholder="+ Habit – press Enter" aria-label="Add a habit"></div>`:`<div class="tps">${arr.map(h=>tpill(h,k)).join('')}</div>`;
+    const chips=(arr,gid)=>E?`<div class="hed">${arr.map(hchip).join('')}<label class="hnew"><span>+</span><input class="hadd" data-hadd="${esc(gid||'')}" placeholder="New habit – press Enter" aria-label="Add a habit"></label></div>`:`<div class="tps">${arr.map(h=>tpill(h,k)).join('')}</div>`;
     goals().forEach(g=>{const gl=layerOf(g),arr=(g.habits||[]).map(id=>hs.find(h=>h.id===id)).filter(h=>h&&!seen.has(h.id));arr.forEach(h=>seen.add(h.id));
-      if(arr.length||E||S.dragging)grp+=`<div class="dg" data-dropg="${esc(g.id)}"><button class="tgo" style="--c:${gl.color}" data-mapgo="${esc(g.id)}" data-l="${esc(g.layer)}"><b>${esc(gl.name)}</b><span>${esc(g.name)}</span><em class="num">${goalScore(g).score??'–'}</em></button>${chips(arr,g.id)}</div>`});
+      if(arr.length||E||S.dragging)grp+=`<div class="dg ${E?'ed':''}" style="--c:${gl.color}" data-dropg="${esc(g.id)}"><button class="tgo" style="--c:${gl.color}" data-mapgo="${esc(g.id)}" data-l="${esc(g.layer)}"><b>${esc(gl.name)}</b><span>${esc(g.name)}</span><em class="num">${goalScore(g).score??'–'}</em></button>${chips(arr,g.id)}</div>`});
     const rest=hs.filter(h=>!seen.has(h.id));
-    if(rest.length||E||S.dragging)grp+=`<div class="dg" data-dropg=""><div class="tgo" style="--c:var(--mute)"><b>Not in a goal</b></div>${chips(rest,'')}</div>`;
-    el.innerHTML=`<div><div class="phd"><div class="lbl">${E?'Editing habits':dlbl}</div><button class="lnk ${E?'on':''}" data-hedit>${E?'Done':'Edit habits'}</button></div>
-      <div class="tsum"><span style="--c:#c9d4ff">Habits <b class="num">${hT}/${b.length}</b></span><span style="--c:#c4b5fd">Sleep <b>${dd.sleep!=null?dd.sleep+' h':'–'}</b></span><span style="--c:#8fe3c0">Active <b>${dd.active!=null?dd.active+' kcal':'–'}</b></span><span style="--c:#f6c97a">Life score <b class="num">${all==null?'–':all.toFixed(1)}</b></span></div></div>
+    if(rest.length||E||S.dragging)grp+=`<div class="dg ${E?'ed':''}" style="--c:var(--mute)" data-dropg=""><div class="tgo" style="--c:var(--mute)"><b>Not in a goal</b></div>${chips(rest,'')}</div>`;
+    el.innerHTML=`<div><div class="phd"><div class="lbl">${E?'Editing habits':dlbl}</div><button class="${E?'btn pri':'lnk'}" data-hedit ${E?'style="min-height:34px;padding:6px 16px"':''}>${E?'Done':'Edit habits'}</button></div>
+      ${E?'<p class="mute" style="font-size:13px;margin:6px 0 0">Tap a dot to set times per week · drag ⋮⋮ to move · click a name to rename.</p>':''}<div class="tsum" ${E?'hidden':''}><span style="--c:#c9d4ff">Habits <b class="num">${hT}/${b.length}</b></span><span style="--c:#c4b5fd">Sleep <b>${dd.sleep!=null?dd.sleep+' h':'–'}</b></span><span style="--c:#8fe3c0">Active <b>${dd.active!=null?dd.active+' kcal':'–'}</b></span><span style="--c:#f6c97a">Life score <b class="num">${all==null?'–':all.toFixed(1)}</b></span></div></div>
       <div>${grp}</div>${E?'':daysel}
       <div class="pfoot"><span style="flex-basis:100%">Drag a habit onto a goal – here or on the map – to move it.</span>${rest.length?`<span>Or pick:</span>${rest.map(h=>`<select data-hto="${esc(h.id)}" aria-label="Add ${esc(h.name)} to a goal"><option value="">${esc(h.name)} →</option>${goals().map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select>`).join('')}`:'<span>Click a goal or area on the map to open it.</span>'}</div>`;return}
   el.style.setProperty('--c',l.color);
@@ -1021,7 +1053,8 @@ $('gstat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('gstat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,chip=b.closest('[data-hid]'),id=chip?.dataset.hid,h=id&&S.habits[id];
   if('hedit'in d){S.hEdit=!S.hEdit;S.hDel=null;mapSel=null;mapFocus(null);mapInfo(null);return}
   if(!h)return;
-  if(d.hst){putDoc('habits',id,{...h,target:Math.max(1,Math.min(7,h.target+Number(d.hst)))});render();return}
+  if(d.hset){putDoc('habits',id,{...h,target:+d.hset});render();return}
+  if(d.hk){if(h.kind!==d.hk&&!(d.hk==='build'&&h.kind!=='limit'))putDoc('habits',id,{...h,kind:d.hk});render();return}
   if('hkind'in d){putDoc('habits',id,{...h,kind:h.kind==='limit'?'build':'limit'});render();return}
   if('hdel'in d){S.hDel=id;mapInfo(null);return}
   if('hno'in d){S.hDel=null;mapInfo(null);return}
@@ -1048,9 +1081,9 @@ function moveHabit(hid,t){const h=S.habits[hid];if(!h)return;let gs=goals(),gid=
   gs=gs.map(g=>({...g,habits:(g.habits||[]).filter(x=>x!==hid)}));
   if(gid)gs=gs.map(g=>g.id===gid?{...g,habits:[...g.habits,hid]}:g);
   saveGoals(gs);const tg=gid&&gs.find(g=>g.id===gid);flashTop(tg?`Moved ${h.name} → ${tg.name}`:`${h.name} unlinked`)}
-document.addEventListener('pointerdown',e=>{if(e.button)return;const src=e.target.closest('#gstat .tp[data-h], #gstat .hchip .grip');if(!src)return;
+document.addEventListener('pointerdown',e=>{if(e.button)return;const src=e.target.closest('#gstat .tp[data-h], #gstat .hrow .grip');if(!src)return;
   const hid=src.dataset.h||src.closest('[data-hid]').dataset.hid,h=S.habits[hid];if(!h)return;
-  const item=src.closest('.tp,.hchip'),sx=e.clientX,sy=e.clientY,touch=e.pointerType!=='mouse';let on=false,ghost=null,tgt=null,lp=null;
+  const item=src.closest('.tp,.hrow'),sx=e.clientX,sy=e.clientY,touch=e.pointerType!=='mouse';let on=false,ghost=null,tgt=null,lp=null;
   const begin=()=>{on=true;S.dragging=true;item.classList.add('lift');document.body.classList.add('dragging');
     ghost=document.createElement('div');ghost.className='ghost';ghost.textContent=h.name;document.body.appendChild(ghost);ghost.style.left=sx+'px';ghost.style.top=sy+'px';
     if(navigator.vibrate&&touch)navigator.vibrate(10);
