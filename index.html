@@ -344,6 +344,14 @@ main{padding:clamp(28px,4vw,48px) clamp(16px,3.5vw,44px) 120px;max-width:1400px;
 @media(max-width:900px){.gtree{grid-template-columns:1fr}}
 @media(min-width:901px){.gmap{min-height:520px}}
 .gstat{align-self:start}
+.dg{border-radius:14px;margin:0 -8px;padding:0 8px 2px;transition:background .15s,box-shadow .15s}
+.dg.dropon{background:rgba(201,212,255,.07);box-shadow:inset 0 0 0 1.5px rgba(201,212,255,.55)}
+#gviz .dropon{stroke:#fff!important;stroke-width:2!important;stroke-opacity:1!important}
+#gstat .tp[data-h]{cursor:grab;touch-action:manipulation}
+.grip{color:var(--dim);cursor:grab;font-size:13px;letter-spacing:-2px;padding:0 2px;touch-action:none;user-select:none}
+.tp.lift,.hchip.lift{opacity:.35}
+.ghost{position:fixed;z-index:80;pointer-events:none;padding:7px 14px;border-radius:999px;background:var(--ice);color:#14121c;font-weight:600;font-size:13.5px;box-shadow:0 12px 30px rgba(0,0,0,.45),0 0 20px rgba(201,212,255,.4);transform:translate(-50%,-130%) rotate(-2deg)}
+body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!important}
 .phd{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .phd .lnk.on{color:var(--ink);background:var(--panel2)}
 .hed{display:grid;gap:6px}
@@ -938,7 +946,7 @@ function removeGoal(gid){Object.entries(S.todos).forEach(([id,t])=>{if(t.goal===
 document.querySelector('.mapw').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!e.target.closest('#gviz')){mapAct(b);return}
   const t=e.target.closest('[data-tsel]');if(t){mapSel={type:t.dataset.tsel,l:t.dataset.l,g:t.dataset.g};mapInfo(mapSel);$('gstat').scrollIntoView({behavior:'smooth',block:'start'})}});
 function hchip(h){const lim=h.kind==='limit',arm=S.hDel===h.id;
-  return`<span class="hchip ${arm?'arm':''}" data-hid="${esc(h.id)}"><input value="${esc(h.name)}" data-hname2 size="${Math.max(3,h.name.length)}" aria-label="Rename ${esc(h.name)}">
+  return`<span class="hchip ${arm?'arm':''}" data-hid="${esc(h.id)}"><span class="grip" aria-hidden="true">⋮⋮</span><input value="${esc(h.name)}" data-hname2 size="${Math.max(3,h.name.length)}" aria-label="Rename ${esc(h.name)}">
     <button class="hk" data-hkind title="Build = at least, Limit = at most">${lim?'Limit ≤':'Build'}</button>
     <span class="step"><button data-hst="-1" aria-label="Fewer">−</button><b class="num">${h.target}×</b><button data-hst="1" aria-label="More">+</button></span>
     ${arm?`<button class="ay" data-hyes>Delete</button><button class="an" data-hno>Cancel</button>`:`<button class="ax" data-hdel aria-label="Delete ${esc(h.name)}">×</button>`}</span>`}
@@ -953,13 +961,13 @@ function mapInfo(sel){const box=$('gstat'),el={style:box.style,set innerHTML(h){
     const E=!!S.hEdit,seen=new Set();let grp='';
     const chips=(arr,gid)=>E?`<div class="hed">${arr.map(hchip).join('')}<input class="hadd" data-hadd="${esc(gid||'')}" placeholder="+ Habit – press Enter" aria-label="Add a habit"></div>`:`<div class="tps">${arr.map(h=>tpill(h,k)).join('')}</div>`;
     goals().forEach(g=>{const gl=layerOf(g),arr=(g.habits||[]).map(id=>hs.find(h=>h.id===id)).filter(h=>h&&!seen.has(h.id));arr.forEach(h=>seen.add(h.id));
-      if(arr.length||E)grp+=`<button class="tgo" style="--c:${gl.color}" data-mapgo="${esc(g.id)}" data-l="${esc(g.layer)}"><b>${esc(gl.name)}</b><span>${esc(g.name)}</span><em class="num">${goalScore(g).score??'–'}</em></button>${chips(arr,g.id)}`});
+      if(arr.length||E||S.dragging)grp+=`<div class="dg" data-dropg="${esc(g.id)}"><button class="tgo" style="--c:${gl.color}" data-mapgo="${esc(g.id)}" data-l="${esc(g.layer)}"><b>${esc(gl.name)}</b><span>${esc(g.name)}</span><em class="num">${goalScore(g).score??'–'}</em></button>${chips(arr,g.id)}</div>`});
     const rest=hs.filter(h=>!seen.has(h.id));
-    if(rest.length||E)grp+=`<div class="tgo" style="--c:var(--mute)"><b>Not in a goal</b></div>${chips(rest,'')}`;
+    if(rest.length||E||S.dragging)grp+=`<div class="dg" data-dropg=""><div class="tgo" style="--c:var(--mute)"><b>Not in a goal</b></div>${chips(rest,'')}</div>`;
     el.innerHTML=`<div><div class="phd"><div class="lbl">${E?'Editing habits':dlbl}</div><button class="lnk ${E?'on':''}" data-hedit>${E?'Done':'Edit habits'}</button></div>
       <div class="tsum"><span style="--c:#c9d4ff">Habits <b class="num">${hT}/${b.length}</b></span><span style="--c:#c4b5fd">Sleep <b>${dd.sleep!=null?dd.sleep+' h':'–'}</b></span><span style="--c:#8fe3c0">Active <b>${dd.active!=null?dd.active+' kcal':'–'}</b></span><span style="--c:#f6c97a">Life score <b class="num">${all==null?'–':all.toFixed(1)}</b></span></div></div>
       <div>${grp}</div>${E?'':daysel}
-      <div class="pfoot">${rest.length?`<span>Move to a goal:</span>${rest.map(h=>`<select data-hto="${esc(h.id)}" aria-label="Add ${esc(h.name)} to a goal"><option value="">${esc(h.name)} →</option>${goals().map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select>`).join('')}`:'<span>Click a goal or area on the map to open it.</span>'}</div>`;return}
+      <div class="pfoot"><span style="flex-basis:100%">Drag a habit onto a goal – here or on the map – to move it.</span>${rest.length?`<span>Or pick:</span>${rest.map(h=>`<select data-hto="${esc(h.id)}" aria-label="Add ${esc(h.name)} to a goal"><option value="">${esc(h.name)} →</option>${goals().map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}</select>`).join('')}`:'<span>Click a goal or area on the map to open it.</span>'}</div>`;return}
   el.style.setProperty('--c',l.color);
   const back=`<button class="lnk" data-mapclear>← Today</button>`;
   const cdel=S.confirmDel;
@@ -1028,6 +1036,36 @@ $('gstat').addEventListener('input',e=>{if(e.target.matches('[data-hname2]'))e.t
 $('gstat').addEventListener('focusout',e=>{const t=e.target;if(!t.matches('[data-hname2]'))return;const id=t.closest('[data-hid]').dataset.hid,h=S.habits[id],v=t.value.trim();
   if(!h)return;if(!v){t.value=h.name;return}if(v!==h.name)setTimeout(()=>{putDoc('habits',id,{...h,name:v});render()},0)});
 $('gstat').addEventListener('change',e=>{const h=e.target.dataset.hto,gid=e.target.value;if(!h||!gid)return;updGoal(gid,g=>(g.habits=[...new Set([...(g.habits||[]),h])],g))});
+/* drag a habit onto a goal (in the list or on the map) */
+function dropAt(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;
+  const dg=el.closest('[data-dropg]');if(dg)return{g:dg.dataset.dropg,el:dg};
+  const gb=el.closest('#gviz .gb');if(gb)return{g:gb.dataset.g,el:gb.querySelector('rect')||gb};
+  const ar=el.closest('#gviz [data-l]');if(ar&&!ar.dataset.g){const l=ar.dataset.l;return{l,el:document.querySelector(`#gviz path.wt[data-l="${l}"]`)||ar}}
+  return null}
+function moveHabit(hid,t){const h=S.habits[hid];if(!h)return;let gs=goals(),gid=t.g;
+  if(t.l){const lg=gs.filter(g=>g.layer===t.l);if(lg.length)gid=lg[0].id;else{gid=uid();gs=[...gs,{id:gid,layer:t.l,name:h.name,why:'',habits:[],metrics:[],milestones:[]}]}}
+  const cur=gs.find(g=>(g.habits||[]).includes(hid));if(cur&&cur.id===gid)return;if(!cur&&!gid)return;
+  gs=gs.map(g=>({...g,habits:(g.habits||[]).filter(x=>x!==hid)}));
+  if(gid)gs=gs.map(g=>g.id===gid?{...g,habits:[...g.habits,hid]}:g);
+  saveGoals(gs);const tg=gid&&gs.find(g=>g.id===gid);flashTop(tg?`Moved ${h.name} → ${tg.name}`:`${h.name} unlinked`)}
+document.addEventListener('pointerdown',e=>{if(e.button)return;const src=e.target.closest('#gstat .tp[data-h], #gstat .hchip .grip');if(!src)return;
+  const hid=src.dataset.h||src.closest('[data-hid]').dataset.hid,h=S.habits[hid];if(!h)return;
+  const item=src.closest('.tp,.hchip'),sx=e.clientX,sy=e.clientY,touch=e.pointerType!=='mouse';let on=false,ghost=null,tgt=null,lp=null;
+  const begin=()=>{on=true;S.dragging=true;item.classList.add('lift');document.body.classList.add('dragging');
+    ghost=document.createElement('div');ghost.className='ghost';ghost.textContent=h.name;document.body.appendChild(ghost);ghost.style.left=sx+'px';ghost.style.top=sy+'px';
+    if(navigator.vibrate&&touch)navigator.vibrate(10);
+    const box=$('gstat');box._h=null;mapInfo(mapSel?null:null);document.querySelectorAll('#gstat .tp[data-h="'+hid+'"],#gstat [data-hid="'+hid+'"]').forEach(x=>x.classList.add('lift'))};
+  if(touch)lp=setTimeout(begin,320);
+  const mv=ev=>{if(!on){const d=Math.hypot(ev.clientX-sx,ev.clientY-sy);if(!touch&&d>6)begin();else if(touch&&d>10){clearTimeout(lp);end()}return}
+    ev.preventDefault();ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px';
+    const t=dropAt(ev.clientX,ev.clientY);if(tgt?.el!==t?.el){tgt?.el.classList.remove('dropon');t?.el.classList.add('dropon')}tgt=t};
+  const tm=ev=>{if(on)ev.preventDefault()};
+  const end=()=>{clearTimeout(lp);removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',end);removeEventListener('touchmove',tm);
+    ghost?.remove();tgt?.el.classList.remove('dropon');document.body.classList.remove('dragging');
+    if(on){S.dragging=false;const box=$('gstat');box._h=null;render();
+      const kill=ce=>{ce.stopPropagation();ce.preventDefault()};addEventListener('click',kill,{capture:true,once:true});setTimeout(()=>removeEventListener('click',kill,{capture:true}),350)}};
+  const up=ev=>{const t=on&&dropAt(ev.clientX,ev.clientY);if(t){tgt?.el.classList.remove('dropon');setTimeout(()=>moveHabit(hid,t),0)}end()};
+  addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',end);addEventListener('touchmove',tm,{passive:false})});
 /* edit panel (one place to change things) */
 let gFocus=null;
 function openEdit(kind,id,fresh){S.gEdit={kind,id};drawEdit();$('gdr').hidden=false;if(fresh){const n=$('gdrs').querySelector('.gname');n?.focus();n?.select()}}
