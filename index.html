@@ -91,7 +91,7 @@ main{padding:clamp(28px,4vw,48px) clamp(16px,3.5vw,44px) 120px;max-width:1400px;
   <div class="brand"><i></i>Life OS</div>
   <nav class="top" id="nav">
     <a class="nl" href="#todo" data-r="todo">To-do</a>
-    <a class="nl" href="#habits" data-r="habits">Habits &amp; health</a>
+    <a class="nl" href="#habits" data-r="habits">Routine</a>
     <a class="nl" href="#goals" data-r="goals">Goals</a>
     <a class="nl" href="#finance" data-r="finance">Money</a>
     <a class="nl" href="#airbnb" data-r="airbnb">Airbnb</a>
@@ -248,7 +248,7 @@ main{padding:clamp(28px,4vw,48px) clamp(16px,3.5vw,44px) 120px;max-width:1400px;
 </style>
 <section id="pg-habits" hidden>
   <div class="ph">
-    <div><div class="lbl" id="hdate-lbl">Your week</div><h1>Habits <span class="sf">&amp; health</span></h1></div>
+    <div><div class="lbl" id="hdate-lbl">Your week</div><h1>Your <span class="sf">routine</span></h1></div>
     <div class="wk"><button id="prev" aria-label="Previous week">‹</button><span id="wklbl" class="num"></span><button id="next" aria-label="Next week">›</button></div>
   </div>
   <div class="bento">
@@ -1054,7 +1054,7 @@ function qparse(q){let col=null,area=null;const words=q.split(/\s+/).filter(w=>{
 function qbuild(){const q=$('qin').value.trim(),ql=q.toLowerCase(),tk=key(today()),items=[];
   list().forEach(h=>{if(!ql||h.name.toLowerCase().includes(ql.replace(/^log\s+/,''))){const d=done(tk,h.id);items.push({t:`${d?'Undo':'Log'} ${h.name} today`,s:'habit',run:()=>toggle(tk,h.id)})}});
   Object.entries(MET).forEach(([m,M])=>{if(ql&&M.label.toLowerCase().includes(ql))items.push({t:`Open ${M.label} details`,s:'health',run:()=>{location.hash='#habits';setTimeout(()=>openMet(m),60)}})});
-  [['To-do','#todo'],['Habits & health','#habits'],['Goals','#goals']].forEach(([l,h])=>{if(!ql||l.toLowerCase().includes(ql))items.push({t:`Go to ${l}`,s:'page',run:()=>{location.hash=h}})});
+  [['To-do','#todo'],['Routine','#habits'],['Goals','#goals']].forEach(([l,h])=>{if(!ql||l.toLowerCase().includes(ql))items.push({t:`Go to ${l}`,s:'page',run:()=>{location.hash=h}})});
   goals().forEach(g=>{if(ql&&g.name.toLowerCase().includes(ql))items.push({t:`Open goal: ${g.name}`,s:layerOf(g).name,run:()=>{location.hash='#goals/'+g.id}})});
   if(!ql||'sync phone'.includes(ql))items.push({t:'Sync phone data now',s:'health',run:syncPhone});
   if(q){const p=qparse(q);if(p.title){const col=TCOLS.find(c=>c[0]===p.col)[1],ar=TAREAS.find(a=>a[0]===p.area)[1];
