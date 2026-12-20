@@ -399,6 +399,12 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 .gblk{border:1px solid rgba(255,255,255,.1);border-top-color:rgba(255,255,255,.18);border-radius:16px;padding:10px 14px;margin:4px 0 8px;background:linear-gradient(140deg,rgba(255,255,255,.06),rgba(255,255,255,.015) 60%)}
 .gblk.open{padding:12px 14px 14px}
 .gbh{display:flex;align-items:center;gap:8px}
+.gbc{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 16px;gap:12px;align-items:center;text-align:left;color:inherit;cursor:pointer}
+.gbc:hover{border-color:color-mix(in srgb,var(--c) 45%,rgba(255,255,255,.12))}
+.gbc:hover b{color:var(--c)}
+.gbct b{display:block;font-size:18px;font-weight:620;letter-spacing:-.02em;transition:color .2s}.gbct small{display:block;font-size:12.5px;color:var(--dim);margin-top:2px}
+.gbs{font-size:17px;font-weight:650;color:var(--mute)}
+.gbc .chev{font-style:normal;color:var(--dim)}
 .gbn{flex:1;min-width:0;border:0;background:transparent;font:620 20px/1.2 Geist,system-ui,sans-serif;letter-spacing:-.02em;color:var(--ink);padding:4px 6px;margin-left:-6px;border-radius:8px;outline:none}
 .gbn:hover,.gbn:focus{background:rgba(255,255,255,.06)}
 .gbt{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:16px;padding:0}
@@ -1094,12 +1100,18 @@ function mapInfo(sel){const box=$('gstat'),el={style:box.style,set innerHTML(h){
   const back=`<button class="lnk" data-mapclear>← Today</button>`;
   const cdel=S.confirmDel;
   if(sel.type==='layer'){const lg=goals().filter(g=>g.layer===l.id),rg=realGoals(l.id),{score}=layerScore(l),tk2=key(today());
-    const ah=[...new Set(lg.flatMap(g=>g.habits||[]))].map(id=>S.habits[id]&&{id,...S.habits[id]}).filter(Boolean);
-    if(rg.length===1&&S.gOpen===undefined)S.gOpen=rg[0].id;
-    const block=g=>{const open=rg.length===1||S.gOpen===g.id,ms=g.milestones||[],ts=goalTasks(g),op=ts.filter(t=>!t.done).sort((a,b)=>(a.due||'9999')<(b.due||'9999')?-1:1);
-      return`<div class="gblk ${open?'open':''}" data-gid="${esc(g.id)}">
-        <div class="gbh"><input class="gbn" data-gin="name" value="${esc(g.name)}" aria-label="Goal name">${rg.length>1?`<button class="gbt" data-gtog aria-label="${open?'Collapse':'Expand'}">${open?'–':'+'}</button>`:''}</div>
-        ${open?`<input class="mi-win sf" data-gin="why" value="${esc(g.why||'')}" placeholder="What does success look like?" aria-label="What success looks like">
+    const hobj=ids=>ids.map(id=>S.habits[id]&&{id,...S.habits[id]}).filter(Boolean);
+    const hrow=(h,gid)=>{const n=countWeek(S.week,h.id);return`<div class="mi-h ${gid?'wx':''}"><span>${esc(h.name)}</span>${pips(h)}<span class="num mute">${n}/${h.kind==='limit'?'≤':''}${h.target}</span>${tpill({...h,name:done(k,h.id)?'Done':'Log'},k)}${gid?`<button class="ax2" data-gunh="${esc(h.id)}" aria-label="Take ${esc(h.name)} out of this goal" title="Take out of this goal">×</button>`:''}</div>`};
+    const other=hobj([...new Set(lg.filter(isAuto).flatMap(g=>g.habits||[]))].filter(id=>!rg.some(g=>(g.habits||[]).includes(id))));
+    const block=g=>{const open=S.gOpen===g.id,ms=g.milestones||[],ts=goalTasks(g),op=ts.filter(t=>!t.done).sort((a,b)=>(a.due||'9999')<(b.due||'9999')?-1:1),gh=hobj(g.habits||[]),gs=goalScore(g).score;
+      const meta=[`${gh.length} habit${gh.length===1?'':'s'}`,ms.length?`${ms.filter(m=>m.done).length}/${ms.length} milestones`:'',op.length?`${op.length} to-do${op.length===1?'':'s'}`:''].filter(Boolean).join(' · ');
+      if(!open)return`<button class="gblk gbc" data-gid="${esc(g.id)}" data-gtog aria-expanded="false"><span class="gbct"><b>${esc(g.name)}</b><small>${meta}</small></span><span class="gbs num">${gs??'–'}</span><i class="chev">›</i></button>`;
+      return`<div class="gblk open" data-gid="${esc(g.id)}">
+        <div class="gbh"><input class="gbn" data-gin="name" value="${esc(g.name)}" aria-label="Goal name"><span class="gbs num">${gs??'–'}</span><button class="gbt" data-gtog aria-label="Collapse">–</button></div>
+        <input class="mi-win sf" data-gin="why" value="${esc(g.why||'')}" placeholder="What does success look like?" aria-label="What success looks like">
+        <div class="gsub">Habits <span>${dlbl}</span></div>
+        <div class="mi-l">${gh.map(h=>hrow(h,g.id)).join('')}</div>
+        <label class="hnew"><span>+</span><input class="hadd" data-hadd="${esc(g.id)}" placeholder="New habit for this goal – press Enter" aria-label="Add a habit to this goal"></label>
         <div class="gsub">Milestones <span>${ms.filter(m=>m.done).length}/${ms.length}</span></div>
         ${ms.map(m=>`<div class="mrow2 ${m.done?'done':''}"><button class="ck ${m.done?'on':''}" data-ms2="${esc(m.id)}" aria-label="Toggle ${esc(m.title)}">${m.done?'✓':''}</button><input class="ein" data-ms2t="${esc(m.id)}" value="${esc(m.title)}" aria-label="Milestone"><input class="ein dt" type="date" data-ms2d="${esc(m.id)}" value="${esc(m.due||'')}" aria-label="Target date"><button class="ax2" data-ms2x="${esc(m.id)}" aria-label="Remove milestone">×</button></div>`).join('')}
         <label class="hnew"><span>+</span><input class="hadd" data-msadd2 placeholder="New milestone – press Enter" aria-label="Add a milestone"></label>
@@ -1107,13 +1119,13 @@ function mapInfo(sel){const box=$('gstat'),el={style:box.style,set innerHTML(h){
         ${op.slice(0,6).map(t=>`<div class="trow"><button class="ck" data-gtdone2="${esc(t.id)}" aria-label="Mark done"></button><button class="tt" data-gtopen2="${esc(t.id)}">${esc(t.title)}</button><small>${t.due?(t.due<tk2?'<span class="bad">overdue</span>':dshort(t.due)):''}</small></div>`).join('')}${op.length>6?`<div class="mute" style="font-size:12.5px">+${op.length-6} more on your To-do board</div>`:''}
         <label class="hnew"><span>+</span><input class="hadd" data-tadd2 placeholder="New to-do – press Enter" aria-label="Add a to-do"></label>
         <div class="gbf"><span class="chips">${GMET.map(([x,t])=>`<button class="chip ${(g.metrics||[]).includes(x)?'on':''}" data-gm2="${x}" aria-pressed="${(g.metrics||[]).includes(x)}" title="Counts toward this goal">${t}</button>`).join('')}</span>
-          ${cdel===g.id?`<span class="cfm2">Remove goal? <button class="ay" data-gdel2>Remove</button><button class="an" data-gdelno>Cancel</button></span>`:`<button class="lnk del" data-gdel2>Remove goal</button>`}</div>`:
-        `<div class="gbm">${ms.length?`${ms.filter(m=>m.done).length}/${ms.length} milestones`:'No milestones'}${op.length?` · ${op.length} to-do${op.length===1?'':'s'}`:''}</div>`}</div>`};
+          ${cdel===g.id?`<span class="cfm2">Remove goal? <button class="ay" data-gdel2>Remove</button><button class="an" data-gdelno>Cancel</button></span>`:`<button class="lnk del" data-gdel2>Remove goal</button>`}</div></div>`};
+    const habitsSec=(title,list,empty)=>`<section class="gsec2"><div class="lbl">${title}<span>${dlbl}</span></div><div class="mi-l">${list.map(h=>hrow(h)).join('')||`<span class="mute">${empty}</span>`}</div>
+        <label class="hnew"><span>+</span><input class="hadd" data-haddl="${esc(l.id)}" placeholder="New habit – press Enter" aria-label="Add a habit"></label></section>`;
     el.innerHTML=`<div><div class="lbl" style="color:var(--c)">Area of life</div><div class="mi-t">${esc(l.name)}</div><div class="mute" style="font-size:13px;margin-top:6px">This week <b style="color:var(--ink)">${score??'–'}</b> / ${l.target||8} target</div></div>
-      <section class="gsec2"><div class="lbl">Habits<span>${dlbl}</span></div><div class="mi-l">${ah.map(h=>{const n=countWeek(S.week,h.id);return`<div class="mi-h"><span>${esc(h.name)}</span>${pips(h)}<span class="num mute">${n}/${h.kind==='limit'?'≤':''}${h.target}</span>${tpill({...h,name:done(k,h.id)?'Done':'Log'},k)}</div>`}).join('')||'<span class="mute">No habits yet.</span>'}
-        <label class="hnew"><span>+</span><input class="hadd" data-haddl="${esc(l.id)}" placeholder="New habit – press Enter" aria-label="Add a habit"></label></div></section>
-      <section class="gsec2"><div class="lbl">Goals<span>${rg.length?'':'optional'}</span></div>${rg.map(block).join('')||'<span class="mute" style="font-size:13px">No goals here – habits alone are fine. Add one for something with a finish line.</span>'}
-        <button class="gadd2" data-mapadd>+ Goal</button></section>
+      ${rg.length?`<section class="gsec2"><div class="lbl">Goals<span>tap one to see its habits</span></div>${rg.map(block).join('')}<button class="gadd2" data-mapadd>+ Goal</button></section>
+        ${other.length?habitsSec('Other habits',other,''):''}`
+       :`${habitsSec('Habits',other,'No habits yet.')}<section class="gsec2"><div class="lbl">Goals<span>optional</span></div><span class="mute" style="font-size:13px">No goals here – habits alone are fine. Add one for something with a finish line.</span><button class="gadd2" data-mapadd>+ Goal</button></section>`}
       <div class="mi-a"><button class="btn" data-mapedit="layer">Area settings</button>${back}<button class="lnk del" data-mapdel="layer" style="margin-left:auto">Remove area</button></div>
       ${cdel===l.id?`<div class="cfm">Remove “${esc(l.name)}”${rg.length?` and its ${rg.length} goal${rg.length===1?'':'s'}`:''}? Habits stay; to-dos are unlinked.<div><button class="btn" data-mapdelyes style="border-color:var(--coral);color:var(--coral)">Remove</button><button class="btn" data-mapdelno>Cancel</button></div></div>`:''}`;
     if(S.gFocus)setTimeout(refocus,0);return}
@@ -1195,12 +1207,14 @@ $('gstat').addEventListener('keydown',e=>{const t=e.target;
   if(t.matches('[data-gin]')&&e.key==='Enter'){e.preventDefault();t.blur();return}
   if(t.matches('[data-msadd2]')&&e.key==='Enter'){e.preventDefault();const v=t.value.trim(),gid=GID(t);if(!v||!gid)return;S.gFocus=[gid,'data-msadd2'];updGoal(gid,x=>((x.milestones=x.milestones||[]).push({id:uid(),title:v}),x));refocus()}});
 $('gstat').addEventListener('click',e=>{const b2=e.target.closest('button');if(!b2)return;const d=b2.dataset,gid=GID(b2);if(!gid)return;
-  if(d.gunh){updGoal(gid,x=>(x.habits=(x.habits||[]).filter(y=>y!==d.gunh),x));return}
+  if(d.gunh){const g=goalOf(gid);let gs=goals().map(x=>({...x,habits:(x.habits||[]).filter(y=>y!==d.gunh)})),au=gs.find(x=>x.layer===g.layer&&isAuto(x));
+    if(!au){au={id:uid(),auto:true,layer:g.layer,name:layerOf(g).name,why:'',habits:[],metrics:[],milestones:[]};gs=[...gs,au]}
+    saveGoals(gs.map(x=>x.id===au.id?{...x,habits:[...x.habits,d.gunh]}:x));return}
   if(d.ms2x){updGoal(gid,x=>(x.milestones=(x.milestones||[]).filter(y=>y.id!==d.ms2x),x));return}
   if(d.gm2){updGoal(gid,x=>{const st=new Set(x.metrics||[]);st.has(d.gm2)?st.delete(d.gm2):st.add(d.gm2);x.metrics=[...st];return x});return}
   if(d.gtdone2){b2.textContent='✓';b2.classList.add('on');setTimeout(()=>{doneTask(d.gtdone2);render()},220);return}
   if(d.gtopen2){openTask(d.gtopen2);return}
-  if(d.gtog){S.gOpen=S.gOpen===gid?null:gid;mapInfo(mapSel);return}
+  if('gtog' in d){S.gOpen=S.gOpen===gid?null:gid;mapInfo(mapSel);return}
   if(d.gdel2!==undefined){if(S.confirmDel!==gid){S.confirmDel=gid;mapInfo(mapSel);return}S.confirmDel=null;removeGoal(gid);return}
   if(d.gdelno!==undefined){S.confirmDel=null;mapInfo(mapSel);return}});
 $('gstat').addEventListener('change',e=>{const t=e.target,d=t.dataset,gid=GID(t);if(!gid)return;
