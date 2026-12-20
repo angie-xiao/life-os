@@ -313,6 +313,7 @@ main{padding:clamp(28px,4vw,48px) clamp(16px,3.5vw,44px) 120px;max-width:1400px;
 .gstat .row b{display:block;font-size:22px;font-weight:650;letter-spacing:-.03em}.gstat .row small{font-size:11.5px;color:var(--mute)}
 .gtree{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,1.6vw,20px);align-items:start}
 @media(max-width:900px){.gtree{grid-template-columns:1fr}}
+@media(min-width:901px){.gtree{display:none}.gmap{min-height:520px}}
 .ly{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:var(--r);padding:clamp(18px,2vw,26px);scroll-margin-top:90px;
  background:radial-gradient(420px 220px at 100% 0%,color-mix(in srgb,var(--c) 14%,transparent),transparent 70%),var(--panel);transition:border-color .3s}
 .ly:hover{border-color:color-mix(in srgb,var(--c) 30%,var(--line))}
@@ -862,7 +863,7 @@ function mapStats(){const ls=layers(),gs=goals(),lsc=ls.map(l=>layerScore(l).sco
   const tick=hb.reduce((a,h)=>a+Math.min(h.target,countWeek(S.week,h.id)),0),need=hb.reduce((a,h)=>a+h.target,0);
   return`<div><div class="lbl">Life score · this week</div><div class="big num">${all==null?'–':all.toFixed(1)}<small>/ 10</small></div></div>
     <div class="row"><div><b class="num">${on}/${gs.length}</b><small>goals on pace</small></div><div><b class="num">${tick}/${need}</b><small>habit ticks</small></div><div><b class="num">${ms.filter(m=>m.done).length}/${ms.length}</b><small>milestones</small></div></div>
-    <div class="mute" style="font-size:13px">Hover or tap any orb, goal or habit to explore it.</div>`}
+    <div class="mute" style="font-size:13px">Hover or tap a layer, goal or habit to explore it. Tap a layer to add goals.</div>`}
 function mapInfo(sel){const el=$('gstat');const tk=key(today());
   if(!sel){el.innerHTML=mapStats();el.style.removeProperty('--c');return}
   const l=layers().find(x=>x.id===sel.l);if(!l){el.innerHTML=mapStats();return}el.style.setProperty('--c',l.color);
@@ -870,7 +871,7 @@ function mapInfo(sel){const el=$('gstat');const tk=key(today());
   if(sel.type==='layer'){const lg=goals().filter(g=>g.layer===l.id),{score}=layerScore(l);
     el.innerHTML=`<div><div class="lbl" style="color:var(--c)">Layer</div><div class="mi-t">${esc(l.name)}</div><div class="big num">${score??'–'}<small>/ ${l.target||8} target</small></div></div>
       <div class="mi-l">${lg.map(g=>`<button class="mi-g" data-mapgo="${esc(g.id)}"><span>${esc(g.name)}</span><b class="num">${goalScore(g).score??'–'}</b></button>`).join('')||'<span class="mute">No goals yet.</span>'}</div>
-      <div class="mi-a"><button class="btn" data-mapedit="layer">Edit layer</button><button class="lnk" data-mapclear>Back to overview</button></div>`;return}
+      <div class="mi-a"><button class="btn pri" data-mapadd>+ Goal</button><button class="btn" data-mapedit="layer">Edit layer</button><button class="lnk" data-mapclear>Back to overview</button></div>`;return}
   const g=goalOf(sel.g);if(!g){el.innerHTML=mapStats();return}const{score,why}=goalScore(g),hs=(g.habits||[]).map(id=>S.habits[id]&&{id,...S.habits[id]}).filter(Boolean),ms=g.milestones||[];
   const show=sel.type==='habit'?hs.filter(h=>h.id===sel.h):hs;
   el.innerHTML=`<div><div class="lbl" style="color:var(--c)">${esc(l.name)}${sel.type==='habit'?' · '+esc(g.name):''}</div>
@@ -897,6 +898,7 @@ $('gstat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(d.maptick){toggle(key(today()),d.maptick);return}
   if(d.mapgo){mapSel={type:'goal',l:cur?.l,g:d.mapgo};mapFocus(mapSel);mapInfo(mapSel);return}
   if('mapclear'in d){mapSel=null;mapFocus(null);mapInfo(null);return}
+  if('mapadd'in d&&cur){const id=uid();saveGoals([...goals(),{id,layer:cur.l,name:'New goal',why:'',habits:[],metrics:[],milestones:[]}]);openEdit('goal',id,true);return}
   if(d.mapedit==='layer'&&cur)openEdit('layer',cur.l);
   if(d.mapedit==='goal'&&cur?.g)openEdit('goal',cur.g)});
 function goalsPage(fromRoute){
