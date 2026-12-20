@@ -790,6 +790,9 @@ async function syncPhone(){const el=$('syncs');if(!cfg){el.textContent='Connect 
     for(const f of files){let x=null;try{const r2=await gh(f.path);if(!r2.ok)continue;const j=await r2.json();const raw=b64d(j.content||'').replace(/[\r\n]+/g,' ').trim();if(!raw)continue;x=JSON.parse(raw)}catch(e){continue}if(!x)continue;
       let k=String(x.date||'').trim().slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(k))k=f.name.slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;if(k>last)last=k;
       const got={sleep:num(x.sleep),bed:hhmm(x.bed),wake:hhmm(x.wake),active:num(x.active),vo2:num(x.vo2),weight:num(x.weight),score:num(x.score)};
+      /* a wake time later than the moment the file was sent is leftover from the previous night: drop that night */
+      const st=(f.name.match(/-(\d{4})\.json$/)||[])[1];
+      if(st&&got.wake&&k===f.name.slice(0,10)&&got.wake.replace(':','')>st){got.bed=got.wake=got.sleep=null}
       const mm=merged[k]||(merged[k]={});for(const[fld,v]of Object.entries(got))if(v!=null&&(v!==0||fld==='active'))mm[fld]=v}
     let n=0;
     for(const[k,g]of Object.entries(merged)){
