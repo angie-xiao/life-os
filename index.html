@@ -399,6 +399,22 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 .gblk{border:1px solid rgba(255,255,255,.1);border-top-color:rgba(255,255,255,.18);border-radius:16px;padding:10px 14px;margin:4px 0 8px;background:linear-gradient(140deg,rgba(255,255,255,.06),rgba(255,255,255,.015) 60%)}
 .gblk.open{padding:12px 14px 14px}
 .gbh{display:flex;align-items:center;gap:8px}
+.astack{display:grid;gap:10px}
+.acard{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.12);border-top-color:rgba(255,255,255,.2);border-radius:16px;padding:14px 16px 14px 20px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--c) 12%,transparent),transparent 65%),rgba(255,255,255,.03);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);color:inherit;text-align:left}
+.acard::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--c);box-shadow:0 0 10px var(--c);opacity:.55}
+.acard.open{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 16%,transparent),transparent 70%),rgba(255,255,255,.05);border-color:color-mix(in srgb,var(--c) 35%,rgba(255,255,255,.12))}
+.acard.open::before{opacity:1}
+.acard.gbc{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto 16px;gap:14px;align-items:center;cursor:pointer;transition:background .2s,border-color .2s}
+.acard.gbc:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 20%,transparent),transparent 70%),rgba(255,255,255,.05)}
+.acard.gnew::before{opacity:.25}.acard.gnew b{color:var(--mute)}
+.aprev{font-size:12.5px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.ahd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.ahl{font-size:11px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:var(--c)}
+.chevb{width:28px;height:28px;border:0;background:transparent;padding:0;color:var(--c)}
+.acard.open .chevb .chev{display:inline-block;transform:rotate(90deg);font-style:normal}
+.acard .chev{font-style:normal;color:var(--dim)}
+@media(max-width:560px){.acard.gbc{grid-template-columns:minmax(0,1fr) auto 16px}.acard.gbc .aprev{display:none}}
 .gbc{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto 16px;gap:12px;align-items:center;text-align:left;color:inherit;cursor:pointer}
 .gbc:hover{border-color:color-mix(in srgb,var(--c) 45%,rgba(255,255,255,.12))}
 .gbc:hover b{color:var(--c)}
@@ -1109,9 +1125,9 @@ function mapInfo(sel){const box=$('gstat'),el={style:box.style,set innerHTML(h){
     const other=hobj([...new Set(lg.filter(isAuto).flatMap(g=>g.habits||[]))].filter(id=>!rg.some(g=>(g.habits||[]).includes(id))));
     const block=g=>{const open=S.gOpen===g.id,ms=g.milestones||[],ts=goalTasks(g),op=ts.filter(t=>!t.done).sort((a,b)=>(a.due||'9999')<(b.due||'9999')?-1:1),gh=hobj(g.habits||[]),gs=goalScore(g).score;
       const meta=[`${gh.length} habit${gh.length===1?'':'s'}`,ms.length?`${ms.filter(m=>m.done).length}/${ms.length} milestones`:'',op.length?`${op.length} to-do${op.length===1?'':'s'}`:''].filter(Boolean).join(' · ');
-      if(!open)return`<button class="gblk gbc" data-gid="${esc(g.id)}" data-gtog aria-expanded="false"><span class="gbct"><b>${esc(g.name)}</b><small>${meta}</small></span><span class="gbs num">${gs??'–'}</span><i class="chev">›</i></button>`;
-      return`<div class="gblk open" data-gid="${esc(g.id)}">
-        <div class="gbh"><input class="gbn" data-gin="name" value="${esc(g.name)}" aria-label="Goal name"><span class="gbs num">${gs??'–'}</span><button class="gbt" data-gtog aria-label="Collapse">–</button></div>
+      if(!open)return`<button class="acard gbc" data-gid="${esc(g.id)}" data-gtog aria-expanded="false"><span class="gbct"><b>${esc(g.name)}</b><small>${meta}</small></span><span class="aprev">${gh.map(h=>esc(h.name)).join(' · ')||'No habits yet'}</span><span class="gbs num">${gs??'–'}</span><i class="chev">›</i></button>`;
+      return`<div class="acard open" data-gid="${esc(g.id)}">
+        <div class="gbh"><input class="gbn" data-gin="name" value="${esc(g.name)}" aria-label="Goal name"><span class="gbs num">${gs??'–'}</span><button class="chevb" data-gtog aria-label="Collapse"><i class="chev">›</i></button></div>
         <input class="mi-win sf" data-gin="why" value="${esc(g.why||'')}" placeholder="What does success look like?" aria-label="What success looks like">
         <div class="gsub">Habits <span>${dlbl}</span></div>
         <div class="mi-l">${gh.map(h=>hrow(h,g.id)).join('')}</div>
@@ -1124,12 +1140,12 @@ function mapInfo(sel){const box=$('gstat'),el={style:box.style,set innerHTML(h){
         <label class="hnew"><span>+</span><input class="hadd" data-tadd2 placeholder="New to-do – press Enter" aria-label="Add a to-do"></label>
         <div class="gbf"><span class="chips">${GMET.map(([x,t])=>`<button class="chip ${(g.metrics||[]).includes(x)?'on':''}" data-gm2="${x}" aria-pressed="${(g.metrics||[]).includes(x)}" title="Counts toward this goal">${t}</button>`).join('')}</span>
           ${cdel===g.id?`<span class="cfm2">Remove goal? <button class="ay" data-gdel2>Remove</button><button class="an" data-gdelno>Cancel</button></span>`:`<button class="lnk del" data-gdel2>Remove goal</button>`}</div></div>`};
-    const habitsSec=(title,list,empty)=>`<section class="gsec2"><div class="lbl">${title}<span>${dlbl}</span></div><div class="mi-l">${list.map(h=>hrow(h)).join('')||`<span class="mute">${empty}</span>`}</div>
-        <label class="hnew"><span>+</span><input class="hadd" data-haddl="${esc(l.id)}" placeholder="New habit – press Enter" aria-label="Add a habit"></label></section>`;
+    const habitsSec=(title,list,empty)=>`<div class="acard open"><div class="ahd"><span class="ahl">${title}</span><span class="aprev">${dlbl}</span></div><div class="mi-l">${list.map(h=>hrow(h)).join('')||`<span class="mute">${empty}</span>`}</div>
+        <label class="hnew"><span>+</span><input class="hadd" data-haddl="${esc(l.id)}" placeholder="New habit – press Enter" aria-label="Add a habit"></label></div>`;
     el.innerHTML=`<div><div class="lbl" style="color:var(--c)">Area of life</div><div class="mi-t">${esc(l.name)}</div><div class="mute" style="font-size:13px;margin-top:6px">This week <b style="color:var(--ink)">${score??'–'}</b> / ${l.target||8} target</div></div>
-      ${rg.length?`<section class="gsec2"><div class="lbl">Goals<span>tap one to see its habits</span></div>${rg.map(block).join('')}<button class="gadd2" data-mapadd>+ Goal</button></section>
-        ${other.length?habitsSec('Other habits',other,''):''}`
-       :`${habitsSec('Habits',other,'No habits yet.')}<section class="gsec2"><div class="lbl">Goals<span>optional</span></div><span class="mute" style="font-size:13px">No goals here – habits alone are fine. Add one for something with a finish line.</span><button class="gadd2" data-mapadd>+ Goal</button></section>`}
+      <div class="astack">${rg.length?`<div class="lbl">Goals <span class="mute" style="letter-spacing:0;text-transform:none;font-weight:500">· tap one to see its habits</span></div>${rg.map(block).join('')}
+        ${other.length?habitsSec('Other habits',other,''):''}<button class="gadd2" data-mapadd>+ Goal</button>`
+       :`${habitsSec('Habits',other,'No habits yet.')}<button class="acard gbc gnew" data-mapadd><span class="gbct"><b>+ Add a goal</b><small>Optional – for something with a finish line</small></span><span></span><span></span><i class="chev">›</i></button>`}</div>
       <div class="mi-a"><button class="btn" data-mapedit="layer">Area settings</button>${back}<button class="lnk del" data-mapdel="layer" style="margin-left:auto">Remove area</button></div>
       ${cdel===l.id?`<div class="cfm">Remove “${esc(l.name)}”${rg.length?` and its ${rg.length} goal${rg.length===1?'':'s'}`:''}? Habits stay; to-dos are unlinked.<div><button class="btn" data-mapdelyes style="border-color:var(--coral);color:var(--coral)">Remove</button><button class="btn" data-mapdelno>Cancel</button></div></div>`:''}`;
     if(S.gFocus)setTimeout(refocus,0);return}
