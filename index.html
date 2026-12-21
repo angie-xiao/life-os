@@ -1376,7 +1376,7 @@ function priorities(k,n=3){const day=parse(k),wk=monday(day),left=7-((day.getDay
   return out.slice(0,n).map(x=>({...x,why:x.did?'done today':x.need>x.left?`${x.need} to go, ${x.left} day${x.left===1?'':'s'} left – still worth it`:x.need===x.left?`needs every day left to hit ${x.h.target}×`:x.need===1?`1 more hits ${x.h.target}× this week`:`${x.need} more for ${x.h.target}×`}))}
 /* to-dos that belong in today's priorities: overdue, due today, planned for today (or earlier this week and still open), due in the next 2 days, or tied to the week's focus goal */
 function todoPriorities(k,n=3,areas=null){const day=parse(k),di=(day.getDay()+6)%7,fg=focusGoal(key(monday(day))),soon=key(add(day,2)),DN=['mon','tue','wed','thu','fri','sat','sun'];
-  const out=[];for(const[id,t]of Object.entries(S.todos)){if(t.col==='standing')continue;if(areas&&!areas.includes(t.area||'personal'))continue;if(t.done&&t.doneAt!==k)continue;
+  const out=[];for(const[id,t]of Object.entries(S.todos)){if(t.col==='standing'||t.done)continue;if(areas&&!areas.includes(t.area||'personal'))continue;if(t.done&&t.doneAt!==k)continue;
     const ci=DN.indexOf(t.col);let sc=0,why='';
     if(t.due&&t.due<k){const late=Math.round((day-parse(t.due))/864e5);sc=late<=7?2.2+late*.03:1.6;why=late<=7?`${late} day${late===1?'':'s'} overdue`:`${late} days overdue – reschedule?`}
     else if(t.due===k){sc=2.1;why='due today'}
@@ -1855,7 +1855,7 @@ function saveTask(){if(!tEdit||!S.todos[tEdit])return;const t={...S.todos[tEdit]
   const gid=$('t-goal').value;if(gid){if(t.goal!==gid)delete t.milestone;t.goal=gid;const mid=$('t-ms').value;if(mid&&(goalOf(gid).milestones||[]).some(m=>m.id===mid))t.milestone=mid;else delete t.milestone}else{delete t.goal;delete t.milestone}
   if($('t-notes').value.trim())t.notes=$('t-notes').value;else delete t.notes;putDoc('todos',tEdit,t);todo();if(S.gEdit)drawEdit()}
 const closeTask=()=>{$('tov').hidden=true;tEdit=null};
-function doneTask(id){const t=S.todos[id];if(!t)return;putDoc('todos',id,{...t,done:true,doneAt:key(today())});todo();brief();if(S.gEdit)drawEdit()}
+function doneTask(id){const t=S.todos[id];if(!t)return;putDoc('todos',id,{...t,done:true,doneAt:key(today())});todo();brief();focusCard();if(S.gEdit)drawEdit()}
 $('t-goal').addEventListener('change',()=>fillGoalSel($('t-goal').value,null));
 ['t-title','t-col','t-area','t-due','t-notes','t-goal','t-ms'].forEach(i=>$(i).addEventListener('change',saveTask));
 $('t-close').onclick=()=>{saveTask();closeTask()};
