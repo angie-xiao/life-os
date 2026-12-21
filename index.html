@@ -90,7 +90,7 @@ main{padding:clamp(28px,3.2vw,64px) clamp(16px,4.5vw,120px) 120px;max-width:2600
 <header class="topbar">
   <div class="brand"><i></i>Life OS</div>
   <nav class="top" id="nav">
-    <a class="nl" href="#todo" data-r="todo">To-do</a>
+    <a class="nl" href="#todo" data-r="todo">Tracker</a>
     <a class="nl" href="#habits" data-r="habits">Routine</a>
     <a class="nl" href="#finance" data-r="finance">Money</a>
     <a class="nl" href="#airbnb" data-r="airbnb">Airbnb</a>
@@ -103,7 +103,7 @@ main{padding:clamp(28px,3.2vw,64px) clamp(16px,4.5vw,120px) 120px;max-width:2600
 </header>
 <div class="brief" id="brief" aria-live="polite"></div>
 <nav class="tabbar" aria-label="Sections">
-  <a href="#todo" data-r="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>To-do</a>
+  <a href="#todo" data-r="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Tracker</a>
   <a href="#habits" data-r="habits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>Today</a>
   <button id="kopen2" aria-label="Quick log or add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>Quick</button>
 </nav>
@@ -141,11 +141,12 @@ main{padding:clamp(28px,3.2vw,64px) clamp(16px,4.5vw,120px) 120px;max-width:2600
 </style>
 <section id="pg-todo" hidden>
   <div class="ph">
-    <div><div class="lbl">This week</div><h1>To<span class="sf">-do</span></h1><p id="tsub"></p></div>
+    <div><div class="lbl">This week</div><h1>Track<span class="sf">er</span></h1><p id="tsub"></p></div>
     <div class="ttools"><div class="seg" id="tview" role="tablist" aria-label="View"><button role="tab" data-tv="board">Board</button><button role="tab" data-tv="table">Table</button></div><div class="seg" id="ttabs" role="tablist"></div><button class="btn pri" id="tnew">+ New task</button></div>
   </div>
   <div class="kb" id="kb"></div>
   <div class="ttbl" id="ttbl" hidden></div>
+  <div class="jbt" id="jbt" hidden></div>
 </section>
 
 <!-- ======================= HABITS & HEALTH ======================= -->
@@ -650,6 +651,34 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 </div></div>
 
 <style id="glass">
+/* job search table */
+.jbt{margin-top:8px}
+.jviews{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-items:center}
+.jviews button{background:transparent;border:1px solid var(--line);border-radius:999px;color:var(--mute);font:inherit;font-size:13px;font-weight:600;padding:6px 14px;cursor:pointer}
+.jviews button small{color:var(--dim);margin-left:4px}.jviews button.on{background:rgba(255,255,255,.08);color:var(--ink);border-color:var(--line2)}
+.jviews .jadd{margin-left:auto;border-style:dashed}
+.jt{min-width:1500px}
+.jt td{font-size:13px;vertical-align:top;padding-top:10px}
+.jt .jr{display:flex;gap:6px;align-items:flex-start;min-width:230px}
+.jexp{background:transparent;border:0;color:var(--dim);cursor:pointer;padding:0 2px;font-size:12px;line-height:1.6}
+.jrole a{color:var(--ink);font-weight:600;text-decoration:none}.jrole a:hover{text-decoration:underline;text-decoration-color:rgba(255,255,255,.35)}
+.jrole{font-weight:600}
+.jwhy{min-width:260px;max-width:340px;color:var(--mute);font-size:12.5px!important;line-height:1.4}
+.jtag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(169,183,198,.16);color:#c6d2de}.jtag.in{background:rgba(226,180,143,.16);color:#f0c9a6}
+.jst{border-color:color-mix(in srgb,var(--sc) 55%,transparent)!important;background:color-mix(in srgb,var(--sc) 14%,transparent)!important;font-weight:600}
+.jfit{display:inline-block;min-width:34px;text-align:center;font-weight:700;padding:2px 8px;border-radius:8px;background:rgba(255,255,255,.06)}
+.jfit.hi{background:rgba(168,181,138,.22);color:#d4e0b6}.jfit.ok{background:rgba(233,207,160,.18);color:#f1dcb3}.jfit.lo{color:var(--mute)}
+.jsp{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(233,207,160,.14);color:#f1dcb3;white-space:nowrap}.jsp.y{background:rgba(168,181,138,.18);color:#d4e0b6}.jsp.n{background:rgba(217,134,143,.18);color:#f0b4bb}
+.jgate{font-size:11.5px;font-weight:600;color:#f0b4bb;white-space:nowrap}.jgate.k{color:#d4e0b6}
+.jt tr.open td{background:rgba(255,255,255,.035)}
+.jdet td{padding:0!important;background:rgba(255,255,255,.035)}
+.jdg{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:28px;padding:14px 20px 20px 34px}
+.jdg h4{margin:0 0 6px;font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--dim)}
+.jdg p{margin:0 0 12px;font-size:13px;line-height:1.5;color:var(--ink)}.jdg p.mute{color:var(--mute);font-size:12.5px}
+.jdg label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--mute);margin-bottom:8px;max-width:300px}
+.jsc{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--mute);margin-bottom:5px;max-width:300px}.jsc small{color:var(--dim)}
+.jdots{display:flex;gap:4px}.jdots button{width:16px;height:8px;border-radius:3px;border:0;background:rgba(255,255,255,.12);cursor:pointer;padding:0}.jdots button.on{background:#a8b58a}
+.jsig{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}.jsig span{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(168,181,138,.16);color:#d4e0b6}.jsig span.bad{background:rgba(217,134,143,.16);color:#f0b4bb}
 /* board formatting */
 .kb{grid-auto-columns:minmax(260px,300px)!important;gap:14px!important}
 .kc{display:grid!important;grid-template-columns:20px minmax(0,1fr)!important;column-gap:10px!important;row-gap:5px!important;align-items:start;padding:12px 12px 12px 12px!important;border-radius:14px}
@@ -1024,7 +1053,7 @@ const night=v=>v==null?null:(v<12?v+24:v);/* clock that runs past midnight: 1 am
 function fmtT(h){if(h==null)return'–';let m=Math.round(h*60)%1440;if(m<0)m+=1440;const hh=Math.floor(m/60),mm=m%60;return`${(hh%12)||12}:${String(mm).padStart(2,'0')} ${hh<12?'am':'pm'}`}
 const dshort=k=>{const d=parse(k);return`${d.getDate()} ${MON[d.getMonth()]}`};
 
-const S={habits:{},todos:{},days:{},settings:{...DEF},week:monday(today()),loaded:{h:false,d:false}};
+const S={jobs:{},habits:{},todos:{},days:{},settings:{...DEF},week:monday(today()),loaded:{h:false,d:false}};
 
 /* ---------- storage: your private GitHub repo ---------- */
 const CK='lifeos-gh';
@@ -1039,7 +1068,7 @@ async function readJSON(path){const r=await gh(path);if(r.status===404){F[path]=
 const yearFile=y=>`data/days/${y}.json`;
 const dirty=new Map();let flushT=null,busy=false;
 function mark(path,k){if(!dirty.has(path))dirty.set(path,new Set());if(k)dirty.get(path).add(k);clearTimeout(flushT);flushT=setTimeout(flush,1200);setStatus('Saving…')}
-function fileData(path){if(path==='data/habits.json')return S.habits;if(path==='data/todos.json')return S.todos;if(path==='data/settings.json')return S.settings;
+function fileData(path){if(path==='data/habits.json')return S.habits;if(path==='data/todos.json')return S.todos;if(path==='data/jobs.json')return S.jobs;if(path==='data/settings.json')return S.settings;
   const y=path.match(/(\d{4})\.json$/)[1];const o={};Object.keys(S.days).sort().forEach(k=>{if(k.startsWith(y))o[k]=S.days[k]});return o}
 async function put(path){const body=JSON.stringify({message:'Update '+path.replace('data/',''),content:b64e(JSON.stringify(fileData(path),null,1)),...(F[path]?{sha:F[path]}:{})});return gh(path,{method:'PUT',body})}
 async function flush(){
@@ -1059,6 +1088,7 @@ window.addEventListener('beforeunload',e=>{if(dirty.size){e.preventDefault();e.r
 function putDoc(coll,id,data){
   if(coll==='habits'){S.habits[id]=data;mark('data/habits.json')}
   else if(coll==='todos'){S.todos[id]=data;mark('data/todos.json')}
+  else if(coll==='jobs'){S.jobs[id]=data;mark('data/jobs.json')}
   else if(coll==='days'){S.days[id]=data;mark(yearFile(id.slice(0,4)),id)}
   else{Object.assign(S.settings,data);mark('data/settings.json')}}
 function delDoc(coll,id){if(coll==='habits'){delete S.habits[id];mark('data/habits.json')}else if(coll==='todos'){delete S.todos[id];mark('data/todos.json')}}
@@ -1069,8 +1099,8 @@ async function boot(){
   if(!cfg){showSetup();return}
   setStatus('Loading…');
   try{const y=today().getFullYear();
-    const [h,st,d1,d0,td]=await Promise.all([readJSON('data/habits.json'),readJSON('data/settings.json'),readJSON(yearFile(y)),readJSON(yearFile(y-1)),readJSON('data/todos.json')]);
-    S.habits=h||{};S.todos=td||{};Object.assign(S.settings,st||{});S.days={...(d0||{}),...(d1||{})};
+    const [h,st,d1,d0,td,jb]=await Promise.all([readJSON('data/habits.json'),readJSON('data/settings.json'),readJSON(yearFile(y)),readJSON(yearFile(y-1)),readJSON('data/todos.json'),readJSON('data/jobs.json')]);
+    S.habits=h||{};S.todos=td||{};S.jobs=jb||{};Object.assign(S.settings,st||{});S.days={...(d0||{}),...(d1||{})};
     S.loaded.h=S.loaded.d=true;setStatus('');render();fillHealth();syncPhone();
   }catch(e){console.error(e);setStatus(e.message==='auth'?'Token rejected – reconnect':'Offline – reload to retry')}}
 
@@ -2023,14 +2053,56 @@ function todoTable(){const F=S.tf||(S.tf={q:'',col:'',pri:'',due:'',st:'open',so
         <td><input type="date" data-tdue value="${esc(t.due||'')}" class="${late?'late':''}" aria-label="Due date"></td>
         <td>${g?`<span class="gch" style="--gc:${layerOf(g).color}">${esc(g.name)}</span>`:'<span class="dim">–</span>'}</td>
         <td class="dim num">${t.created?dshort(t.created):'–'}</td></tr>`}).join('')||`<tr><td colspan="7" class="empty">No tasks match these filters.</td></tr>`}</tbody></table></div>`}
+/* ---------- job search: roles table (mirrors the Notion "Job search" view) ---------- */
+const JW={build:3,domain:2,pmt:4,ai:3,reach:4,lf:3,lp:1};/* Fit = Σ score×weight (1–5 scores, weights sum to 20 → 0–100) */
+const jfit=j=>{const s=j.sc||{};return Object.keys(JW).every(k=>s[k]==null)?null:Object.entries(JW).reduce((t,[k,w])=>t+(s[k]||0)*w,0)};
+const JST=['New','Resume ready','Networked','Referral asked','Applied','Followed up','Interviewing','Offer','Passed','Archived'];
+const JACT=['Apply this week','Referral first','Stretch','Only if relocating','Later'];
+const JDONE=['Offer','Passed','Archived'],JOPEN_ACT=['Apply this week','Referral first'];
+const JOBOPEN=j=>JOPEN_ACT.includes(j.action)&&!JDONE.includes(j.status);
+const JSTC={New:'#9aa3ad','Resume ready':'#c9a27e',Networked:'#e2b48f','Referral asked':'#e9cfa0',Applied:'#a9b7c6','Followed up':'#f7c8d3',Interviewing:'#b9a6d9',Offer:'#a8b58a',Passed:'#d9868f',Archived:'#7d8590'};
+function jobsTable(){const F=S.jf||(S.jf={view:'short',q:'',st:'',type:'',act:'',sort:'fit',dir:-1}),tk=key(today());
+  let rows=Object.entries(S.jobs).map(([id,j])=>({id,...j,fit:jfit(j)}));
+  if(F.view==='short')rows=rows.filter(JOBOPEN);else if(F.view==='active')rows=rows.filter(j=>!JDONE.includes(j.status)&&j.status!=='New');
+  rows=rows.filter(j=>(!F.st||j.status===F.st)&&(!F.type||j.type===F.type)&&(!F.act||j.action===F.act)&&(!F.q||[j.role,j.company,j.why,j.location].join(' ').toLowerCase().includes(F.q.toLowerCase())));
+  const val={role:j=>(j.role||'').toLowerCase(),company:j=>(j.company||'').toLowerCase(),type:j=>j.type||'',status:j=>JST.indexOf(j.status),fu:j=>j.fu||'9999',fit:j=>j.fit??-1,spons:j=>j.spons||'~',ai:j=>j.sc?.ai??-1,found:j=>j.found||''};
+  rows.sort((a,b)=>{const x=val[F.sort](a),y=val[F.sort](b);return(x<y?-1:x>y?1:0)*F.dir});
+  const th=(k,l)=>`<th class="${F.sort===k?'srt':''}" ${val[k]?`data-jsort="${k}"`:''}>${l}${F.sort===k?`<i>${F.dir>0?'↑':'↓'}</i>`:''}</th>`;
+  const sel=(k,opts)=>`<select data-jfil="${k}">${opts.map(([v,l])=>`<option value="${v}" ${F[k]===v?'selected':''}>${l}</option>`).join('')}</select>`;
+  const fitc=f=>f==null?'':f>=75?'hi':f>=65?'ok':'lo';
+  const cnt={short:Object.values(S.jobs).filter(JOBOPEN).length,active:Object.values(S.jobs).filter(j=>!JDONE.includes(j.status)&&j.status!=='New').length,all:Object.keys(S.jobs).length};
+  $('jbt').innerHTML=`<div class="jviews">${[['short','🎯 Shortlist'],['active','In progress'],['all','All roles']].map(([v,l])=>`<button class="${F.view===v?'on':''}" data-jview="${v}">${l} <small class="num">${cnt[v]}</small></button>`).join('')}<button class="jadd" data-jadd>+ Add role</button></div>
+    <div class="tfbar"><input type="search" data-jfil="q" value="${esc(F.q)}" placeholder="Search roles, companies…">
+      ${sel('st',[['','Any status'],...JST.map(x=>[x,x])])}${sel('type',[['','Internal + external'],['External','External'],['Internal','Internal']])}${sel('act',[['','Any action'],...JACT.map(x=>[x,x])])}
+      <span class="tfn num">${rows.length} role${rows.length===1?'':'s'}</span></div>
+    <div class="ttwrap"><table class="tdt jt"><thead><tr>${th('role','Role')}${th('company','Company')}${th('type','Type')}${th('status','Status')}${th('fu','Follow-up due')}${th('fit','Fit')}<th>Why</th><th>Connect with</th>${th('spons','Sponsorship')}${th('ai','AI res.')}<th>Gate</th></tr></thead><tbody>
+    ${rows.map(j=>{const open=S.jOpen===j.id,late=j.fu&&j.fu<=tk&&!JDONE.includes(j.status);return`<tr data-jid="${esc(j.id)}" class="${open?'open':''}">
+      <td><div class="jr"><button class="jexp" data-jexp aria-expanded="${open}">${open?'▾':'▸'}</button><span class="jrole">${j.link?`<a href="${esc(j.link)}" target="_blank" rel="noopener">${esc(j.role)}</a>`:esc(j.role)}</span></div></td>
+      <td>${esc(j.company||'')}</td><td>${j.type?`<span class="jtag ${j.type==='Internal'?'in':''}">${esc(j.type)}</span>`:''}</td>
+      <td><select class="jst" data-jst style="--sc:${JSTC[j.status]||'#9aa3ad'}">${JST.map(x=>`<option ${x===j.status?'selected':''}>${x}</option>`).join('')}</select></td>
+      <td><input type="date" data-jfu value="${esc(j.fu||'')}" class="${late?'late':''}"></td>
+      <td><span class="jfit ${fitc(j.fit)} num">${j.fit??'–'}</span></td>
+      <td class="jwhy">${esc(j.why||'')}</td><td class="jwhy">${esc(j.connect||j.contact||'')}</td>
+      <td>${j.spons?`<span class="jsp ${j.spons==='Sponsors'?'y':j.spons==='No sponsorship'?'n':''}">${esc(j.spons)}</span>`:''}</td>
+      <td class="num">${j.sc?.ai!=null?j.sc.ai*20:'–'}</td><td>${j.gate?`<span class="jgate ${/^Kept/.test(j.gate)?'k':''}">${esc(j.gate)}</span>`:''}</td></tr>
+      ${open?`<tr class="jdet"><td colspan="11"><div class="jdg">
+        <div><h4>Next step</h4><label>Action ${`<select data-jact>${JACT.map(x=>`<option ${x===j.action?'selected':''}>${x}</option>`).join('')}</select>`}</label>
+          <label>Referral <select data-jref>${['','Not asked','Asked','Referred','No contact yet'].map(x=>`<option value="${x}" ${x===(j.referral||'')?'selected':''}>${x||'–'}</option>`).join('')}</select></label>
+          <p class="mute">${esc(j.location||'')}${j.pay?' · '+esc(j.pay):''}${j.source?' · via '+esc(j.source):''}${j.found?' · found '+dshort(j.found):''}</p>
+          ${j.notion?`<a class="lnk" href="${esc(j.notion)}" target="_blank" rel="noopener">Open in Notion ↗</a>`:''}</div>
+        <div><h4>Gap to close</h4><p>${esc(j.gap||'–')}</p>${j.contact?`<h4>Contact</h4><p>${esc(j.contact)}</p>`:''}</div>
+        <div><h4>Fit ${j.fit??'–'}/100</h4>${Object.entries({build:'Build',domain:'Domain',pmt:'PM-T path',ai:'AI resilience',reach:'Reach',lf:'Location freedom',lp:'Location & pay'}).map(([k,l])=>`<div class="jsc"><span>${l} <small>×${JW[k]}</small></span><span class="jdots">${[1,2,3,4,5].map(n=>`<button class="${(j.sc?.[k]||0)>=n?'on':''}" data-jscore="${k}" data-v="${n}" aria-label="${l} ${n}"></button>`).join('')}</span></div>`).join('')}
+          ${(j.signals||[]).length?`<div class="jsig">${j.signals.map(x=>`<span class="${/Admin|Tool-user|No eng|Reporting/.test(x)?'bad':''}">${esc(x)}</span>`).join('')}</div>`:''}</div></div></td></tr>`:''}`}).join('')||'<tr><td colspan="11" class="empty">No roles match.</td></tr>'}</tbody></table></div>`}
 function dueTag(d){if(!d)return'';const dd=parse(d),diff=Math.round((dd-today())/864e5);
   const l=diff===0?'Due today':diff===1?'Due tomorrow':diff<0?`Overdue · ${dshort(d)}`:`Due ${dshort(d)}`;return`<span class="due ${diff<0?'late':diff<=2?'soon':''}">${l}</span>`}
 function todo(){
   const all=Object.entries(S.todos).map(([id,t])=>({id,...t})).filter(t=>!t.done);
-  $('ttabs').innerHTML=TAREAS.map(([a,l])=>`<button role="tab" class="${S.area===a?'on':''}" data-area="${a}" aria-selected="${S.area===a}">${l}<small>${all.filter(t=>(t.area||'personal')===a).length}</small></button>`).join('');
+  $('ttabs').innerHTML=TAREAS.map(([a,l])=>`<button role="tab" class="${S.area===a?'on':''}" data-area="${a}" aria-selected="${S.area===a}">${l}<small>${a==='job'?Object.values(S.jobs).filter(j=>JOBOPEN(j)).length:all.filter(t=>(t.area||'personal')===a).length}</small></button>`).join('');
   const ts=all.filter(t=>(t.area||'personal')===S.area),late=ts.filter(t=>t.due&&t.due<key(today())).length;
   const doneWk=Object.values(S.todos).filter(t=>t.done&&t.doneAt>=key(monday(today()))).length;
   $('tsub').textContent=`${ts.length} open${late?` · ${late} overdue`:''}${doneWk?` · ${doneWk} done this week`:''} · drag between columns, click a column name to rename it, tick the circle when done.`;
+  if(S.area==='job'){$('kb').hidden=$('ttbl').hidden=true;$('tview').hidden=true;$('tnew').hidden=true;$('jbt').hidden=false;const js=Object.values(S.jobs);$('tsub').textContent=`${js.filter(JOBOPEN).length} on your shortlist · ${js.filter(j=>!JDONE.includes(j.status)&&j.status!=='New').length} in progress · click ▸ for details, change status or follow-up in place.`;jobsTable();return}
+  $('tview').hidden=false;$('tnew').hidden=false;$('jbt').hidden=true;
   const tv=S.tv||(()=>{try{return localStorage.getItem('lifeos-tv')||'board'}catch(e){return'board'}})();
   $('tview').querySelectorAll('[data-tv]').forEach(b=>{b.classList.toggle('on',b.dataset.tv===tv);b.setAttribute('aria-selected',b.dataset.tv===tv)});
   $('kb').hidden=tv==='table';$('ttbl').hidden=tv!=='table';if(tv==='table'){$('tsub').textContent=`${ts.length} open${late?` · ${late} overdue`:''} · click a column to sort, edit any cell in place.`;todoTable();return}
@@ -2078,6 +2150,21 @@ const pb=e.target.closest('[data-pri]');if(pb){e.stopPropagation();const id=pb.d
   const d=e.target.closest('[data-done]');if(d){e.stopPropagation();d.textContent='✓';d.style.background='var(--c)';setTimeout(()=>doneTask(d.dataset.done),250);return}
   const a=e.target.closest('[data-add]');if(a){openAdd(a.dataset.add);return}const c=e.target.closest('.kc');if(c)openTask(c.dataset.id)});
 $('kb').addEventListener('keydown',e=>{const c=e.target.closest('.kc');if(c&&e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openTask(c.dataset.id)}});
+$('jbt').addEventListener('click',e=>{const F=S.jf;
+  const v=e.target.closest('[data-jview]');if(v){F.view=v.dataset.jview;jobsTable();return}
+  const so=e.target.closest('[data-jsort]');if(so){const k=so.dataset.jsort;if(F.sort===k)F.dir*=-1;else{F.sort=k;F.dir=k==='fit'||k==='ai'?-1:1}jobsTable();return}
+  if(e.target.closest('[data-jadd]')){const id='j'+uid();putDoc('jobs',id,{role:'New role',company:'',type:'External',status:'New',action:'Apply this week',found:key(today()),sc:{}});F.view='all';F.sort='found';F.dir=-1;S.jOpen=id;jobsTable();setTimeout(()=>{const r=document.querySelector(`[data-jid="${id}"] .jrole`);r?.scrollIntoView({block:'center'})},30);flash('Role added – fill it in below');return}
+  const tr=e.target.closest('[data-jid]');const jd=e.target.closest('tr.jdet');const id=tr?.dataset.jid||jd?.previousElementSibling?.dataset.jid;if(!id)return;const j=S.jobs[id];
+  if(e.target.closest('[data-jexp]')){S.jOpen=S.jOpen===id?null:id;jobsTable();return}
+  const sc=e.target.closest('[data-jscore]');if(sc){const k=sc.dataset.jscore,n=+sc.dataset.v;putDoc('jobs',id,{...j,sc:{...(j.sc||{}),[k]:(j.sc?.[k]===n?n-1:n)||null}});jobsTable()}});
+$('jbt').addEventListener('input',e=>{if(e.target.matches('[data-jfil="q"]')){S.jf.q=e.target.value;clearTimeout(S._jq);S._jq=setTimeout(()=>{jobsTable();const i=$('jbt').querySelector('[data-jfil="q"]');i.focus();i.setSelectionRange(i.value.length,i.value.length)},180)}});
+$('jbt').addEventListener('change',e=>{const el=e.target;if(el.matches('select[data-jfil]')){S.jf[el.dataset.jfil]=el.value;jobsTable();return}
+  const tr=el.closest('[data-jid]')||el.closest('tr.jdet')?.previousElementSibling;const id=tr?.dataset.jid;if(!id)return;const j=S.jobs[id];
+  const set=p=>{const n={...j,...p};for(const k in p)if(p[k]==null||p[k]==='')delete n[k];putDoc('jobs',id,n);jobsTable()};
+  if(el.matches('[data-jst]')){const p={status:el.value};if(el.value==='Applied'&&!j.fu){const d=today();let n=0;while(n<5){d.setDate(d.getDate()+1);if(d.getDay()%6)n++}p.fu=key(d)}set(p);flash('Status: '+el.value)}
+  if(el.matches('[data-jfu]'))set({fu:el.value||null});
+  if(el.matches('[data-jact]'))set({action:el.value});
+  if(el.matches('[data-jref]'))set({referral:el.value||null})});
 $('tview').addEventListener('click',e=>{const b=e.target.closest('[data-tv]');if(!b)return;S.tv=b.dataset.tv;try{localStorage.setItem('lifeos-tv',S.tv)}catch(x){}todo()});
 $('ttbl').addEventListener('click',e=>{const F=S.tf;const so=e.target.closest('[data-tsort]');if(so){const k=so.dataset.tsort;if(F.sort===k)F.dir*=-1;else{F.sort=k;F.dir=1}todoTable();return}
   if(e.target.closest('[data-tfclear]')){Object.assign(F,{q:'',col:'',pri:'',due:'',st:'open'});todoTable();return}
