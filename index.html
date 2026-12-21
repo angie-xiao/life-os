@@ -1089,7 +1089,8 @@ const SOON={
   airbnb:['Airbnb · Mérida','Renovation board, critical next steps and the Casa ledger in one place.'],
   career:['Career','Job search pipeline: roles scored, status from resume ready to interviewing.']};
 function route(){let r=(location.hash||'#todo').slice(1).split('/')[0];if(['health','trends','goals'].includes(r))r='habits';return r}
-function migrateKinds(){if(S.settings.kindsV2||!Object.keys(S.habits).length)return;for(const[id,h]of Object.entries(S.habits))if(!h.kind||h.kind==='build')putDoc('habits',id,{...h,kind:'maintain'});putDoc('settings','main',{kindsV2:true})}
+function migrateCols(){if(S.settings.colsV2||!Object.keys(S.todos).length)return;for(const[id,t]of Object.entries(S.todos))if(!t.col||t.col==='none')putDoc('todos',id,{...t,col:'standing'});putDoc('settings','main',{colsV2:true})}
+function migrateKinds(){migrateCols();if(S.settings.kindsV2||!Object.keys(S.habits).length)return;for(const[id,h]of Object.entries(S.habits))if(!h.kind||h.kind==='build')putDoc('habits',id,{...h,kind:'maintain'});putDoc('settings','main',{kindsV2:true})}
 function render(){migrateKinds();
   const r=route();
   document.querySelectorAll('[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===r));
@@ -1476,7 +1477,7 @@ function priorities(k,n=3){const day=parse(k),wk=monday(day),left=7-((day.getDay
   return out.slice(0,n).map(x=>({...x,why:(x.need>x.left?`${x.c}/${x.h.target} this week`:x.need===x.left?`${x.c}/${x.h.target} – needs ${x.left===1?'today':'every day left'}`:x.need===1?`1 more hits ${x.h.target}×`:`${x.c}/${x.h.target} · ${x.need} more, ${x.left} days left`)}))}
 /* to-dos that belong in today's priorities: overdue, due today, planned for today (or earlier this week and still open), due in the next 2 days, or tied to the week's focus goal */
 function todoPriorities(k,n=3,areas=null){const day=parse(k),di=(day.getDay()+6)%7,fg=focusGoal(key(monday(day))),soon=key(add(day,2)),DN=['mon','tue','wed','thu','fri','sat','sun'];
-  const out=[];for(const[id,t]of Object.entries(S.todos)){if(t.col==='standing'||t.done)continue;if(areas&&!areas.includes(t.area||'personal'))continue;if(t.done&&t.doneAt!==k)continue;
+  const out=[];for(const[id,t]of Object.entries(S.todos)){if(t.done)continue;if(areas&&!areas.includes(t.area||'personal'))continue;if(t.done&&t.doneAt!==k)continue;
     const ci=DN.indexOf(t.col);let sc=0,why='';
     if(t.due&&t.due<k){const late=Math.round((day-parse(t.due))/864e5);sc=late<=7?2.2+late*.03:1.6;why=late<=7?`${late} day${late===1?'':'s'} overdue`:`${late} days overdue – reschedule?`}
     else if(t.due===k){sc=2.1;why='due today'}
@@ -1742,7 +1743,7 @@ $('gstat').addEventListener('change',e=>{const t=e.target,d=t.dataset,gid=GID(t)
   if(d.ms2t!==undefined){const v=t.value.trim();if(v)updGoal(gid,x=>{const m=(x.milestones||[]).find(y=>y.id===d.ms2t);if(m)m.title=v;return x})}});
 $('gstat').addEventListener('keydown',e=>{const t=e.target;
   if(t.matches('[data-ms2t]')&&e.key==='Enter'){e.preventDefault();t.blur();return}
-  if(t.matches('[data-tadd2]')&&e.key==='Enter'){e.preventDefault();const v=t.value.trim(),g=goalOf(GID(t));if(!v||!g)return;putDoc('todos',uid(),{title:v,col:'none',area:g.board||'personal',goal:g.id,created:key(today()),order:Date.now()});S.gFocus=[g.id,'data-tadd2'];render();brief();refocus()}});
+  if(t.matches('[data-tadd2]')&&e.key==='Enter'){e.preventDefault();const v=t.value.trim(),g=goalOf(GID(t));if(!v||!g)return;putDoc('todos',uid(),{title:v,col:'standing',area:g.board||'personal',goal:g.id,created:key(today()),order:Date.now()});S.gFocus=[g.id,'data-tadd2'];render();brief();refocus()}});
 function refocus(){const f=S.gFocus;if(!f)return;S.gFocus=null;$('gstat').querySelector(`[data-gid="${f[0]}"] [${f[1]}]`)?.focus()}
 $('gstat').addEventListener('click',e=>{const b=e.target.closest('[data-ms2]');if(!b)return;const mid=b.dataset.ms2,gid=GID(b);if(!gid)return;
   updGoal(gid,x=>{const m=(x.milestones||[]).find(y=>y.id===mid);if(m){if(m.done){delete m.done;delete m.doneAt}else{m.done=true;m.doneAt=key(today())}}return x})});
@@ -1840,7 +1841,7 @@ $('gdr').addEventListener('change',e=>{const E=S.gEdit;if(!E)return;const el=e.t
   if(d.msf){updGoal(gid,g=>{const m=g.milestones.find(x=>x.id===d.ms);if(m){const v=el.value.trim();if(d.msf==='title'){if(v)m.title=v}else{if(v)m.due=v;else delete m.due}}return g})}});
 $('gdr').addEventListener('keydown',e=>{if(e.key!=='Enter'||!S.gEdit)return;const el=e.target,v=el.value?.trim(),gid=S.gEdit.id;
   if('msadd'in el.dataset){e.preventDefault();if(!v)return;gFocus='data-msadd';updGoal(gid,g=>((g.milestones=g.milestones||[]).push({id:uid(),title:v}),g));return}
-  if('tadd'in el.dataset){e.preventDefault();if(!v)return;const g=goalOf(gid);putDoc('todos',uid(),{title:v,col:'none',area:g.board||'personal',goal:gid,created:key(today()),order:Date.now()});gFocus='data-tadd';render();drawEdit();brief();return}
+  if('tadd'in el.dataset){e.preventDefault();if(!v)return;const g=goalOf(gid);putDoc('todos',uid(),{title:v,col:'standing',area:g.board||'personal',goal:gid,created:key(today()),order:Date.now()});gFocus='data-tadd';render();drawEdit();brief();return}
   if(el.matches('.gname,.gwhy,.ginp'))el.blur()});
 
 /* ---------- metric detail drawer (tap a tile) ---------- */
@@ -1939,7 +1940,7 @@ function moodOf(x){const m=num(x.mood);if(m!=null&&m>=1&&m<=5)return Math.round(
   return v<=-.6?1:v<-.2?2:v<=.2?3:v<.6?4:5}
 
 /* ---------- to-do board ---------- */
-const TCOLS=[['mon','Monday','#d9868f'],['tue','Tuesday','#a9b7c6'],['wed','Wednesday','#a8b58a'],['thu','Thursday','#a9b7c6'],['fri','Friday','#e9cfa0'],['standing','Standing','#b9b0b5'],['follow','Follow-Up','#e2b48f'],['none','No day','#9fb4c8']];
+const TCOLS=[['mon','Monday','#d9868f'],['tue','Tuesday','#a9b7c6'],['wed','Wednesday','#a8b58a'],['thu','Thursday','#a9b7c6'],['fri','Friday','#e9cfa0'],['standing','Standing','#b9b0b5'],['follow','Follow-Up','#e2b48f']];
 const TAREAS=[['personal','Personal'],['work','Work'],['job','Job search']];
 S.area=(()=>{try{return localStorage.getItem('lifeos-area')||'personal'}catch(e){return'personal'}})();
 const tdyCol=()=>['sun','mon','tue','wed','thu','fri','sat'][new Date().getDay()];
@@ -1952,8 +1953,8 @@ function todo(){
   const doneWk=Object.values(S.todos).filter(t=>t.done&&t.doneAt>=key(monday(today()))).length;
   $('tsub').textContent=`${ts.length} open${late?` · ${late} overdue`:''}${doneWk?` · ${doneWk} done this week`:''} · drag between days, tap to edit, tick the circle when done. ⌘K adds from anywhere.`;
   const tc=tdyCol();
-  $('kb').innerHTML=TCOLS.filter(([c])=>c!=='none'||ts.some(t=>(t.col||'none')==='none')).map(([c,l,col])=>{
-    const PR={high:0,undefined:1,'':1,low:2},cards=ts.filter(t=>(t.col||'none')===c).sort((a,b)=>(PR[a.pri]-PR[b.pri])||((a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:(a.order??0)-(b.order??0)));
+  $('kb').innerHTML=TCOLS.map(([c,l,col])=>{
+    const PR={high:0,undefined:1,'':1,low:2},cards=ts.filter(t=>(t.col||'standing')===c).sort((a,b)=>(PR[a.pri]-PR[b.pri])||((a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:(a.order??0)-(b.order??0)));
     return`<div class="kcol ${c===tc?'tdy':''}" data-col="${c}" style="--c:${col}"><div class="kh"><b>${l}</b><small>${cards.length||''}</small></div>
       ${cards.map(t=>`<div class="kc ${t.pri?'p-'+t.pri:''}" draggable="true" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.title)}"><button class="ck" data-done="${esc(t.id)}" aria-label="Mark done"></button><button class="kpri" data-pri="${esc(t.id)}" title="Priority: ${t.pri||'normal'} – tap to change" aria-label="Priority ${t.pri||'normal'}, tap to change">${t.pri==='high'?'High':t.pri==='low'?'Low':'·'}</button><span class="tt">${esc(t.title)}</span>${t.notes?`<span class="nt">${esc(t.notes)}</span>`:''}${goalChip(t)}${dueTag(t.due)}</div>`).join('')}
       <button class="kadd" data-add="${c}">+ New</button></div>`}).join('')}
@@ -1967,7 +1968,7 @@ function fillGoalSel(gid,mid){$('t-goal').innerHTML='<option value="">None</opti
   const g=gid&&goalOf(gid);$('t-ms').innerHTML='<option value="">None</option>'+(g?(g.milestones||[]).map(m=>`<option value="${esc(m.id)}" ${m.id===mid?'selected':''}>${esc(m.title)}</option>`).join(''):'');$('t-ms').disabled=!g}
 let tEdit=null;
 function openTask(id){const t=S.todos[id];if(!t)return;tEdit=id;
-  $('t-col').innerHTML=TCOLS.map(([c,l])=>`<option value="${c}" ${(t.col||'none')===c?'selected':''}>${l}</option>`).join('');
+  $('t-col').innerHTML=TCOLS.map(([c,l])=>`<option value="${c}" ${(t.col||'standing')===c?'selected':''}>${l}</option>`).join('');
   fillGoalSel(t.goal,t.milestone);$('t-title').value=t.title||'';$('t-area').value=t.area||'personal';$('t-due').value=t.due||'';$('t-notes').value=t.notes||'';$('t-pri').value=t.pri||'';
   $('t-del').textContent='Delete';$('t-del').classList.remove('arm');delete $('t-del').dataset.arm;$('tov').hidden=false;$('t-title').focus()}
 function saveTask(){if(!tEdit||!S.todos[tEdit])return;const t={...S.todos[tEdit]};const title=$('t-title').value.trim();if(title)t.title=title;
