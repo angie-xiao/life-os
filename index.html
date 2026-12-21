@@ -667,10 +667,11 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 .focusc .fstar{font-size:30px;line-height:1;color:rgba(255,255,255,.2);margin-top:14px;transition:color .3s,text-shadow .3s}
 .focusc .fstar.on{color:var(--c);text-shadow:0 0 18px color-mix(in srgb,var(--c) 60%,transparent)}
 .focusc .fmain{flex:1;min-width:0;display:grid;gap:6px}
-.focusc .fsel{appearance:none;-webkit-appearance:none;background:transparent;border:0;border-bottom:1px solid transparent;color:var(--ink);font:inherit;font-size:clamp(20px,1.8vw,28px);font-weight:650;letter-spacing:-.4px;padding:2px 22px 2px 0;cursor:pointer;max-width:100%;
+.focusc .fsel{appearance:none;-webkit-appearance:none;background:transparent;border:0;border-bottom:1px solid transparent;color:var(--ink);font:inherit;font-size:clamp(18px,1.35vw,22px);font-weight:650;letter-spacing:-.3px;padding:2px 22px 2px 0;cursor:pointer;max-width:100%;
   background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 9px) 55%,calc(100% - 4px) 55%;background-size:5px 5px;background-repeat:no-repeat}
 .focusc .fsel:hover,.focusc .fsel:focus{outline:none;border-bottom-color:var(--line2)}
 .focusc .fsel option,.focusc .fsel optgroup{background:#26313c;color:#fff7e6;font-size:14px}
+.focusc .fsel.empty{font-size:15px;font-weight:500;color:var(--mute);letter-spacing:0}
 .focusc .fsel.sm{font-size:16px;font-weight:600;letter-spacing:0}
 .focusc .fmeta{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);flex-wrap:wrap}
 .focusc .fdot{width:8px;height:8px;border-radius:50%;background:var(--c)}
@@ -1279,7 +1280,7 @@ function focusCard(){const box=$('focus');if(!box)return;if(box.contains(documen
   box.style.setProperty('--c',l?.color||'#e9cfa0');
   box.innerHTML=`<div class="fwk"><span class="fstar ${g?'on':''}" aria-hidden="true">★</span><div class="fmain">
       <div class="lbl">This week's focus · ${wl}</div>
-      <select class="fsel" data-fgoal aria-label="This week's focus goal"><option value="">${opts?'Pick a goal to focus on…':'Add a goal first'}</option>${opts}</select>
+      <select class="fsel ${g?'':'empty'}" data-fgoal aria-label="This week's focus goal"><option value="">${opts?'Pick a goal to focus on…':'Add a goal first'}</option>${opts}</select>
       ${g?`<div class="fmeta"><span class="fdot"></span>${esc(l?.name||'')}${p.need?` · <b class="num">${p.got}/${p.need}</b> this week<span class="fbar"><i style="width:${Math.round(100*p.got/p.need)}%"></i></span>`:' · no habits yet'}</div>`:''}
       <input class="fnote" data-fwnote value="${esc(f.note||'')}" maxlength="80" placeholder="A word for the week (optional)" aria-label="Note for the week"></div></div>
     <div class="fday"><div class="lbl">${k===tk?'Today':DAYL[(parse(k).getDay()+6)%7]}'s priorities</div>
