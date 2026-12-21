@@ -250,18 +250,14 @@ main{padding:clamp(28px,3.2vw,64px) clamp(16px,4.5vw,120px) 120px;max-width:2600
     <div class="wk"><button id="prev" aria-label="Previous week">‹</button><span id="wklbl" class="num"></span><button id="next" aria-label="Next week">›</button></div>
   </div>
   <div class="bento">
-    <article class="card s12 gmap rise" style="--i:0"><div class="mapw"><div class="mhd"><span class="lbl">Life map · this week</span></div><svg id="gviz" viewBox="-60 0 880 760" role="img" aria-label="Life map: areas of life, goals and habits"></svg><div id="gtiles"></div><div class="astrip" id="astrip" aria-label="Areas of life"></div></div><div class="gstat" id="gstat"></div></article>
+    <article class="card s12 rise focusc" style="--i:0" id="focus"></article>
+    <article class="card s12 gmap rise" style="--i:1"><div class="mapw"><div class="mhd"><span class="lbl">Life map · this week</span></div><svg id="gviz" viewBox="-60 0 880 760" role="img" aria-label="Life map: areas of life, goals and habits"></svg><div id="gtiles"></div><div class="astrip" id="astrip" aria-label="Areas of life"></div></div><div class="gstat" id="gstat"></div></article>
     <article class="card s12 rise" style="--i:2" id="checkin"></article>
     <div class="s12" style="display:contents" id="tiles"></div>
-    <article class="card s7 rise" style="--i:8;display:flex;flex-direction:column">
+    <article class="card s12 rise" style="--i:8;display:flex;flex-direction:column">
       <div class="chd"><div><div class="lbl">Sleep window · 14 nights</div><h2>When you <span class="sf">sleep</span></h2></div><button class="lnk" data-met="bed">Details ›</button></div>
       <svg class="chart" style="flex:1;min-height:240px" id="c-win" role="img" aria-label="Bedtime to wake time each night"></svg>
     </article>
-    <article class="card s5 rise" style="--i:9">
-      <div class="chd"><div><div class="lbl" id="hbl">Habits this week</div><h2><span id="hgot" class="num"></span> <span class="sf">on track</span></h2></div><span class="mute num" id="ptxt" style="font-size:13px"></span></div>
-      <div id="hbars"></div><div class="love" id="love"></div>
-    </article>
-    <details class="card s12 hist"><summary><span><span class="lbl">History</span> <b style="margin-left:10px">12 weeks of habits</b></span><span class="mute">›</span></summary><div style="overflow-x:auto"><div class="heat" id="heat"></div></div></details>
     <div class="s12 strip"><span id="syncs">Phone sync</span><button class="btn" id="syncb">Sync now</button><span id="hsaved" class="ok"></span>
       <details style="flex-basis:100%"><summary style="cursor:pointer">Fix a missed night or day</summary>
         <div class="fixg"><label>Day<input type="date" id="hdate"></label><label>Fell asleep<input id="hbed" type="time"></label><label>Woke up<input id="hwake" type="time"></label>
@@ -652,6 +648,54 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 </div></div>
 
 <style id="glass">
+.focusc .prio{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}
+.focusc .prio li{display:flex;align-items:center;gap:12px}
+.focusc .prio li:first-child b{font-size:17px}
+.focusc .prio .fck{color:var(--ink);font-size:12px;font-weight:700}.focusc .prio .fck.on{color:#1b232c}
+.focusc .prio li:first-child .fck{width:30px;height:30px;border-color:var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 45%,transparent)}
+.focusc .prio .pn{display:grid;line-height:1.25}.focusc .prio small{font-size:12px;color:var(--mute)}
+.focusc .prio li.did b{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.35);color:var(--mute)}
+.focusc .prio .none{font-size:13.5px;color:var(--mute)}
+.focusc .fpin{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
+.focusc .fpin select{background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--mute);font:inherit;font-size:12px;padding:2px 6px}
+.focusc .fpin select option{background:#26313c;color:#fff7e6}
+.prk{position:absolute;left:-4px;top:-6px;font-size:10px;font-weight:700;color:#1b232c;background:#e9cfa0;border-radius:8px;padding:1px 5px;pointer-events:none}
+.hrow{position:relative}
+.focusc{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(18px,3vw,48px);align-items:start;padding-top:22px!important;padding-bottom:22px!important}
+@media(max-width:860px){.focusc{grid-template-columns:1fr}}
+.focusc .fwk{display:flex;gap:16px;align-items:flex-start}
+.focusc .fstar{font-size:30px;line-height:1;color:rgba(255,255,255,.2);margin-top:14px;transition:color .3s,text-shadow .3s}
+.focusc .fstar.on{color:var(--c);text-shadow:0 0 18px color-mix(in srgb,var(--c) 60%,transparent)}
+.focusc .fmain{flex:1;min-width:0;display:grid;gap:6px}
+.focusc .fsel{appearance:none;-webkit-appearance:none;background:transparent;border:0;border-bottom:1px solid transparent;color:var(--ink);font:inherit;font-size:clamp(20px,1.8vw,28px);font-weight:650;letter-spacing:-.4px;padding:2px 22px 2px 0;cursor:pointer;max-width:100%;
+  background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 9px) 55%,calc(100% - 4px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+.focusc .fsel:hover,.focusc .fsel:focus{outline:none;border-bottom-color:var(--line2)}
+.focusc .fsel option,.focusc .fsel optgroup{background:#26313c;color:#fff7e6;font-size:14px}
+.focusc .fsel.sm{font-size:16px;font-weight:600;letter-spacing:0}
+.focusc .fmeta{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.focusc .fdot{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.focusc .fbar{display:inline-block;width:90px;height:5px;border-radius:3px;background:rgba(255,255,255,.08);margin-left:6px;overflow:hidden}.focusc .fbar i{display:block;height:100%;background:var(--c);border-radius:3px}
+.focusc .fnote{background:transparent;border:0;border-bottom:1px dashed transparent;color:var(--ink);font:inherit;font-size:13.5px;font-style:italic;padding:3px 0;width:100%}
+.focusc .fnote::placeholder{color:var(--dim);font-style:italic}.focusc .fnote:hover,.focusc .fnote:focus{outline:none;border-bottom-color:var(--line2)}
+.focusc .fday{display:grid;gap:6px;padding-left:clamp(0px,2vw,28px);border-left:1px solid var(--line)}
+@media(max-width:860px){.focusc .fday{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:14px}}
+.focusc .fdrow{display:flex;align-items:center;gap:10px}
+.focusc .fck{width:26px;height:26px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--c) 70%,transparent);background:transparent;color:#1b232c;font-weight:800;font-size:13px;flex:none;cursor:pointer;transition:background .2s}
+.focusc .fck.on{background:var(--c)}
+.focusc .fwhy{font-size:12px;color:var(--dim)}
+.hrow{grid-template-columns:14px 26px minmax(0,1fr) auto auto auto 26px;grid-template-areas:"g c n t p k x" "g c w t p k x"}
+.htr{grid-area:t;display:flex;align-items:flex-end;gap:3px;height:26px;padding:2px 4px;border:0;background:transparent;border-radius:6px;cursor:pointer}
+.htr:hover{background:rgba(255,255,255,.05)}
+.htr i{display:block;width:6px;border-radius:2px;background:rgba(255,255,255,.18)}
+.htr i.hit{background:#a8b58a}.htr i.over{background:#d9868f}.htr i.pre{background:rgba(255,255,255,.06)}
+.htr.big{height:40px;gap:5px}.htr.big i{width:12px}
+.hhist{display:flex;align-items:flex-end;gap:14px;padding:4px 10px 10px 52px;font-size:12px;color:var(--mute)}.hhist .htr.big{cursor:default}
+.hhist span{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
+.hrow.fz{background:color-mix(in srgb,#e9cfa0 9%,transparent);box-shadow:inset 2px 0 0 #e9cfa0}
+.egoal.fz{border-color:color-mix(in srgb,#e9cfa0 40%,transparent)}.fst{color:#e9cfa0}
+.gstar{font-size:15px;color:rgba(255,255,255,.22);cursor:pointer;padding:0 4px;transition:color .2s,transform .2s;flex:none}
+.gstar:hover{color:#e9cfa0;transform:scale(1.15)}.gstar.on{color:#e9cfa0;text-shadow:0 0 10px rgba(233,207,160,.6)}
+@media(max-width:700px){.hrow{grid-template-columns:14px 26px minmax(0,1fr) 26px;grid-template-areas:"g c n x" "g c p p" "g c k k" "g c t t"}.htr{justify-self:start}}
 #checkin .cihd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 #checkin .ciedit{font-size:12.5px;opacity:.7;margin-top:4px}#checkin .ciedit:hover{opacity:1}
 #checkin .mo{display:grid;justify-items:center;gap:6px;padding:4px 0}
@@ -886,6 +930,7 @@ function brief(){
   if(d.sleep!=null){const lateBy=d.bed?Math.round((night(tnum(d.bed))-night(tnum(st.bedGoal)))*60):null;
     bits.push(`<a href="#habits"><span class="dot" style="background:var(--lav)"></span>Slept <b>${d.sleep} h</b>${d.bed&&d.wake?` · ${fmtT(tnum(d.bed))} → ${fmtT(tnum(d.wake))}`:''}${lateBy!=null&&lateBy>10?` · <span class="bad">${lateBy} min past bedtime</span>`:''}</a>`)}
   else bits.push(`<a href="#habits"><span class="dot" style="background:var(--dim)"></span>Last night's sleep arrives after 10:30 am</a>`);
+  {const fg=focusGoal(key(monday(today())));if(fg){const p=goalProg(fg,monday(today()));bits.splice(1,0,`<a href="#habits"><span class="dot" style="background:#e9cfa0"></span>★ <b>${esc(fg.name)}</b>${p.need?` · ${p.got}/${p.need}`:''}</a>`)}}
   bits.push(`<a href="#habits"><span class="dot" style="background:var(--ice)"></span><b>${doneT}/${hs.length}</b> habits today</a>`);
   if(d.mood)bits.push(`<a href="#habits"><span class="dot" style="background:${MOODS[d.mood-1][2]}"></span>${esc(mEmo(d.mood))} Feeling <b>${esc(mName(d.mood).toLowerCase())}</b>${d.energy?` · energy <b>${esc(eName(d.energy).toLowerCase())}</b>`:''}${d.score!=null?` · sleep score <b>${d.score}%</b>`:''}</a>`);
   else bits.push(`<a href="#habits"><span class="dot" style="background:var(--dim)"></span>No check-in yet</a>`);
@@ -907,7 +952,9 @@ function habits(){
   const hT=builds.filter(h=>done(sel,h.id)).length;
   const rH=builds.length?hT/builds.length:0,rS=dd.sleep!=null?Math.min(1,dd.sleep/st.sleepGoal):0,rA=dd.active!=null?Math.min(1,dd.active/st.activeGoal):0;
   checkin();tiles();
-  /* habits this week */
+  focusCard();
+  /* habits this week (old card, kept only if present) */
+  if($('hbars')){
   $('hgot').textContent=`${builds.filter(h=>countWeek(m,h.id)>=h.target).length}/${builds.length}`;
   $('ptxt').textContent=tot?`${got} of ${tot} ticks`:'';
   $('hbars').innerHTML=hs.map(h=>{const n=countWeek(m,h.id),lim=h.kind==='limit',over=lim&&n>h.target,c=over?'var(--coral)':h.color;
@@ -920,7 +967,8 @@ function habits(){
   else{const c=cand[0],dt=done(tk,c.h.id),others=cand.slice(1,3).map(x=>`${esc(x.h.name)} ${x.need} more`).join(' · ');
     $('love').innerHTML=`<div><div class="lbl">Needs some love</div><b>${esc(c.h.name)} · ${c.n} → ${c.h.target}</b><small>${c.need} more in ${c.free} day${c.free===1?'':'s'}${others?' · also '+others:''}</small></div>
       <button class="btn pri" data-love="${esc(c.h.id)}" ${dt?'disabled':''}>${dt?'Done today ✓':'Done it today'}</button>`}
-  lifeMap();heat(hs);win();
+  }
+  lifeMap();if($('heat'))heat(hs);win();
   if(S.routed){const id=location.hash.split('/')[1];if(id&&goalOf(id))openEdit('goal',id)}
 }
 function tiles(){
@@ -1132,7 +1180,7 @@ function lifeMap(){const ls=layers(),gs=goals(),cx=380,cy=380,R0=64,R=268,N=Math
       const span=a1-a0,fs=span>1?22:span>.8?18:span>.55?14:12,cw=fs*.6,r=R0+(R-R0)*.6,[x,y]=P(r,am),chord=Math.max(50,2*r*Math.sin(span/2)*.86),lines=wrapText(l.name,Math.max(4,Math.floor(chord/cw))).slice(0,2);
       const h0=lines.length*fs*1.1+16,y0=y-h0/2+fs*.85,ng=lg.filter(x=>!isAuto(x)).length;
       g+=`<g ${A({l:l.id})} class="mk ab" pointer-events="none"><text x="${f(x)}" y="${f(y0)}" font-size="${fs}" font-weight="650" letter-spacing="-.3" fill="#fff7e6" text-anchor="middle">${lines.map((z,q)=>`<tspan x="${f(x)}" dy="${q?fs*1.1:0}">${esc(z)}</tspan>`).join('')}</text>
-        <text x="${f(x)}" y="${f(y0+(lines.length-1)*fs*1.1+17)}" font-size="${span>.55?12:10.5}" fill="${l.color}" text-anchor="middle">${score??'–'} / ${l.target||8}${ng&&span>.8?` · ${ng} goal${ng===1?'':'s'}`:''}</text></g>`;
+        <text x="${f(x)}" y="${f(y0+(lines.length-1)*fs*1.1+17)}" font-size="${span>.55?12:10.5}" fill="${l.color}" text-anchor="middle">${focusGoal()?.layer===l.id?'★ ':''}${score??'–'} / ${l.target||8}${ng&&span>.8?` · ${ng} goal${ng===1?'':'s'}`:''}</text></g>`;
       g+=`</g>`;out+=g;return}
     /* selected area keeps its size: its goals are listed inside the wedge */
     if(score)g+=`<path ${A({l:l.id})} class="mk" d="${sector(R0,rs,a0,a1)}" fill="url(#rf${i})" stroke="${l.color}" stroke-opacity=".6" pointer-events="none"/>`;
@@ -1141,7 +1189,7 @@ function lifeMap(){const ls=layers(),gs=goals(),cx=380,cy=380,R0=64,R=268,N=Math
     const items=[...rgs.map(g=>({kind:'goal',g})),...loose.map(h=>({kind:'habit',h}))],MAXI=4,shown=items.slice(0,MAXI),more=items.length-shown.length;
     const span=a1-a0,rc=R0+(R-R0)*.6,[cx2,cy2]=P(rc,am),chord=Math.max(90,Math.min(230,2*rc*Math.sin(span/2)*.8)),fs=shown.length>3?14:15,cw=fs*.55;
     const blocks=shown.map(it=>{let name,sub,attrs,label,over=false;
-      if(it.kind==='goal'){const gsc=goalScore(it.g).score;name=it.g.name;sub=`${gsc??'–'} / 10`;attrs=A({l:l.id,g:it.g.id});label=`data-sel="goal" aria-label="${esc(name)}, score ${gsc??'none'}"`}
+      if(it.kind==='goal'){const gsc=goalScore(it.g).score;name=(focusGoal()?.id===it.g.id?'★ ':'')+it.g.name;sub=`${gsc??'–'} / 10`;attrs=A({l:l.id,g:it.g.id});label=`data-sel="goal" aria-label="${esc(name)}, score ${gsc??'none'}"`}
       else{const h=it.h,cnt=countWeek(S.week,h.id),lim=h.kind==='limit';over=lim&&cnt>h.target;name=h.name;sub=`${cnt} / ${lim?'≤':''}${h.target} this week`;attrs=A({l:l.id,g:h.g,h:h.id});label=`data-sel="habit" aria-label="${esc(name)}, ${cnt} of ${h.target} this week"`}
       const lines=wrapText(name,Math.max(6,Math.floor(chord/cw))).slice(0,2);return{lines,sub,attrs,label,over,h:lines.length*fs*1.15+15}});
     const head=17,gapB=9,tot=head+blocks.reduce((t,b)=>t+b.h+gapB,0)+(more?16:0)-gapB;let yy=cy2-tot/2;
@@ -1201,15 +1249,59 @@ function removeGoal(gid){const g=goalOf(gid);if(g&&(g.habits||[]).length){let gs
 Object.entries(S.todos).forEach(([id,t])=>{if(t.goal===gid){const n={...t};delete n.goal;delete n.milestone;putDoc('todos',id,n)}});saveGoals(goals().filter(g=>g.id!==gid))}
 document.querySelector('.mapw').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!e.target.closest('#gviz')){mapAct(b);return}
   const t=e.target.closest('[data-tsel]');if(t){mapSel={type:t.dataset.tsel,l:t.dataset.l,g:t.dataset.g};mapInfo(mapSel);$('gstat').scrollIntoView({behavior:'smooth',block:'start'})}});
+/* ---------- focus: one starred goal per week, a daily habit pulled from it ---------- */
+const fwk=()=>key(S.week||monday(today()));
+function focusOf(wk=fwk()){return(S.settings.focus||{})[wk]||{}}
+function focusGoal(wk=fwk()){const f=focusOf(wk);return f.goal?goals().find(g=>g.id===f.goal)||null:null}
+function setFocus(patch,wk=fwk()){const all={...(S.settings.focus||{})},cur={...(all[wk]||{}),...patch};for(const x in cur)if(cur[x]==null||cur[x]==='')delete cur[x];
+  if(Object.keys(cur).length)all[wk]=cur;else delete all[wk];putDoc('settings','main',{focus:all})}
+function goalProg(g,wk=S.week){const hs=(g.habits||[]).map(id=>S.habits[id]&&{id,...S.habits[id]}).filter(h=>h&&h.kind!=='limit');
+  return{got:hs.reduce((t,h)=>t+Math.min(h.target,countWeek(wk,h.id)),0),need:hs.reduce((t,h)=>t+h.target,0)}}
+function dayFocus(k){const d=S.days[k]||{};if(d.focusH&&S.habits[d.focusH])return{h:d.focusH,auto:false};const p=priorities(k,1)[0];if(p)return{h:p.h.id,auto:true};const g=focusGoal(key(monday(parse(k))));if(!g)return null;
+  const wk=monday(parse(k)),c=(g.habits||[]).filter(id=>S.habits[id]&&S.habits[id].kind!=='limit').map(id=>({id,need:S.habits[id].target-countWeek(wk,id)}));if(!c.length)return null;
+  c.sort((a,b)=>b.need-a.need);return{h:c[0].id,auto:true}}
+/* today's priorities: build habits still short of their weekly target.
+   Reachable ones first, tightest first (ticks needed ÷ days left, today included: 1 of 1 = must do today).
+   A target that can no longer be hit still makes the list, right after, so it isn't dropped. Habits under the week's focus goal get a nudge. */
+function priorities(k,n=3){const day=parse(k),wk=monday(day),left=7-((day.getDay()+6)%7),fg=focusGoal(key(wk)),d=S.days[k]||{};
+  /* ranked as of the start of the day, so ticking one doesn't reshuffle the list */
+  const out=list().filter(h=>h.kind!=='limit').map(h=>{const did=done(k,h.id),c=countWeek(wk,h.id)-(did?1:0),need=h.target-c;
+      return{h,c,need,did,left,score:(need<=left?1+need/left:.9)+(fg&&(fg.habits||[]).includes(h.id)?.25:0)+(d.focusH===h.id?100:0)}})
+    .filter(x=>x.need>0||d.focusH===x.h.id).sort((a,b)=>b.score-a.score);
+  return out.slice(0,n).map(x=>({...x,why:x.did?'done today':x.need>x.left?`${x.need} to go, ${x.left} day${x.left===1?'':'s'} left – still worth it`:x.need===x.left?`needs every day left to hit ${x.h.target}×`:x.need===1?`1 more hits ${x.h.target}× this week`:`${x.need} more for ${x.h.target}×`}))}
+const isFocusH=id=>{const g=focusGoal();return!!g&&(g.habits||[]).includes(id)};
+function focusCard(){const box=$('focus');if(!box)return;if(box.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+  const f=focusOf(),g=focusGoal(),k=S.sel||key(today()),tk=key(today()),d=S.days[k]||{},df=dayFocus(k),keys=weekKeys(S.week),ls=layers();
+  const wl=`${parse(keys[0]).getDate()} ${MON[parse(keys[0]).getMonth()]} – ${parse(keys[6]).getDate()} ${MON[parse(keys[6]).getMonth()]}`;
+  const opts=ls.map(l=>{const rg=realGoals(l.id);return rg.length?`<optgroup label="${esc(l.name)}">${rg.map(x=>`<option value="${esc(x.id)}" ${g&&g.id===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</optgroup>`:''}).join('');
+  const l=g&&ls.find(x=>x.id===g.layer),p=g?goalProg(g):null,hsAll=list().filter(h=>h.kind!=='limit');
+  const dh=df&&S.habits[df.h],don=dh&&done(k,df.h),pr=priorities(k,3);
+  box.style.setProperty('--c',l?.color||'#e9cfa0');
+  box.innerHTML=`<div class="fwk"><span class="fstar ${g?'on':''}" aria-hidden="true">★</span><div class="fmain">
+      <div class="lbl">This week's focus · ${wl}</div>
+      <select class="fsel" data-fgoal aria-label="This week's focus goal"><option value="">${opts?'Pick a goal to focus on…':'Add a goal first'}</option>${opts}</select>
+      ${g?`<div class="fmeta"><span class="fdot"></span>${esc(l?.name||'')}${p.need?` · <b class="num">${p.got}/${p.need}</b> this week<span class="fbar"><i style="width:${Math.round(100*p.got/p.need)}%"></i></span>`:' · no habits yet'}</div>`:''}
+      <input class="fnote" data-fwnote value="${esc(f.note||'')}" maxlength="80" placeholder="A word for the week (optional)" aria-label="Note for the week"></div></div>
+    <div class="fday"><div class="lbl">${k===tk?'Today':DAYL[(parse(k).getDay()+6)%7]}'s priorities</div>
+      <ol class="prio">${pr.length?pr.map((x,i)=>`<li class="${x.did?'did':''}"><button class="fck ${x.did?'on':''}" data-pk="${esc(x.h.id)}" aria-pressed="${x.did}" aria-label="${x.did?'Undo':'Log'} ${esc(x.h.name)}">${x.did?'✓':i+1}</button>
+          <span class="pn"><b>${esc(x.h.name)}</b><small>${d.focusH===x.h.id?'pinned · ':''}${esc(x.why)}</small></span></li>`).join(''):`<li class="none">Every weekly target is on track. Nice.</li>`}</ol>
+      <label class="fpin">Pin a different #1<select data-fh aria-label="Pin a habit as today's #1"><option value="">Auto</option>${hsAll.map(h=>`<option value="${esc(h.id)}" ${d.focusH===h.id?'selected':''}>${esc(h.name)}</option>`).join('')}</select></label>
+      <input class="fnote" data-fdnote value="${esc(d.fnote||'')}" maxlength="100" placeholder="Intention for the day (optional)" aria-label="Intention for the day"></div>`}
+/* trend: last 8 weeks vs target; tap for 12 */
+function trendBars(h,n=8){const lim=h.kind==='limit';return Array.from({length:n},(_,i)=>{const w=add(S.week,-7*(n-1-i)),c=countWeek(w,h.id),pre=h.created&&w<monday(parse(h.created));
+  const hit=lim?c<=h.target:c>=h.target,ht=pre?2:Math.max(3,Math.round(22*Math.min(1,c/Math.max(h.target,1))));
+  return`<i class="${pre?'pre':hit?'hit':lim?'over':''}" style="height:${ht}px" title="Week of ${dshort(key(w))}: ${pre?'not started':c+(lim?' (max '+h.target+')':' of '+h.target)}"></i>`}).join('')}
+function prioRank(id){const r=priorities(S.sel||key(today()),3),i=r.findIndex(x=>x.h.id===id);return i<0||r[i].did?0:i+1}
 function hchip(h){const lim=h.kind==='limit',arm=S.hDel===h.id,n=countWeek(S.week,h.id);
   const dk=S.sel||key(today()),on=done(dk,h.id);
-  return`<div class="hrow ${arm?'arm':''} ${lim?'lim':''} ${on?'did':''}" data-hid="${esc(h.id)}"><span class="grip" aria-hidden="true" title="Drag to another goal">⋮⋮</span><button class="hck ${on?'on':''}" data-hk2 aria-pressed="${on}" aria-label="${on?'Undo':'Log'} ${esc(h.name)}">${on?'✓':''}</button>
+  return`<div class="hrow ${arm?'arm':''} ${lim?'lim':''} ${on?'did':''} ${isFocusH(h.id)?'fz':''}" data-hid="${esc(h.id)}"><span class="grip" aria-hidden="true" title="Drag to another goal">⋮⋮</span>${(r=>r?`<span class="prk" title="Today's #${r}">#${r}</span>`:'')(prioRank(h.id))}<button class="hck ${on?'on':''}" data-hk2 aria-pressed="${on}" aria-label="${on?'Undo':'Log'} ${esc(h.name)}">${on?'✓':''}</button>
     <input value="${esc(h.name)}" data-hname2 aria-label="Rename ${esc(h.name)}">
     ${arm?`<span class="hconf">Delete? History stays.</span><button class="ay" data-hyes>Delete</button><button class="an" data-hno>Cancel</button>`:`
     <span class="tpips" role="radiogroup" aria-label="Times per week">${[1,2,3,4,5,6,7].map(x=>`<button class="${x<=h.target?'on':''}" data-hset="${x}" role="radio" aria-checked="${x===h.target}" aria-label="${x} per week" title="${lim?'At most':'At least'} ${x}× a week"></button>`).join('')}<b class="num">${lim?'≤':''}${h.target}×</b></span>
     <span class="kseg" role="group" aria-label="Type"><button class="${lim?'':'on'}" data-hk="build">Build</button><button class="${lim?'on':''}" data-hk="limit">Limit</button></span>
     <button class="ax" data-hdel aria-label="Delete ${esc(h.name)}" title="Delete">×</button>`}
-    <span class="hwk num" title="This week">${n} this wk</span></div>`}
+    <span class="hwk num" title="This week">${n} this wk</span>
+    <button class="htr" data-htr aria-expanded="${S.hHist===h.id}" aria-label="${esc(h.name)}: last 8 weeks. Tap for 12-week history">${trendBars(h)}</button></div>${S.hHist===h.id?`<div class="hhist"><span>12 weeks</span><div class="htr big">${trendBars(h,12)}</div><small>${(()=>{const ws=Array.from({length:12},(_,i)=>add(S.week,-7*i)).filter(w=>!(h.created&&w<monday(parse(h.created)))),hits=ws.filter(w=>{const c=countWeek(w,h.id);return lim?c<=h.target:c>=h.target}).length;return`${hits} of ${ws.length} weeks on target`})()}</small></div>`:''}`}
 function tpill(h,k){const on=done(k,h.id),lim=h.kind==='limit';return`<button class="tp ${on?'on':''} ${lim?'lim':''}" data-k="${k}" data-h="${esc(h.id)}" aria-pressed="${on}">${esc(h.name)}${lim?' ≤'+h.target:''}</button>`}
 function mapInfo(sel){const box=$('gstat'),el={style:box.style,set innerHTML(h){if(box._h!==h){box.innerHTML=h;box._h=h}}},tk=key(today()),k=S.sel||tk,kd=parse(k),dd=S.days[k]||{},st=S.settings,hs=list(),keys=weekKeys(S.week);
   const daysel=`<div class="dchs">${keys.map((x,i)=>`<button class="dch ${x===k?'sel':''} ${hs.some(h=>done(x,h.id))?'has':''}" data-sel="${x}" ${x>tk?'disabled':''} aria-label="Log ${DAYL[i]}">${DAY[i][0]}</button>`).join('')}<small>tap a day to back-fill</small></div>`;
@@ -1219,15 +1311,15 @@ function mapInfo(sel){const box=$('gstat'),el={style:box.style,set innerHTML(h){
     if(!hs.length){el.innerHTML=`<div><h2>No habits yet</h2><p class="mute">Add the daily habits you want to track.</p><button class="btn pri" data-mapnewhabit>Add a habit</button></div>`;return}
     const b=hs.filter(h=>h.kind!=='limit'),hT=b.filter(h=>done(k,h.id)).length,lsc=layers().map(x=>layerScore(x).score).filter(x=>x!=null),all=avg(lsc);
     const E=true,seen=new Set();let grp='';
-    if(E&&S.hOpen===undefined)S.hOpen=(mapSel?.l)||layers().find(l=>goals().some(g=>g.layer===l.id&&(g.habits||[]).length))?.id||'';
+    if(E&&S.hOpen===undefined)S.hOpen=(mapSel?.l)||focusGoal()?.layer||layers().find(l=>goals().some(g=>g.layer===l.id&&(g.habits||[]).length))?.id||'';
     const edGroup=(lid,col,area,arr)=>{const open=S.hOpen===lid;
       return`<div class="dg ed ${open?'open':''}" style="--c:${col}" data-dropl="${esc(lid)}">
         <button class="egh" data-hopen="${esc(lid)}" aria-expanded="${open}"><span class="tgo2"><b>${esc(area)}</b></span>
           <span class="eprev">${(()=>{const n=lid?realGoals(lid).length:0;return open?[n?`${n} goal${n===1?'':'s'}`:'',`${arr.length} habit${arr.length===1?'':'s'}`].filter(Boolean).join(' · '):(arr.map(h=>(done(k,h.id)?'✓ ':'')+esc(h.name)).join(' · ')||'No habits yet')})()}</span><i class="chev">›</i></button>
         ${open?edBody(lid,arr):''}</div>`};
     /* inside an area: its goals, each with its own habits, then any loose habits */
-    const edBody=(lid,arr)=>{if(!lid)return chips(arr,'');const rg=realGoals(lid),inG=new Set(rg.flatMap(g=>g.habits||[])),loose=arr.filter(h=>!inG.has(h.id));
-      return`${rg.map(g=>{const gh=(g.habits||[]).map(id=>hs.find(h=>h.id===id)).filter(Boolean);return`<div class="egoal" data-dropg="${esc(g.id)}"><div class="egt"><b>${esc(g.name)}</b><span>${gh.length} habit${gh.length===1?'':'s'}</span></div>
+    const edBody=(lid,arr)=>{if(!lid)return chips(arr,'');const fg=focusGoal(),rg=realGoals(lid).sort((a,b)=>(b.id===fg?.id)-(a.id===fg?.id)),inG=new Set(rg.flatMap(g=>g.habits||[])),loose=arr.filter(h=>!inG.has(h.id));
+      return`${rg.map(g=>{const gh=(g.habits||[]).map(id=>hs.find(h=>h.id===id)).filter(Boolean);return`<div class="egoal ${fg?.id===g.id?'fz':''}" data-dropg="${esc(g.id)}"><div class="egt"><b>${fg?.id===g.id?'<span class="fst">★</span> ':''}${esc(g.name)}</b><span>${gh.length} habit${gh.length===1?'':'s'}</span></div>
         <div class="hed">${gh.map(hchip).join('')}<label class="hnew"><span>+</span><input class="hadd" data-hadd="${esc(g.id)}" placeholder="New habit for ${esc(g.name)} – press Enter" aria-label="Add a habit to ${esc(g.name)}"></label></div></div>`}).join('')}
         ${rg.length?`<div class="egoal loose"><div class="egt"><b>${loose.length?'Other habits':'Habits not under a goal'}</b><span>${loose.length||''}</span></div>${chips(loose,lid)}</div>`:chips(loose,lid)}
         <label class="hnew gnewrow"><span>◇</span><input class="hadd" data-gaddname="${esc(lid)}" placeholder="New goal – press Enter" aria-label="Add a goal"></label>`};
@@ -1250,9 +1342,9 @@ function mapInfo(sel){const box=$('gstat'),el={style:box.style,set innerHTML(h){
     const other=hobj([...new Set(lg.filter(isAuto).flatMap(g=>g.habits||[]))].filter(id=>!rg.some(g=>(g.habits||[]).includes(id))));
     const block=g=>{const open=S.gOpen===g.id,ms=g.milestones||[],ts=goalTasks(g),op=ts.filter(t=>!t.done).sort((a,b)=>(a.due||'9999')<(b.due||'9999')?-1:1),gh=hobj(g.habits||[]),gs=goalScore(g).score;
       const meta=[`${gh.length} habit${gh.length===1?'':'s'}`,ms.length?`${ms.filter(m=>m.done).length}/${ms.length} milestones`:'',op.length?`${op.length} to-do${op.length===1?'':'s'}`:''].filter(Boolean).join(' · ');
-      if(!open)return`<button class="acard gbc" data-gid="${esc(g.id)}" data-gtog aria-expanded="false"><span class="gbct"><b>${esc(g.name)}</b><small>${meta}</small></span><span class="aprev">${gh.map(h=>esc(h.name)).join(' · ')||'No habits yet'}</span><span class="gbs num">${gs??'–'}</span><i class="chev">›</i></button>`;
+      if(!open)return`<button class="acard gbc" data-gid="${esc(g.id)}" data-gtog aria-expanded="false"><span class="gbct"><b>${esc(g.name)}</b><small>${meta}</small></span><span class="gstar ${focusGoal()?.id===g.id?'on':''}" data-gstar="${esc(g.id)}" role="button" tabindex="0" title="${focusGoal()?.id===g.id?'This week\'s focus – tap to clear':'Make this week\'s focus'}" aria-label="Make ${esc(g.name)} this week's focus">★</span><span class="aprev">${gh.map(h=>esc(h.name)).join(' · ')||'No habits yet'}</span><span class="gbs num">${gs??'–'}</span><i class="chev">›</i></button>`;
       return`<div class="acard open" data-gid="${esc(g.id)}">
-        <div class="gbh"><input class="gbn" data-gin="name" value="${esc(g.name)}" aria-label="Goal name"><span class="gbs num">${gs??'–'}</span><button class="chevb" data-gtog aria-label="Collapse"><i class="chev">›</i></button></div>
+        <div class="gbh"><input class="gbn" data-gin="name" value="${esc(g.name)}" aria-label="Goal name"><span class="gstar ${focusGoal()?.id===g.id?'on':''}" data-gstar="${esc(g.id)}" role="button" tabindex="0" title="${focusGoal()?.id===g.id?'This week\'s focus – tap to clear':'Make this week\'s focus'}" aria-label="Make ${esc(g.name)} this week's focus">★</span><span class="gbs num">${gs??'–'}</span><button class="chevb" data-gtog aria-label="Collapse"><i class="chev">›</i></button></div>
         <input class="mi-win sf" data-gin="why" value="${esc(g.why||'')}" placeholder="What does success look like?" aria-label="What success looks like">
         <div class="gsub">Habits <span>${dlbl}</span></div>
         <div class="mi-l">${gh.map(h=>hrow(h,g.id)).join('')}</div>
@@ -1311,6 +1403,16 @@ $('gviz').addEventListener('click',e=>{clearTimeout(hoverT);hoverSel=null;const 
   if(s2&&s2.type!=='layer'){const rg=realGoals(s2.l),hg=s2.h?rg.find(g=>(g.habits||[]).includes(s2.h)):rg.find(g=>g.id===s2.g);S.gOpen=hg?.id;s2={type:'layer',l:s2.l}}
   if(!s2||same(s2,mapSel)){mapSel=null;mapFocus(null);mapInfo(null);return}mapSel=s2;mapFocus(s2);mapInfo(s2)});
 $('gviz').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;let s2=selOf(e.target);if(!s2)return;e.preventDefault();if(s2.type!=='layer'){const hg=realGoals(s2.l).find(g=>(g.habits||[]).includes(s2.h));S.gOpen=hg?.id;s2={type:'layer',l:s2.l}}mapSel=same(s2,mapSel)?null:s2;mapFocus(mapSel);mapInfo(mapSel)});
+$('gstat').addEventListener('click',e=>{const st=e.target.closest('[data-gstar]');if(st){e.stopPropagation();e.preventDefault();const id=st.dataset.gstar;setFocus({goal:focusGoal()?.id===id?null:id});flash(focusGoal()?.id===id?'Focus set for this week':'Focus cleared');render();brief();return}
+  const tr=e.target.closest('[data-htr]');if(tr){e.stopPropagation();const id=tr.closest('[data-hid]')?.dataset.hid;S.hHist=S.hHist===id?null:id;mapInfo(mapSel);return}},true);
+$('gstat').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-gstar]')){e.preventDefault();e.target.click()}});
+$('focus').addEventListener('change',e=>{const t=e.target,k=S.sel||key(today());
+  if(t.matches('[data-fgoal]')){setFocus({goal:t.value||null});flash(t.value?'Focus set for this week':'Focus cleared');render();brief();return}
+  if(t.matches('[data-fwnote]')){setFocus({note:t.value.trim()||null});flash('Saved');return}
+  if(t.matches('[data-fh]')){setDay(k,{focusH:t.value||null});focusCard();return}
+  if(t.matches('[data-fdnote]')){setDay(k,{fnote:t.value.trim()||null});flash('Saved')}});
+$('focus').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.fnote'))e.target.blur()});
+$('focus').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;toggle(S.sel||key(today()),b.dataset.pk)});
 $('gstat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,cur=mapSel;
   if(d.mapl){S.gOpen=undefined;mapSel={type:'layer',l:d.mapl};mapFocus(mapSel);mapInfo(mapSel);return}
   if(d.mapgo){mapSel={type:'goal',l:d.l||cur?.l||goalOf(d.mapgo)?.layer,g:d.mapgo};mapFocus(mapSel);mapInfo(mapSel);return}
