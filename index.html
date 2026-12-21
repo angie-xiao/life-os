@@ -650,31 +650,52 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 </div></div>
 
 <style id="glass">
+/* board formatting */
+.kb{grid-auto-columns:minmax(260px,300px)!important;gap:14px!important}
+.kc{display:grid!important;grid-template-columns:20px minmax(0,1fr)!important;column-gap:10px!important;row-gap:5px!important;align-items:start;padding:12px 12px 12px 12px!important;border-radius:14px}
+.kc>*:not(.ck):not(.kpri){grid-column:2;min-width:0}
+.kc .ck{grid-column:1;grid-row:1;margin-top:1px}
+.kc .tt{font-size:14px!important;font-weight:600!important;line-height:1.35;padding-right:22px;word-break:break-word}
+.kc .nt{font-size:12.5px!important;line-height:1.45;margin-top:0!important}
+.kc .due,.kc .gch{margin-top:2px}
+.kh{gap:8px;margin:2px 2px 12px!important;justify-content:flex-start!important}
+.kh b{display:none}
+.kdot{flex:none;width:10px;height:10px;border-radius:50%;border:0;padding:0;background:var(--c);box-shadow:0 0 10px var(--c);cursor:pointer;transition:transform .2s}.kdot:hover{transform:scale(1.35)}
+.khn{flex:1;min-width:0;background:transparent;border:1px solid transparent;border-radius:8px;color:var(--ink);font:inherit;font-size:14px;font-weight:650;padding:3px 6px;margin-left:-4px;cursor:text;transition:border-color .2s,background .2s}
+.khn:hover{border-color:var(--line)}.khn:focus{outline:none;border-color:color-mix(in srgb,var(--c) 60%,transparent);background:rgba(255,255,255,.05)}
+.ktd{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--c)}
+.kcol.tdy .kh b::after{content:none}
+.kh small{margin-left:auto}
+.kdel{background:transparent;border:0;color:var(--dim);font:inherit;font-size:15px;line-height:1;padding:2px 4px;border-radius:6px;cursor:pointer;opacity:0;transition:opacity .2s}
+.kcol:hover .kdel{opacity:1}.kdel:hover{color:var(--ink);background:rgba(255,255,255,.08)}
+.kdel.arm{opacity:1;font-size:11.5px;font-weight:700;color:#1b232c;background:#e9cfa0;padding:3px 8px}
+.kaddcol{align-self:start;min-height:56px;border:1px dashed var(--line2);border-radius:20px;background:transparent;color:var(--mute);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;padding:16px;transition:color .2s,border-color .2s,background .2s}
+.kaddcol:hover{color:var(--ink);border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.04)}
 .ttbl{margin-top:8px}
 .tfbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
 .tfbar input[type=search]{flex:1 1 220px;max-width:340px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;color:var(--ink);font:inherit;font-size:13.5px;padding:7px 14px}
 .tfbar input[type=search]:focus{outline:none;border-color:var(--line2)}
-.tfbar select,.tt select,.tt input[type=date]{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;color:var(--ink);font:inherit;font-size:12.5px;padding:6px 10px;cursor:pointer}
-.tfbar select option,.tt select option{background:#26313c;color:#fff7e6}
+.tfbar select,.tdt select,.tdt input[type=date]{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;color:var(--ink);font:inherit;font-size:12.5px;padding:6px 10px;cursor:pointer}
+.tfbar select option,.tdt select option{background:#26313c;color:#fff7e6}
 .tfn{font-size:12.5px;color:var(--mute);margin-left:auto}
 .ttwrap{overflow-x:auto;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-.tt{width:100%;border-collapse:collapse;font-size:13.5px;min-width:760px}
-.tt th{position:sticky;top:0;text-align:left;font-size:10.5px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:var(--dim);padding:12px 12px;border-bottom:1px solid var(--line);white-space:nowrap;user-select:none}
-.tt th[data-tsort]{cursor:pointer}.tt th[data-tsort]:hover,.tt th.srt{color:var(--ink)}.tt th i{font-style:normal;margin-left:4px;color:#e9cfa0}
-.tt td{padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle}
-.tt tbody tr{transition:background .15s}.tt tbody tr:hover{background:rgba(255,255,255,.04)}
-.tt tr.p-high td.ti{box-shadow:inset 3px 0 0 #e9cfa0}
-.tt td.ck,.tt th.ck{width:36px;padding-right:0}
+.tdt{width:100%;border-collapse:collapse;font-size:13.5px;min-width:760px}
+.tdt th{position:sticky;top:0;text-align:left;font-size:10.5px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:var(--dim);padding:12px 12px;border-bottom:1px solid var(--line);white-space:nowrap;user-select:none}
+.tdt th[data-tsort]{cursor:pointer}.tdt th[data-tsort]:hover,.tdt th.srt{color:var(--ink)}.tdt th i{font-style:normal;margin-left:4px;color:#e9cfa0}
+.tdt td{padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle}
+.tdt tbody tr{transition:background .15s}.tdt tbody tr:hover{background:rgba(255,255,255,.04)}
+.tdt tr.p-high td.ti{box-shadow:inset 3px 0 0 #e9cfa0}
+.tdt td.ck,.tdt th.ck{width:36px;padding-right:0}
 .tck2{width:20px;height:20px;border-radius:6px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#1b232c;font-size:11px;font-weight:800;cursor:pointer;padding:0}
 .tck2.on{background:#a8b58a;border-color:#a8b58a}
-.tt tr.done .tlink{text-decoration:line-through;color:var(--mute)}
+.tdt tr.done .tlink{text-decoration:line-through;color:var(--mute)}
 .tlink{background:none;border:0;padding:0;color:var(--ink);font:inherit;font-weight:550;text-align:left;cursor:pointer}.tlink:hover{text-decoration:underline;text-decoration-color:rgba(255,255,255,.3)}
-.tt td.ti small{display:block;font-size:12px;color:var(--mute);max-width:420px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tdt td.ti small{display:block;font-size:12px;color:var(--mute);max-width:420px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tpri{background:transparent;border:1px solid var(--line);border-radius:999px;color:var(--mute);font:inherit;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:3px 10px;cursor:pointer}
 .tpri.p-high{background:#e9cfa0;border-color:#e9cfa0;color:#1b232c}.tpri.p-low{opacity:.6}
-.tt input[type=date].late{border-color:rgba(217,134,143,.6);color:#f0b4bb}
-.tt .dim{color:var(--dim)}.tt .empty{text-align:center;color:var(--mute);padding:28px}
-.tt .gch{font-size:11.5px}
+.tdt input[type=date].late{border-color:rgba(217,134,143,.6);color:#f0b4bb}
+.tdt .dim{color:var(--dim)}.tdt .empty{text-align:center;color:var(--mute);padding:28px}
+.tdt .gch{font-size:11.5px}
 .aadd2{display:block;width:100%;margin-top:8px;padding:12px;border-radius:14px;border:1px dashed var(--line2);background:transparent;color:var(--mute);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:color .2s,border-color .2s,background .2s}
 .aadd2:hover{color:var(--ink);border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.04)}
 /* ---- priority board v2 ---- */
@@ -1969,13 +1990,17 @@ function moodOf(x){const m=num(x.mood);if(m!=null&&m>=1&&m<=5)return Math.round(
   return v<=-.6?1:v<-.2?2:v<=.2?3:v<.6?4:5}
 
 /* ---------- to-do board ---------- */
-const TCOLS=[['mon','Monday','#d9868f'],['tue','Tuesday','#a9b7c6'],['wed','Wednesday','#a8b58a'],['thu','Thursday','#a9b7c6'],['fri','Friday','#e9cfa0'],['standing','Standing','#b9b0b5'],['follow','Follow-Up','#e2b48f']];
+const TCOLS0=[['mon','Monday','#d9868f'],['tue','Tuesday','#a9b7c6'],['wed','Wednesday','#a8b58a'],['thu','Thursday','#a9b7c6'],['fri','Friday','#e9cfa0'],['standing','Standing','#b9b0b5'],['follow','Follow-Up','#e2b48f']];
+/* board columns: rename, recolour, add and remove on the page. Day columns keep their ids (mon…fri) so "today" and priorities still work; custom ones behave like Standing. */
+const tcols=()=>Array.isArray(S.settings.tcols)&&S.settings.tcols.length?S.settings.tcols:TCOLS0;
+const saveCols=c=>{putDoc('settings','main',{tcols:c});todo()};
+const FIXED=['mon','tue','wed','thu','fri','standing'];
 const TAREAS=[['personal','Personal'],['work','Work'],['job','Job search']];
 S.area=(()=>{try{return localStorage.getItem('lifeos-area')||'personal'}catch(e){return'personal'}})();
 const tdyCol=()=>['sun','mon','tue','wed','thu','fri','sat'][new Date().getDay()];
 /* ---------- to-do table: sort by any column, filter by day / priority / due / status, edit inline ---------- */
 function todoTable(){const F=S.tf||(S.tf={q:'',col:'',pri:'',due:'',st:'open',sort:'pri',dir:1}),tk=key(today()),wk=key(add(monday(today()),6));
-  const PR={high:0,'':1,undefined:1,low:2},CI=Object.fromEntries(TCOLS.map(([c],i)=>[c,i])),CL=Object.fromEntries(TCOLS.map(([c,l])=>[c,l]));
+  const PR={high:0,'':1,undefined:1,low:2},CI=Object.fromEntries(tcols().map(([c],i)=>[c,i])),CL=Object.fromEntries(tcols().map(([c,l])=>[c,l]));
   let rows=Object.entries(S.todos).map(([id,t])=>({id,...t})).filter(t=>(t.area||'personal')===S.area)
     .filter(t=>F.st==='all'||(F.st==='done'?t.done:!t.done))
     .filter(t=>!F.q||(t.title+' '+(t.notes||'')).toLowerCase().includes(F.q.toLowerCase()))
@@ -1986,15 +2011,15 @@ function todoTable(){const F=S.tf||(S.tf={q:'',col:'',pri:'',due:'',st:'open',so
   const th=(k,l)=>`<th class="${F.sort===k?'srt':''}" ${val[k]?`data-tsort="${k}" aria-sort="${F.sort===k?(F.dir>0?'ascending':'descending'):'none'}"`:''}>${l}${F.sort===k?`<i>${F.dir>0?'↑':'↓'}</i>`:''}</th>`;
   const sel=(k,opts)=>`<select data-tfil="${k}" aria-label="Filter ${k}">${opts.map(([v,l])=>`<option value="${v}" ${F[k]===v?'selected':''}>${l}</option>`).join('')}</select>`;
   $('ttbl').innerHTML=`<div class="tfbar"><input type="search" data-tfil="q" value="${esc(F.q)}" placeholder="Search tasks…" aria-label="Search">
-      ${sel('col',[['','Any day'],...TCOLS.map(([c,l])=>[c,l])])}${sel('pri',[['','Any priority'],['high','High'],['normal','Normal'],['low','Low']])}
+      ${sel('col',[['','Any day'],...tcols().map(([c,l])=>[c,l])])}${sel('pri',[['','Any priority'],['high','High'],['normal','Normal'],['low','Low']])}
       ${sel('due',[['','Any due date'],['overdue','Overdue'],['week','Due this week'],['none','No due date']])}${sel('st',[['open','Open'],['done','Done'],['all','All']])}
       <span class="tfn num">${rows.length} task${rows.length===1?'':'s'}</span>${F.q||F.col||F.pri||F.due||F.st!=='open'?'<button class="lnk" data-tfclear>Clear filters</button>':''}</div>
-    <div class="ttwrap"><table class="tt"><thead><tr><th class="ck"></th>${th('title','Task')}${th('pri','Priority')}${th('col','Day')}${th('due','Due')}${th('goal','Goal')}${th('created','Added')}</tr></thead>
+    <div class="ttwrap"><table class="tdt"><thead><tr><th class="ck"></th>${th('title','Task')}${th('pri','Priority')}${th('col','Day')}${th('due','Due')}${th('goal','Goal')}${th('created','Added')}</tr></thead>
       <tbody>${rows.map(t=>{const g=t.goal&&goalOf(t.goal),late=t.due&&t.due<tk&&!t.done;return`<tr class="${t.done?'done':''} ${t.pri?'p-'+t.pri:''}" data-id="${esc(t.id)}">
         <td class="ck"><button class="tck2 ${t.done?'on':''}" data-ttck aria-label="${t.done?'Mark not done':'Mark done'}">${t.done?'✓':''}</button></td>
         <td class="ti"><button class="tlink" data-topen>${esc(t.title)}</button>${t.notes?`<small>${esc(t.notes)}</small>`:''}</td>
         <td><button class="tpri ${t.pri?'p-'+t.pri:''}" data-tpri>${t.pri==='high'?'High':t.pri==='low'?'Low':'Normal'}</button></td>
-        <td><select data-tcol aria-label="Day">${TCOLS.map(([c,l])=>`<option value="${c}" ${(t.col||'standing')===c?'selected':''}>${l}</option>`).join('')}</select></td>
+        <td><select data-tcol aria-label="Day">${tcols().map(([c,l])=>`<option value="${c}" ${(t.col||'standing')===c?'selected':''}>${l}</option>`).join('')}</select></td>
         <td><input type="date" data-tdue value="${esc(t.due||'')}" class="${late?'late':''}" aria-label="Due date"></td>
         <td>${g?`<span class="gch" style="--gc:${layerOf(g).color}">${esc(g.name)}</span>`:'<span class="dim">–</span>'}</td>
         <td class="dim num">${t.created?dshort(t.created):'–'}</td></tr>`}).join('')||`<tr><td colspan="7" class="empty">No tasks match these filters.</td></tr>`}</tbody></table></div>`}
@@ -2005,16 +2030,16 @@ function todo(){
   $('ttabs').innerHTML=TAREAS.map(([a,l])=>`<button role="tab" class="${S.area===a?'on':''}" data-area="${a}" aria-selected="${S.area===a}">${l}<small>${all.filter(t=>(t.area||'personal')===a).length}</small></button>`).join('');
   const ts=all.filter(t=>(t.area||'personal')===S.area),late=ts.filter(t=>t.due&&t.due<key(today())).length;
   const doneWk=Object.values(S.todos).filter(t=>t.done&&t.doneAt>=key(monday(today()))).length;
-  $('tsub').textContent=`${ts.length} open${late?` · ${late} overdue`:''}${doneWk?` · ${doneWk} done this week`:''} · drag between days, tap to edit, tick the circle when done. ⌘K adds from anywhere.`;
+  $('tsub').textContent=`${ts.length} open${late?` · ${late} overdue`:''}${doneWk?` · ${doneWk} done this week`:''} · drag between columns, click a column name to rename it, tick the circle when done.`;
   const tv=S.tv||(()=>{try{return localStorage.getItem('lifeos-tv')||'board'}catch(e){return'board'}})();
   $('tview').querySelectorAll('[data-tv]').forEach(b=>{b.classList.toggle('on',b.dataset.tv===tv);b.setAttribute('aria-selected',b.dataset.tv===tv)});
   $('kb').hidden=tv==='table';$('ttbl').hidden=tv!=='table';if(tv==='table'){$('tsub').textContent=`${ts.length} open${late?` · ${late} overdue`:''} · click a column to sort, edit any cell in place.`;todoTable();return}
   const tc=tdyCol();
-  $('kb').innerHTML=TCOLS.map(([c,l,col])=>{
+  $('kb').innerHTML=tcols().map(([c,l,col])=>{
     const PR={high:0,undefined:1,'':1,low:2},cards=ts.filter(t=>(t.col||'standing')===c).sort((a,b)=>(PR[a.pri]-PR[b.pri])||((a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:(a.order??0)-(b.order??0)));
-    return`<div class="kcol ${c===tc?'tdy':''}" data-col="${c}" style="--c:${col}"><div class="kh"><b>${l}</b><small>${cards.length||''}</small></div>
+    return`<div class="kcol ${c===tc?'tdy':''}" data-col="${c}" style="--c:${col}"><div class="kh"><button class="kdot" data-kcolor="${c}" title="Change colour" aria-label="Change colour of ${esc(l)}"></button><input class="khn" data-kname="${c}" value="${esc(l)}" aria-label="Rename column ${esc(l)}" title="Click to rename">${c===tc?'<em class="ktd">Today</em>':''}<small>${cards.length||''}</small>${FIXED.includes(c)?'':`<button class="kdel" data-kdel="${c}" title="Remove column" aria-label="Remove ${esc(l)}">×</button>`}</div>
       ${cards.map(t=>`<div class="kc ${t.pri?'p-'+t.pri:''}" draggable="true" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.title)}"><button class="ck" data-done="${esc(t.id)}" aria-label="Mark done"></button><button class="kpri" data-pri="${esc(t.id)}" title="Priority: ${t.pri||'normal'} – tap to change" aria-label="Priority ${t.pri||'normal'}, tap to change">${t.pri==='high'?'High':t.pri==='low'?'Low':'·'}</button><span class="tt">${esc(t.title)}</span>${t.notes?`<span class="nt">${esc(t.notes)}</span>`:''}${goalChip(t)}${dueTag(t.due)}</div>`).join('')}
-      <button class="kadd" data-add="${c}">+ New</button></div>`}).join('')}
+      <button class="kadd" data-add="${c}">+ New</button></div>`}).join('')+`<button class="kaddcol" data-kaddcol>+ Add column</button>`}
 function addTask(col,title,area=S.area){title=title.trim();if(!title)return;putDoc('todos',uid(),{title,col,area,created:key(today()),order:Date.now()});if(route()==='todo')todo();brief()}
 function openAdd(col){const colEl=document.querySelector(`.kcol[data-col="${col}"]`);if(!colEl)return;const b=colEl.querySelector('.kadd');
   const ta=document.createElement('textarea');ta.className='kin';ta.placeholder='Type a task, Enter to save';ta.setAttribute('aria-label','New task');b.before(ta);b.hidden=true;ta.focus();let saved=false;
@@ -2025,7 +2050,7 @@ function fillGoalSel(gid,mid){$('t-goal').innerHTML='<option value="">None</opti
   const g=gid&&goalOf(gid);$('t-ms').innerHTML='<option value="">None</option>'+(g?(g.milestones||[]).map(m=>`<option value="${esc(m.id)}" ${m.id===mid?'selected':''}>${esc(m.title)}</option>`).join(''):'');$('t-ms').disabled=!g}
 let tEdit=null;
 function openTask(id){const t=S.todos[id];if(!t)return;tEdit=id;
-  $('t-col').innerHTML=TCOLS.map(([c,l])=>`<option value="${c}" ${(t.col||'standing')===c?'selected':''}>${l}</option>`).join('');
+  $('t-col').innerHTML=tcols().map(([c,l])=>`<option value="${c}" ${(t.col||'standing')===c?'selected':''}>${l}</option>`).join('');
   fillGoalSel(t.goal,t.milestone);$('t-title').value=t.title||'';$('t-area').value=t.area||'personal';$('t-due').value=t.due||'';$('t-notes').value=t.notes||'';$('t-pri').value=t.pri||'';
   $('t-del').textContent='Delete';$('t-del').classList.remove('arm');delete $('t-del').dataset.arm;$('tov').hidden=false;$('t-title').focus()}
 function saveTask(){if(!tEdit||!S.todos[tEdit])return;const t={...S.todos[tEdit]};const title=$('t-title').value.trim();if(title)t.title=title;
@@ -2040,8 +2065,16 @@ $('t-close').onclick=()=>{saveTask();closeTask()};
 $('t-done').onclick=()=>{saveTask();doneTask(tEdit);closeTask()};
 $('t-del').onclick=()=>{const b=$('t-del');if(!b.dataset.arm){b.dataset.arm=1;b.classList.add('arm');b.textContent='Tap again to delete';setTimeout(()=>{delete b.dataset.arm;b.classList.remove('arm');b.textContent='Delete'},3000);return}delDoc('todos',tEdit);closeTask();todo();brief();if(S.gEdit)drawEdit()};
 $('tov').addEventListener('click',e=>{if(e.target.id==='tov'){saveTask();closeTask()}});
-$('tnew').onclick=()=>{const tc=tdyCol();openAdd(TCOLS.some(([c])=>c===tc)?tc:'standing')};
-$('kb').addEventListener('click',e=>{const pb=e.target.closest('[data-pri]');if(pb){e.stopPropagation();const id=pb.dataset.pri,t=S.todos[id],nx={undefined:'high','':'high',high:'low',low:''}[t.pri];const n={...t};if(nx)n.pri=nx;else delete n.pri;putDoc('todos',id,n);todo();focusCard();return}
+$('tnew').onclick=()=>{const tc=tdyCol();openAdd(tcols().some(([c])=>c===tc)?tc:'standing')};
+$('kb').addEventListener('change',e=>{const el=e.target;if(!el.matches('[data-kname]'))return;const v=el.value.trim(),cs=tcols().map(x=>[...x]);const c=cs.find(x=>x[0]===el.dataset.kname);if(!c)return;if(!v){el.value=c[1];return}c[1]=v;saveCols(cs);flash('Column renamed')});
+$('kb').addEventListener('keydown',e=>{if(e.target.matches('[data-kname]')&&(e.key==='Enter'||e.key==='Escape')){e.preventDefault();if(e.key==='Escape')e.target.value=e.target.defaultValue;e.target.blur()}});
+$('kb').addEventListener('click',e=>{
+  const kc=e.target.closest('[data-kcolor]');if(kc){e.stopPropagation();const cs=tcols().map(x=>[...x]),c=cs.find(x=>x[0]===kc.dataset.kcolor),i=SWATCH.indexOf(c[2]);c[2]=SWATCH[(i+1)%SWATCH.length];saveCols(cs);return}
+  const kd=e.target.closest('[data-kdel]');if(kd){e.stopPropagation();const id=kd.dataset.kdel,n=Object.values(S.todos).filter(t=>t.col===id&&!t.done).length;
+    if(n&&kd.dataset.arm!=='1'){kd.dataset.arm='1';kd.textContent=`Move ${n} to Standing?`;kd.classList.add('arm');setTimeout(()=>{if(kd.isConnected){kd.dataset.arm='';kd.textContent='×';kd.classList.remove('arm')}},3500);return}
+    Object.entries(S.todos).forEach(([tid,t])=>{if(t.col===id)putDoc('todos',tid,{...t,col:'standing'})});saveCols(tcols().filter(x=>x[0]!==id));flash('Column removed');return}
+  if(e.target.closest('[data-kaddcol]')){const cs=tcols().map(x=>[...x]),id='c'+uid().slice(0,6);cs.push([id,'New column',SWATCH[cs.length%SWATCH.length]]);saveCols(cs);setTimeout(()=>{const i=document.querySelector(`[data-kname="${id}"]`);i?.focus();i?.select();i?.scrollIntoView({inline:'end',behavior:'smooth',block:'nearest'})},30);return}
+const pb=e.target.closest('[data-pri]');if(pb){e.stopPropagation();const id=pb.dataset.pri,t=S.todos[id],nx={undefined:'high','':'high',high:'low',low:''}[t.pri];const n={...t};if(nx)n.pri=nx;else delete n.pri;putDoc('todos',id,n);todo();focusCard();return}
   const d=e.target.closest('[data-done]');if(d){e.stopPropagation();d.textContent='✓';d.style.background='var(--c)';setTimeout(()=>doneTask(d.dataset.done),250);return}
   const a=e.target.closest('[data-add]');if(a){openAdd(a.dataset.add);return}const c=e.target.closest('.kc');if(c)openTask(c.dataset.id)});
 $('kb').addEventListener('keydown',e=>{const c=e.target.closest('.kc');if(c&&e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openTask(c.dataset.id)}});
@@ -2055,7 +2088,7 @@ $('ttbl').addEventListener('click',e=>{const F=S.tf;const so=e.target.closest('[
 $('ttbl').addEventListener('input',e=>{if(e.target.matches('[data-tfil="q"]')){S.tf.q=e.target.value;clearTimeout(S._tq);S._tq=setTimeout(()=>{todoTable();const i=$('ttbl').querySelector('[data-tfil="q"]');i.focus();i.setSelectionRange(i.value.length,i.value.length)},180)}});
 $('ttbl').addEventListener('change',e=>{const el=e.target;if(el.matches('select[data-tfil]')){S.tf[el.dataset.tfil]=el.value;todoTable();return}
   const tr=el.closest('tr[data-id]');if(!tr)return;const id=tr.dataset.id,t=S.todos[id];if(!t)return;
-  if(el.matches('[data-tcol]')){putDoc('todos',id,{...t,col:el.value,order:Date.now()});flash('Moved to '+TCOLS.find(c=>c[0]===el.value)[1]);focusCard()}
+  if(el.matches('[data-tcol]')){putDoc('todos',id,{...t,col:el.value,order:Date.now()});flash('Moved to '+tcols().find(c=>c[0]===el.value)[1]);focusCard()}
   if(el.matches('[data-tdue]')){const n={...t};if(el.value)n.due=el.value;else delete n.due;putDoc('todos',id,n);todoTable();brief();focusCard()}});
 $('ttabs').addEventListener('click',e=>{const b=e.target.closest('[data-area]');if(!b)return;S.area=b.dataset.area;try{localStorage.setItem('lifeos-area',S.area)}catch(x){}todo()});
 let dragId=null;
@@ -2089,14 +2122,14 @@ let qItems=[],qi=0;
 function qparse(q){let col=null,area=null;const words=q.split(/\s+/).filter(w=>{const l=w.toLowerCase();
     if(DAYW[l]){col=DAYW[l];return false}if(l==='today'){col=tdyCol();return false}if(l==='tomorrow'){col=['sun','mon','tue','wed','thu','fri','sat'][(new Date().getDay()+1)%7];return false}
     if(['#work','#personal','#job'].includes(l)){area=l.slice(1);return false}return true});
-  if(!col||!TCOLS.some(c=>c[0]===col))col=TCOLS.some(c=>c[0]===tdyCol())?tdyCol():'standing';return{title:words.join(' '),col,area:area||S.area}}
+  if(!col||!tcols().some(c=>c[0]===col))col=tcols().some(c=>c[0]===tdyCol())?tdyCol():'standing';return{title:words.join(' '),col,area:area||S.area}}
 function qbuild(){const q=$('qin').value.trim(),ql=q.toLowerCase(),tk=key(today()),items=[];
   list().forEach(h=>{if(!ql||h.name.toLowerCase().includes(ql.replace(/^log\s+/,''))){const d=done(tk,h.id);items.push({t:`${d?'Undo':'Log'} ${h.name} today`,s:'habit',run:()=>toggle(tk,h.id)})}});
   Object.entries(MET).forEach(([m,M])=>{if(ql&&M.label.toLowerCase().includes(ql))items.push({t:`Open ${M.label} details`,s:'health',run:()=>{location.hash='#habits';setTimeout(()=>openMet(m),60)}})});
   [['To-do','#todo'],['Routine','#habits']].forEach(([l,h])=>{if(!ql||l.toLowerCase().includes(ql))items.push({t:`Go to ${l}`,s:'page',run:()=>{location.hash=h}})});
   goals().forEach(g=>{if(ql&&g.name.toLowerCase().includes(ql))items.push({t:`Open goal: ${g.name}`,s:layerOf(g).name,run:()=>{location.hash='#goals/'+g.id}})});
   if(!ql||'sync phone'.includes(ql))items.push({t:'Sync phone data now',s:'health',run:syncPhone});
-  if(q){const p=qparse(q);if(p.title){const col=TCOLS.find(c=>c[0]===p.col)[1],ar=TAREAS.find(a=>a[0]===p.area)[1];
+  if(q){const p=qparse(q);if(p.title){const col=tcols().find(c=>c[0]===p.col)[1],ar=TAREAS.find(a=>a[0]===p.area)[1];
     items.unshift({t:`Add task “${p.title}”`,s:`${ar} · ${col}`,run:()=>addTask(p.col,p.title,p.area)})}}
   const hl=items.filter(x=>x.s==='habit');if(q&&hl.length&&hl.length<=2){items.splice(items.indexOf(hl[0]),1);items.unshift(hl[0])}
   qItems=items.slice(0,9);qi=0;qdraw()}
