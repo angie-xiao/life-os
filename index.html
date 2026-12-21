@@ -628,7 +628,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
     <label class="fl">Task<textarea id="t-title" style="min-height:60px"></textarea></label>
     <div class="r3">
       <label class="fl">Column<select id="t-col"></select></label>
-      <label class="fl">Board<select id="t-area"><option value="personal">Personal</option><option value="work">Work</option><option value="job">Job search</option></select></label>
+      <label class="fl">Board<select id="t-area"><option value="personal">Personal</option><option value="work">Work</option><option value="biz">Entrepreneurship</option><option value="job">Job search</option></select></label>
       <label class="fl">Due<input type="date" id="t-due"></label>
     </div>
     <div class="r3">
@@ -1694,10 +1694,10 @@ function focusCard(){S.sel=key(today());const box=$('focus');if(!box)return;if(b
   const g=focusGoal(),auto=focusIsAuto(),k=S.sel||key(today()),tk=key(today()),d=S.days[k]||{},ls=layers(),hsAll=list().filter(isBuild);
   const l=g&&ls.find(x=>x.id===g.layer),p=g?goalProg(g):null,open=S.pOpen??(()=>{try{return localStorage.getItem('lifeos-popen')!=='0'}catch(e){return true}})(),all=S.pAll;
   const skip=new Set(d.skip||[]);
-  let tab=S.pTab=S.pTab||(()=>{try{return localStorage.getItem('lifeos-ptab')||'personal'}catch(e){return'personal'}})();if(!['personal','work'].includes(tab))tab='personal';
+  let tab=S.pTab=S.pTab||(()=>{try{return localStorage.getItem('lifeos-ptab')||'personal'}catch(e){return'personal'}})();if(!['personal','work','biz'].includes(tab))tab='personal';
   const cols=[['Habits',priorities(k,99).filter(x=>!skip.has(x.h.id)).map(x=>({type:'habit',id:x.h.id,name:x.h.name,why:x.why,did:x.did,pinned:d.focusH===x.h.id}))],
     ['Personal',todoPriorities(k,6,['personal','job']).filter(x=>!skip.has(x.id))],['Work',todoPriorities(k,6,['work']).filter(x=>!skip.has(x.id))]];
-  const hab=cols[0][1],rout=priorities(k,99,true).filter(x=>!skip.has(x.h.id)||x.did),doneH=rout.filter(x=>x.did&&!x.off).map(x=>x.h),opt=list().filter(isBonus),tk2=(()=>{const ar=tab==='work'?['work']:['personal','job'],P=(S.settings.tpin||{})[tab]||[],D=new Set((S.settings.tdrop||{})[tab]||[]);
+  const hab=cols[0][1],rout=priorities(k,99,true).filter(x=>!skip.has(x.h.id)||x.did),doneH=rout.filter(x=>x.did&&!x.off).map(x=>x.h),opt=list().filter(isBonus),tk2=(()=>{const ar=tab==='work'?['work']:tab==='biz'?['biz']:['personal','job'],P=(S.settings.tpin||{})[tab]||[],D=new Set((S.settings.tdrop||{})[tab]||[]);
     const open=Object.entries(S.todos).filter(([id,t])=>!t.done&&ar.includes(t.area||'personal'));const openIds=new Set(open.map(([id])=>id));
     const HI=open.filter(([id,t])=>t.pri==='high'&&!P.includes(id)&&!D.has(id)).map(([id])=>id);
     const sug=todoPriorities(k,999,ar).filter(x=>!D.has(x.id)&&!P.includes(x.id)&&!HI.includes(x.id)).slice(0,Math.max(0,3-P.filter(id=>openIds.has(id)).length-HI.length));
@@ -1748,7 +1748,7 @@ function focusCard(){S.sel=key(today());const box=$('focus');if(!box)return;if(b
           ${!tot?'<p class="none">Set some habits to Maintain to build your routine.</p>':''}
           ${opt.length?`<div class="wg-sec">Extras – bonus points, never count against you</div>${opt.map(h=>grow(h,true)).join('')}`:''}
         </div></section>
-      <section><header><h3>Priorities</h3><span class="tsw" role="tablist">${[['personal','Personal'],['work','Work']].map(([v,l])=>`<button role="tab" aria-selected="${tab===v}" class="${tab===v?'on':''}" data-ptab="${v}">${l}</button>`).join('')}</span></header>
+      <section><header><h3>Priorities</h3><span class="tsw" role="tablist">${[['personal','Personal'],['work','Work'],['biz','Venture']].map(([v,l])=>`<button role="tab" aria-selected="${tab===v}" title="${v==='biz'?'Entrepreneurship':l}" class="${tab===v?'on':''}" data-ptab="${v}">${l}</button>`).join('')}</span></header>
         <div class="tlist" data-tlist>${tks.length?tks.map(tcard).join(''):'<p class="none">Nothing on your list – add tasks from below.</p>'}</div>
         <button class="tmore" data-tall aria-expanded="${!!S.tAll}"><i class="chev">›</i>${S.tAll?'Hide other tasks':`All other tasks <span class="num">${tk2.rest.length}</span>`}</button>
         ${S.tAll?`<div class="tall">${tk2.rest.map(trow).join('')||'<p class="none">That\'s everything.</p>'}</div>`:''}</section>
@@ -2190,7 +2190,7 @@ const TCOLS0=[['mon','Monday','#d9868f'],['tue','Tuesday','#a9b7c6'],['wed','Wed
 const tcols=()=>Array.isArray(S.settings.tcols)&&S.settings.tcols.length?S.settings.tcols:TCOLS0;
 const saveCols=c=>{putDoc('settings','main',{tcols:c});todo()};
 const FIXED=['mon','tue','wed','thu','fri','standing'];
-const TAREAS=[['personal','Personal'],['work','Work'],['job','Job search']];
+const TAREAS=[['personal','Personal'],['work','Work'],['biz','Entrepreneurship'],['job','Job search']];
 S.area=(()=>{try{return localStorage.getItem('lifeos-area')||'personal'}catch(e){return'personal'}})();
 const tdyCol=()=>['sun','mon','tue','wed','thu','fri','sat'][new Date().getDay()];
 /* ---------- to-do table: sort by any column, filter by day / priority / due / status, edit inline ---------- */
