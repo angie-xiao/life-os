@@ -665,6 +665,19 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 </div></div>
 
 <style id="glass">
+#dayc .dv-fl{display:flex;gap:2px;margin:-2px 0 4px;padding:3px;border-radius:999px;background:rgba(255,255,255,.05);overflow-x:auto;scrollbar-width:none}#dayc .dv-fl::-webkit-scrollbar{display:none}#dayc .dv-fl button{flex:none;border-color:transparent!important;background:transparent;padding:5px 10px!important;font-size:11.5px!important}#dayc .dv-grid{grid-template-columns:minmax(0,1fr) 330px}
+#dayc .dv-fl button{font:inherit;font-size:12px;font-weight:600;color:var(--mute);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;transition:all .15s}
+#dayc .dv-fl button:hover{color:var(--ink);border-color:var(--dim)}#dayc .dv-fl button.on{color:#2f2a22;background:#fff2df;border-color:transparent}
+#dayc .dv-fl .f-habit.on{background:#d3e4c0;color:#2f3a28}#dayc .dv-fl .f-personal.on{background:#f3cdd6;color:#4a2d36}#dayc .dv-fl .f-work.on{background:#cfdcea;color:#26354a}#dayc .dv-fl .f-biz.on{background:#f2d9b4;color:#4a3820}#dayc .dv-fl .f-job.on{background:#ddd3ee;color:#352f4a}
+
+#focus .pboard.one{grid-template-columns:1fr!important}
+#dayc .dv-allb{display:flex;align-items:center;justify-content:center;gap:6px;font:inherit;font-size:12.5px;font-weight:600;color:var(--mute);background:transparent;border:1px dashed var(--line);border-radius:14px;padding:8px;cursor:pointer}#dayc .dv-allb:hover{color:var(--ink);border-color:var(--dim)}
+#dayc .dv-allb .chev{transition:transform .2s;font-style:normal}#dayc .dv-allb[aria-expanded=true] .chev{transform:rotate(90deg)}
+#dayc .dv-all{display:flex;flex-direction:column;gap:6px;max-height:440px;overflow-y:auto;padding:2px 6px 8px 2px;margin-right:-6px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent;mask-image:linear-gradient(#000 calc(100% - 24px),transparent)}
+#dayc .dv-all::-webkit-scrollbar{width:6px}#dayc .dv-all::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:3px}
+#dayc .dv-allh{position:sticky;top:0;z-index:1;font-size:10.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#e8dcc6;background:#2c3947;padding:8px 4px 4px;margin-top:4px}#dayc .dv-allh span{color:var(--dim);margin-left:4px}
+#dayc .dv-all .dv-card{padding:7px 10px 7px 8px}#dayc .dv-all .dv-card .dv-ic{width:24px;height:24px}#dayc .dv-alln{font-size:11px;color:var(--dim);text-align:center}
+
 #dayc .dv-tl .dv-row{padding:0}#dayc .dv-tl .dv-row .dv-bk{margin:4px 0}#dayc .dv-tl .dv-g{padding:0}#dayc .dv-tl .dv-g .dv-cloud{margin:3px 0}#dayc .dv-tl .dv-band{padding:0}#dayc .dv-tl .dv-band b{padding:14px 0 6px}
 #dayc .dv-bk.ok{opacity:.8;filter:saturate(.8)}
 @media(max-width:900px){#dayc .dv-side{order:1}#dayc .dv-side .dv-card:nth-of-type(n+4){display:none}#dayc .dv-side .dv-card.q{display:flex}}
@@ -2011,10 +2024,20 @@ function dvSuggest(k,items){const used=new Set(items.filter(x=>x.hab).map(x=>x.h
   for(const p of priorities(k,4))if(!used.has(p.h.id))out.push({t:'habit',id:p.h.id,name:p.h.name,why:p.why,tone:'need'});
   const td=Object.entries(S.todos).filter(([id,t])=>!t.done&&!pt.has(id));
   const rank=([,t])=>t.pri==='high'?0:t.due===k||t.col===col?1:t.due&&t.due<k?2:9;
-  td.filter(x=>rank(x)<9).sort((a,b)=>rank(a)-rank(b)||(a[1].due||'z').localeCompare(b[1].due||'z')).slice(0,4).forEach(([id,t])=>out.push({t:'todo',id,name:t.title,why:(t.pri==='high'?'★ High · ':'')+(t.due&&t.due<k?'overdue':t.due===k?'due today':(TAREAS.find(a=>a[0]===(t.area||'personal'))||[,''])[1]),tone:'todo'}));
+  td.filter(x=>rank(x)<9).sort((a,b)=>rank(a)-rank(b)||(a[1].due||'z').localeCompare(b[1].due||'z')).slice(0,4).forEach(([id,t])=>out.push({t:'todo',id,area:t.area||'personal',name:t.title,why:(t.pri==='high'?'★ High · ':'')+(t.due&&t.due<k?'overdue':t.due===k?'due today':(TAREAS.find(a=>a[0]===(t.area||'personal'))||[,''])[1]),tone:'todo'}));
   const bon=list().filter(h=>isBonus(h)&&!used.has(h.id)&&!done(k,h.id)).sort((a,b)=>bonusPts(b)-bonusPts(a))[0];if(bon)out.push({t:'habit',id:bon.id,name:bon.name,why:`just for you · +${bonusPts(bon)}`,tone:'joy'});
-  const seen=new Set();return out.filter(x=>{const z=x.t+x.id;if(seen.has(z))return false;seen.add(z);return true}).slice(0,6)}
-function dayView(k){const items=dayItems(k),isT=k===key(today()),n=items.length,dn=items.filter(x=>x.done).length;
+  const seen=new Set(),F=S.dvF||'all',ok=x=>F==='all'||(F==='habit'?x.t==='habit':x.t==='todo'&&x.area===F);
+  if(F!=='all'&&F!=='habit')td.filter(([id,t])=>(t.area||'personal')===F).sort((a,b)=>rank(a)-rank(b)||(a[1].due||'z').localeCompare(b[1].due||'z')).slice(0,8).forEach(([id,t])=>out.push({t:'todo',id,area:F,name:t.title,why:(t.pri==='high'?'★ High · ':'')+(t.due?(t.due<k?'overdue':t.due===k?'due today':'due '+dshort(t.due)):(tcols().find(c=>c[0]===(t.col||'standing'))||[,''])[1]),tone:'todo'}));
+  if(F==='habit')list().filter(h=>!used.has(h.id)&&!done(k,h.id)).forEach(h=>out.push({t:'habit',id:h.id,name:h.name,why:isBonus(h)?`bonus · +${bonusPts(h)}`:`${countWeek(monday(parse(k)),h.id)}/${h.target} this week`,tone:isBonus(h)?'joy':'need'}));
+  return out.filter(x=>{const z=x.t+x.id;if(seen.has(z)||!ok(x))return false;seen.add(z);return true}).slice(0,6)}
+function dvAllList(k,items,card){const used=new Set(items.filter(x=>x.hab).map(x=>x.hab)),pt=new Set(items.filter(x=>x.kind==='todo').map(x=>x.ref));let grp=[];
+  const hs=list().filter(h=>!used.has(h.id)&&!done(k,h.id));
+  if(hs.length)grp.push(['Habits',hs.map(h=>({t:'habit',id:h.id,name:h.name,why:isBonus(h)?`bonus · +${bonusPts(h)}`:`${countWeek(monday(parse(k)),h.id)}/${h.target} this week`,tone:isBonus(h)?'joy':'need'}))]);
+  for(const[a,l]of TAREAS){const ts=Object.entries(S.todos).filter(([id,t])=>!t.done&&!pt.has(id)&&(t.area||'personal')===a).sort((x,y)=>(x[1].pri==='high'?0:1)-(y[1].pri==='high'?0:1)||(x[1].due||'z').localeCompare(y[1].due||'z'));
+    if(ts.length)grp.push([l,ts.map(([id,t])=>({t:'todo',id,name:t.title,why:(t.pri==='high'?'★ High · ':'')+(t.due?(t.due<k?'overdue':t.due===k?'due today':'due '+dshort(t.due)):(tcols().find(c=>c[0]===(t.col||'standing'))||[,''])[1]),tone:'todo'}))])}
+  const F=S.dvF||'all',lab=F==='all'?null:F==='habit'?'Habits':(TAREAS.find(a=>a[0]===F)||[,''])[1],gs=lab?grp.filter(g=>g[0]===lab):grp,n=gs.reduce((t,g)=>t+g[1].length,0);grp=gs;
+  return`<div class="dv-all" role="region" aria-label="Everything you could add" tabindex="0">${grp.map(([l,xs])=>`<div class="dv-allh">${esc(l)} <span>${xs.length}</span></div>${xs.map(x=>card({...x,q:1})).join('')}`).join('')||'<p class="pnone">Nothing left to add.</p>'}</div><small class="dv-alln">${n} things you could add</small>`}
+function dayView(k){if(S.dvF==null)try{S.dvF=localStorage.getItem('lifeos-dvf')||'all'}catch(x){S.dvF='all'}const items=dayItems(k),isT=k===key(today()),n=items.length,dn=items.filter(x=>x.done).length;
   const joy=items.filter(x=>x.kind!=='todo').length,need=items.filter(x=>x.kind==='todo').length;
   const now=new Date(),nm=now.getHours()*60+now.getMinutes(),ts=items.map(x=>tmin(x.time));
   const t0=Math.min(7*60,...ts.map(t=>Math.floor(t/60)*60)),t1=Math.max(22*60+30,...ts.map(t=>t+30));
@@ -2038,7 +2061,7 @@ function dayView(k){const items=dayItems(k),isT=k===key(today()),n=items.length,
         <button class="dv-ck" ${x.st?`data-rstep="${x.st.id}"`:`data-pitem="${x.pid}"`} aria-pressed="${x.done}" aria-label="${x.done?'Undo':'Done'}: ${esc(x.name)}">${x.done?'<svg viewBox="0 0 20 20"><path d="m5 10.5 3.2 3.2L15 7" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</button>
         <span class="dv-ic">${DVI[x.kind](tmin(x.time))}</span><span class="dv-tx"><b>${esc(x.name)}</b><small>${meta}</small></span>
         ${x.done?'<span class="dv-stamp">✿</span>':''}${x.pid?`<input class="dv-time" type="time" data-ptime value="${esc(x.time)}" aria-label="Time"><button class="dv-del" data-pdel aria-label="Remove from the day">×</button>`:''}</div></div>${addRow(at)}`});
-  const sg=dvSuggest(k,items),q=(S.dvQ||'').toLowerCase(),tr=q?dayTray(k,items):null,res=q?[...tr.tasks.map(x=>({t:'todo',...x})),...tr.habs.map(x=>({t:'habit',...x}))].filter(x=>x.name.toLowerCase().includes(q)).slice(0,8):[];
+  const sg=dvSuggest(k,items),q=(S.dvQ||'').toLowerCase(),tr=q?dayTray(k,items):null,res=q?[...tr.tasks.map(x=>({t:'todo',...x})),...tr.habs.map(x=>({t:'habit',...x}))].filter(x=>x.name.toLowerCase().includes(q)&&((S.dvF||'all')==='all'||((S.dvF==='habit')?x.t==='habit':x.t==='todo'&&(x.area||'personal')===S.dvF))).slice(0,8):[];
   const card=x=>`<button class="dv-card c-${x.tone} ${x.q?'q':''}" draggable="true" data-padd="${x.t}:${x.id}" title="Click to add at the next free time, or drag onto the day"><span class="dv-ic">${DVI[x.t==='todo'?'todo':'habit']()}</span><span class="dv-tx"><b>${esc(x.name.length>40?x.name.slice(0,39)+'…':x.name)}</b><small>${esc(x.why)}</small></span><i class="dv-plus">+</i></button>`;
   const left=isT?items.filter(x=>x.pid&&!x.done).length:0;
   return`<section class="dv" data-dvk="${k}"><header class="dv-hd"><div><div class="lbl">${isT?'Today':'Tomorrow'} · ${DAYL[(parse(k).getDay()+6)%7]} ${parse(k).getDate()}</div>
@@ -2047,9 +2070,12 @@ function dayView(k){const items=dayItems(k),isT=k===key(today()),n=items.length,
       <div class="dv-sum"><span class="dv-pill"><i class="dv-flower"></i>${isT?`${dn} of ${n} done`:`${n} planned`}</span>${n?`<span class="dv-bal" title="${joy} for you · ${need} to do"><i style="flex:${joy||.001}"></i><i style="flex:${need||.001}"></i></span><small>${joy} for you · ${need} to do</small>`:''}</div>
       <button class="dv-rt" data-redit="1"><svg viewBox="0 0 20 20" width="14" height="14"><path d="M4 14.5 13.5 5l1.5 1.5L5.5 16H4z" fill="currentColor"/></svg>Routines</button></header>
     <div class="dv-grid"><div class="dv-tl">${html}</div>
-      <aside class="dv-side"><div class="lbl">Suggested ${isT?'for today':'for tomorrow'}</div>${sg.map(card).join('')||'<p class="pnone">Nothing pressing – enjoy the space.</p>'}
+      <aside class="dv-side"><div class="lbl">Suggested ${isT?'for today':'for tomorrow'}</div>
+        <div class="dv-fl" role="tablist" aria-label="Show">${[['all','All'],['habit','Habits'],...TAREAS.filter(([a])=>Object.values(S.todos).some(t=>!t.done&&(t.area||'personal')===a))].map(([v,l])=>`<button role="tab" aria-selected="${(S.dvF||'all')===v}" class="${(S.dvF||'all')===v?'on':''} f-${v}" data-dvf="${v}">${v==='biz'?'Airbnb':l}</button>`).join('')}</div>${sg.map(card).join('')||'<p class="pnone">Nothing pressing – enjoy the space.</p>'}
         <label class="dv-q"><svg viewBox="0 0 20 20" width="14" height="14"><circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m13.5 13.5 3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input data-dvq value="${esc(S.dvQ||'')}" placeholder="Find any task or habit…" aria-label="Find a task or habit"></label>
         ${q?(res.map(x=>card({q:1,...x,why:x.t==='todo'?((TAREAS.find(a=>a[0]===(x.area||'personal'))||[,''])[1]):x.bonus?'bonus':'habit',tone:x.t==='todo'?'todo':x.bonus?'joy':'need'})).join('')||'<p class="pnone">No match.</p>'):''}
+        <button class="dv-allb" data-dvall aria-expanded="${!!S.dvAll}">${S.dvAll?'Hide the full list':'Show everything'}<i class="chev">›</i></button>
+        ${S.dvAll?dvAllList(k,items,card):''}
         ${left?`<button class="pcarry" data-pcarry>Move ${left} unfinished to tomorrow →</button>`:''}</aside></div></section>`}
 function pAdd(k,t,ref,time){if(!time){const ts=dayItems(k).map(x=>tmin(x.time)),now=new Date();let m=Math.max(now.getHours()*60+now.getMinutes()+15,8*60);m=Math.ceil(m/30)*30;while(ts.includes(m))m+=30;time=m2t(m)}
   savePlan(k,[...(S.days[k]?.plan||[]),{id:uid(),t,ref,time}]);flash(`Added at ${tfmt(time)}`);focusCard()}
@@ -2085,6 +2111,8 @@ $('dayc').addEventListener('click',e=>{const k=pK();
   const ed=e.target.closest('[data-redit]');if(ed){S.rEdit=ed.dataset.redit==='1';if(S.rEdit&&!rtAll().some(r=>r.id===S.rSel))S.rSel=rtAll()[0]?.id;focusCard();return}
   const gp=e.target.closest('[data-dvgap],[data-dvat]');if(gp){const tm=gp.dataset.dvgap||m2t(tmin(gp.dataset.dvat)+30);S.dvAdd={at:gp.dataset.at,time:tm};focusCard();setTimeout(()=>$('dayc').querySelector('[data-dvn]')?.focus(),30);return}
   if(e.target.closest('[data-dvcancel]')){S.dvAdd=null;focusCard();return}
+  if(e.target.closest('[data-dvall]')){S.dvAll=!S.dvAll;focusCard();return}
+  const fl=e.target.closest('[data-dvf]');if(fl){S.dvF=fl.dataset.dvf;try{localStorage.setItem('lifeos-dvf',S.dvF)}catch(x){}focusCard();return}
   if(e.target.closest('[data-dvgo]')){dvSave();return}
   const pk=e.target.closest('[data-dvpick]');if(pk){const[t,ref]=pk.dataset.dvpick.split(':'),tm=$('dayc').querySelector('[data-dvt]')?.value||S.dvAdd?.time;S.dvAdd=null;pAdd(k,t,ref,tm);return}});
 $('dayc').addEventListener('keydown',e=>{if(e.target.matches('[data-dvn]')){if(e.key==='Enter'){e.preventDefault();dvSave()}if(e.key==='Escape'){S.dvAdd=null;focusCard()}}});
@@ -2291,7 +2319,7 @@ function focusCard(){dayCard();S.sel=key(today());const box=$('focus');if(!box)r
         <input class="fnote" data-fdnote value="${esc(d.fnote||'')}" maxlength="100" placeholder="Set an intention for the day…" aria-label="Intention for the day"></div>
       <button class="ptog" data-ptog aria-expanded="${open}">${open?'Hide':'Show'}${open?'':` <b class="num">${nOpen}</b>`}<i class="chev">›</i></button></div>
     ${garden(routSorted.map(x=>x.h),opt,wk0,tk)}
-    ${open?`<div class="pboard">
+    ${open?`<div class="pboard one">
       <section><header><h3>Routine · this week</h3><span class="hint">Click a day to tick it · + logs a second time today</span></header>
         <div class="wgrid" role="grid" aria-label="This week's routine">
           <div class="wg-row wg-head"><span></span>${wkeys.map((x,i)=>`<span class="wg-d ${x===tk?'tdy':''}">${x===tk?'Today':DAY[i][0]+' '+parse(x).getDate()}</span>`).join('')}<span class="wg-w">Week</span></div>
@@ -2303,10 +2331,6 @@ function focusCard(){dayCard();S.sel=key(today());const box=$('focus');if(!box)r
           ${!opt.length?'<p class="none wg-empty">Drag a habit here to make it a bonus.</p>':''}
           ${addRow('bonus')}</div>
         </div></section>
-      <section><header><h3>Priorities</h3><span class="tsw" role="tablist">${[['personal','Personal'],['work','Work'],['biz','Entrepreneurship']].map(([v,l])=>`<button role="tab" aria-selected="${tab===v}" title="${v==='biz'?'Entrepreneurship':l}" class="${tab===v?'on':''}" data-ptab="${v}">${l}</button>`).join('')}</span></header>
-        <div class="tlist" data-tlist>${tks.length?tks.map(tcard).join(''):'<p class="none">Nothing on your list – add tasks from below.</p>'}</div>
-        <button class="tmore" data-tall aria-expanded="${!!S.tAll}"><i class="chev">›</i>${S.tAll?'Hide other tasks':`All other tasks <span class="num">${tk2.rest.length}</span>`}</button>
-        ${S.tAll?`<div class="tall">${tk2.rest.map(trow).join('')||'<p class="none">That\'s everything.</p>'}</div>`:''}</section>
     </div>`:''}`}
 addEventListener('resize',()=>{clearTimeout(S._gr);S._gr=setTimeout(()=>{if(!$('pg-habits').hidden)focusCard()},200)});
 /* trend: last 8 weeks vs target; tap for 12 */
