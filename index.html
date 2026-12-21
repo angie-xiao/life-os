@@ -1410,10 +1410,10 @@ function focusCard(){const box=$('focus');if(!box)return;if(box.contains(documen
   const g=focusGoal(),auto=focusIsAuto(),k=S.sel||key(today()),tk=key(today()),d=S.days[k]||{},ls=layers(),hsAll=list().filter(isBuild);
   const l=g&&ls.find(x=>x.id===g.layer),p=g?goalProg(g):null,open=S.pOpen??(()=>{try{return localStorage.getItem('lifeos-popen')!=='0'}catch(e){return true}})(),all=S.pAll;
   const skip=new Set(d.skip||[]);
-  let tab=S.pTab||(()=>{try{return localStorage.getItem('lifeos-ptab')||'all'}catch(e){return'all'}})();if(!['all','personal','work'].includes(tab))tab='all';
+  let tab=S.pTab||(()=>{try{return localStorage.getItem('lifeos-ptab')||'personal'}catch(e){return'personal'}})();if(!['personal','work'].includes(tab))tab='personal';
   const cols=[['Habits',priorities(k,6).filter(x=>!skip.has(x.h.id)).map(x=>({type:'habit',id:x.h.id,name:x.h.name,why:x.why,did:x.did,pinned:d.focusH===x.h.id}))],
     ['Personal',todoPriorities(k,6,['personal','job']).filter(x=>!skip.has(x.id))],['Work',todoPriorities(k,6,['work']).filter(x=>!skip.has(x.id))]];
-  const tb=tab==='work'||tab==='personal'?tab:'all',hab=cols[0][1].slice(0,3),tks=(tb==='all'?[...cols[1][1],...cols[2][1]].sort((a,b)=>b.score-a.score):cols[tb==='work'?2:1][1]).slice(0,2);
+  const hab=cols[0][1].slice(0,3),tks=cols[tab==='work'?2:1][1].slice(0,2);
   const nOpen=hab.filter(x=>!x.did).length+tks.length;
   box.style.setProperty('--c',l?.color||'#e9cfa0');
   const item=(x,i)=>`<li class="${x.did?'did':''} ${x.type}"><button class="fck ${x.did?'on':''}" ${x.type==='todo'?'data-pt':'data-pk'}="${esc(x.id)}" aria-pressed="${x.did}" aria-label="${x.did?'Undo':'Done:'} ${esc(x.name)}">${x.did?'✓':i+1}</button>
@@ -1428,7 +1428,7 @@ function focusCard(){const box=$('focus');if(!box)return;if(box.contains(documen
       <input class="fnote" data-fdnote value="${esc(d.fnote||'')}" maxlength="100" placeholder="${k===tk?'Today':DAYL[(parse(k).getDay()+6)%7]}'s intention (optional)" aria-label="Intention for the day">
       <button class="ptog" data-ptog aria-expanded="${open}">${open?'Hide':'Priorities'}${open?'':` <b class="num">${nOpen}</b>`}<i class="chev">›</i></button></div>
     ${open?`<div class="pcols two"><div class="pcol"><div class="lbl">Routine</div><ol class="prio">${hab.length?hab.map(item).join(''):`<li class="none">All targets on track</li>`}</ol></div>
-      <div class="pcol"><div class="lbl ttl">Tasks<span class="tsw" role="tablist">${[['all','All'],['personal','Personal'],['work','Work']].map(([v,l])=>`<button role="tab" aria-selected="${tab===v}" class="${tab===v?'on':''}" data-ptab="${v}">${l}</button>`).join('')}</span></div>
+      <div class="pcol"><div class="lbl ttl">Tasks<span class="tsw" role="tablist">${[['personal','Personal'],['work','Work']].map(([v,l])=>`<button role="tab" aria-selected="${tab===v}" class="${tab===v?'on':''}" data-ptab="${v}">${l}</button>`).join('')}</span></div>
         <ol class="prio">${tks.length?tks.map(item).join(''):`<li class="none">Nothing due today</li>`}</ol></div></div>`:''}`}
 /* trend: last 8 weeks vs target; tap for 12 */
 function trendBars(h,n=8){const lim=isLim(h);return Array.from({length:n},(_,i)=>{const w=add(S.week,-7*(n-1-i)),c=countWeek(w,h.id),pre=h.created&&w<monday(parse(h.created));
