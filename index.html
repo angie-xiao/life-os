@@ -90,8 +90,8 @@ main{padding:clamp(28px,3.2vw,64px) clamp(16px,4.5vw,120px) 120px;max-width:2600
 <header class="topbar">
   <div class="brand"><i></i>Life OS</div>
   <nav class="top" id="nav">
-    <a class="nl" href="#todo" data-r="todo">Tracker</a>
     <a class="nl" href="#habits" data-r="habits">Routine</a>
+    <a class="nl" href="#todo" data-r="todo">Tracker</a>
     <a class="nl" href="#pulse" data-r="pulse">Pulse</a>
     <a class="nl" href="#finance" data-r="finance">Finance</a>
     <a class="nl" href="#airbnb" data-r="airbnb">Entrepreneurship</a>
@@ -103,8 +103,8 @@ main{padding:clamp(28px,3.2vw,64px) clamp(16px,4.5vw,120px) 120px;max-width:2600
 </header>
 <div class="brief" id="brief" aria-live="polite"></div>
 <nav class="tabbar" aria-label="Sections">
-  <a href="#todo" data-r="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Tracker</a>
   <a href="#habits" data-r="habits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>Routine</a>
+  <a href="#todo" data-r="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Tracker</a>
   <a href="#pulse" data-r="pulse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg>Pulse</a>
   <button id="kopen2" aria-label="Quick log or add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>Quick</button>
 </nav>
@@ -1343,7 +1343,7 @@ function spark(m){const s=series(m,14),W=140,H=38,nums=s.filter(x=>x.v!=null).ma
 const SOON={
   finance:['Finance','Zero-based budget, safe-to-spend per week, recurring charges to cut or keep.'],
   airbnb:['Entrepreneurship','Your ventures – starting with the Mérida Airbnb: renovation board, next steps and the Casa ledger.']};
-function route(){let r=(location.hash||'#todo').slice(1).split('/')[0];if(['health','trends','goals'].includes(r))r='habits';if(r==='career'||r==='jobs'){S.area='job';r='todo'}return r}
+function route(){let r=(location.hash||'#habits').slice(1).split('/')[0];if(['health','trends','goals'].includes(r))r='habits';if(r==='career'||r==='jobs'){S.area='job';r='todo'}return r}
 function migrateCols(){if(S.settings.colsV2||!Object.keys(S.todos).length)return;for(const[id,t]of Object.entries(S.todos))if(!t.col||t.col==='none')putDoc('todos',id,{...t,col:'standing'});putDoc('settings','main',{colsV2:true})}
 function migrateKinds(){migrateCols();if(S.settings.kindsV2||!Object.keys(S.habits).length)return;for(const[id,h]of Object.entries(S.habits))if(!h.kind||h.kind==='build')putDoc('habits',id,{...h,kind:'maintain'});putDoc('settings','main',{kindsV2:true})}
 function render(){migrateKinds();
@@ -2620,7 +2620,7 @@ function qparse(q){let col=null,area=null;const words=q.split(/\s+/).filter(w=>{
 function qbuild(){const q=$('qin').value.trim(),ql=q.toLowerCase(),tk=key(today()),items=[];
   list().forEach(h=>{if(!ql||h.name.toLowerCase().includes(ql.replace(/^log\s+/,''))){const d=done(tk,h.id);items.push({t:`${d?'Undo':'Log'} ${h.name} today`,s:'habit',run:()=>toggle(tk,h.id)})}});
   Object.entries(MET).forEach(([m,M])=>{if(ql&&M.label.toLowerCase().includes(ql))items.push({t:`Open ${M.label} details`,s:'health',run:()=>{location.hash='#habits';setTimeout(()=>openMet(m),60)}})});
-  [['To-do','#todo'],['Routine','#habits']].forEach(([l,h])=>{if(!ql||l.toLowerCase().includes(ql))items.push({t:`Go to ${l}`,s:'page',run:()=>{location.hash=h}})});
+  [['Routine','#habits'],['Tracker','#todo']].forEach(([l,h])=>{if(!ql||l.toLowerCase().includes(ql))items.push({t:`Go to ${l}`,s:'page',run:()=>{location.hash=h}})});
   goals().forEach(g=>{if(ql&&g.name.toLowerCase().includes(ql))items.push({t:`Open goal: ${g.name}`,s:layerOf(g).name,run:()=>{location.hash='#goals/'+g.id}})});
   if(!ql||'sync phone'.includes(ql))items.push({t:'Sync phone data now',s:'health',run:syncPhone});
   if(q){const p=qparse(q);if(p.title){const col=tcols().find(c=>c[0]===p.col)[1],ar=TAREAS.find(a=>a[0]===p.area)[1];
