@@ -657,6 +657,16 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 </div></div>
 
 <style id="glass">
+.msb{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;color:var(--ink);font:inherit;font-size:12.5px;padding:6px 12px;cursor:pointer;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msb span{font-size:10px;color:var(--mute)}.msb.on{border-color:#e9cfa0;background:rgba(233,207,160,.12);color:#fff7e6}
+#mspop{position:fixed;z-index:60;min-width:210px;background:#26313c;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:6px}
+#mspop .msr{display:flex;align-items:center;border-radius:8px}#mspop .msr:hover{background:rgba(255,255,255,.06)}
+#mspop .msi{flex:1;display:flex;align-items:center;gap:8px;background:transparent;border:0;color:var(--ink);font:inherit;font-size:13px;text-align:left;padding:7px 8px;cursor:pointer}
+#mspop .msi b{width:16px;height:16px;border-radius:5px;border:1px solid var(--dim);display:grid;place-items:center;font-size:11px;color:#2a2230;flex:none}#mspop .msi.on b{background:#e9cfa0;border-color:#e9cfa0}
+#mspop .msi i{width:8px;height:8px;border-radius:50%;flex:none}
+#mspop .mso{background:transparent;border:0;color:var(--mute);font:inherit;font-size:11.5px;padding:4px 8px;cursor:pointer;opacity:0;border-radius:6px}#mspop .msr:hover .mso{opacity:1}#mspop .mso:hover{color:#fff7e6;background:rgba(255,255,255,.08)}
+#mspop .msc{display:block;width:100%;margin-top:4px;background:transparent;border:0;border-top:1px solid var(--line);color:var(--mute);font:inherit;font-size:12.5px;text-align:left;padding:8px;cursor:pointer}#mspop .msc:hover{color:#fff7e6}
+
 .tdt th[data-hc]{padding:6px 6px}.tdt th .thb{background:transparent;border:0;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;padding:6px 8px;border-radius:8px;cursor:pointer}
 .tdt th .thb:hover{background:rgba(255,255,255,.07);color:var(--ink)}.tdt th.drag{opacity:.4}.tdt th.dropl{box-shadow:inset 2px 0 0 #e9cfa0}.tdt th.dropr{box-shadow:inset -2px 0 0 #e9cfa0}
 .tdt th.thadd{width:40px}.tdt th.thadd .thb{font-size:16px;line-height:1;color:var(--mute);border:1px dashed var(--line);padding:3px 9px}.tdt th.thadd .thb:hover{color:#fff7e6;border-color:var(--dim)}
@@ -2348,10 +2358,19 @@ const JACT=['Apply this week','Referral first','Stretch','Only if relocating','L
 const JDONE=['Offer','Passed','Archived'],JOPEN_ACT=['Apply this week','Referral first'];
 const JOBOPEN=j=>JOPEN_ACT.includes(j.action)&&!JDONE.includes(j.status);
 const JSTC={New:'#9aa3ad','Resume ready':'#c9a27e',Networked:'#e2b48f','Referral asked':'#e9cfa0',Applied:'#a9b7c6','Followed up':'#f7c8d3',Interviewing:'#b9a6d9',Offer:'#a8b58a',Passed:'#d9868f',Archived:'#7d8590'};
-function jobsTable(){const F=S.jf||(S.jf={view:'short',q:'',st:'',type:'',act:'',sort:'fit',dir:-1}),tk=key(today());
+const JMS=[['st','Any status'],['type','Internal + external'],['act','Any action']],JMO={st:()=>JST,type:()=>['External','Internal'],act:()=>JACT};
+function msPop(k,anchor){S.msK=k;let p=$('mspop');if(!p){p=document.createElement('div');p.id='mspop';document.body.appendChild(p);
+    p.addEventListener('click',e=>{const F=S.jf,k=S.msK,b=e.target.closest('[data-msv]');
+      if(b){const v=b.dataset.msv;F[k]=F[k].includes(v)?F[k].filter(x=>x!==v):[...F[k],v]}else if(e.target.closest('[data-msclear]'))F[k]=[];else if(e.target.closest('[data-msonly]')){F[k]=[e.target.closest('[data-msonly]').dataset.msonly]}else return;
+      jobsTable();msPop(k,$('jbt').querySelector(`[data-ms="${k}"]`))})}
+  const F=S.jf;p.innerHTML=JMO[k]().map(v=>`<div class="msr"><button class="msi ${F[k].includes(v)?'on':''}" data-msv="${esc(v)}"><b>${F[k].includes(v)?'✓':''}</b>${k==='st'?`<i style="background:${JSTC[v]||'#9aa3ad'}"></i>`:''}${esc(v)}</button><button class="mso" data-msonly="${esc(v)}">only</button></div>`).join('')+(F[k].length?'<button class="msc" data-msclear>Clear</button>':'');
+  p.hidden=false;const r=anchor.getBoundingClientRect();p.style.left=Math.max(8,Math.min(innerWidth-p.offsetWidth-8,r.left))+'px';p.style.top=(r.bottom+6)+'px'}
+document.addEventListener('mousedown',e=>{const p=$('mspop');if(p&&!p.hidden&&!p.contains(e.target)&&!e.target.closest('[data-ms]'))p.hidden=true});
+document.addEventListener('keydown',e=>{const p=$('mspop');if(e.key==='Escape'&&p&&!p.hidden)p.hidden=true});
+function jobsTable(){const F=S.jf||(S.jf={view:'short',q:'',st:[],type:[],act:[],sort:'fit',dir:-1});for(const k of['st','type','act'])if(!Array.isArray(F[k]))F[k]=F[k]?[F[k]]:[];const tk=key(today());
   let rows=Object.entries(S.jobs).map(([id,j])=>({id,...j,fit:jfit(j)}));
   if(F.view==='short')rows=rows.filter(JOBOPEN);else if(F.view==='active')rows=rows.filter(j=>!JDONE.includes(j.status)&&j.status!=='New');
-  rows=rows.filter(j=>(!F.st||j.status===F.st)&&(!F.type||j.type===F.type)&&(!F.act||j.action===F.act)&&(!F.q||[j.role,j.company,j.why,j.location].join(' ').toLowerCase().includes(F.q.toLowerCase())));
+  rows=rows.filter(j=>(!F.st.length||F.st.includes(j.status))&&(!F.type.length||F.type.includes(j.type))&&(!F.act.length||F.act.includes(j.action))&&(!F.q||[j.role,j.company,j.why,j.location].join(' ').toLowerCase().includes(F.q.toLowerCase())));
   const val={role:j=>(j.role||'').toLowerCase(),company:j=>(j.company||'').toLowerCase(),type:j=>j.type||'',status:j=>JST.indexOf(j.status),fu:j=>j.fu||'9999',fit:j=>j.fit??-1,spons:j=>j.spons||'~',ai:j=>j.sc?.ai??-1,found:j=>j.found||''};
   rows.sort((a,b)=>{const x=val[F.sort](a),y=val[F.sort](b);return(x<y?-1:x>y?1:0)*F.dir});
   const th=(k,l)=>`<th class="${F.sort===k?'srt':''}" ${val[k]?`data-jsort="${k}"`:''}>${l}${F.sort===k?`<i>${F.dir>0?'↑':'↓'}</i>`:''}</th>`;
@@ -2360,8 +2379,8 @@ function jobsTable(){const F=S.jf||(S.jf={view:'short',q:'',st:'',type:'',act:''
   const cnt={short:Object.values(S.jobs).filter(JOBOPEN).length,active:Object.values(S.jobs).filter(j=>!JDONE.includes(j.status)&&j.status!=='New').length,all:Object.keys(S.jobs).length};
   $('jbt').innerHTML=`<div class="jviews">${[['short','🎯 Shortlist'],['active','In progress'],['all','All roles']].map(([v,l])=>`<button class="${F.view===v?'on':''}" data-jview="${v}">${l} <small class="num">${cnt[v]}</small></button>`).join('')}<button class="jadd" data-jadd>+ Add role</button></div>
     <div class="tfbar"><input type="search" data-jfil="q" value="${esc(F.q)}" placeholder="Search roles, companies…">
-      ${sel('st',[['','Any status'],...JST.map(x=>[x,x])])}${sel('type',[['','Internal + external'],['External','External'],['Internal','Internal']])}${sel('act',[['','Any action'],...JACT.map(x=>[x,x])])}
-      <span class="tfn num">${rows.length} role${rows.length===1?'':'s'}</span></div>
+      ${JMS.map(([k,any])=>`<button class="msb ${F[k].length?'on':''}" data-ms="${k}">${F[k].length?esc(F[k].length>2?F[k].slice(0,2).join(', ')+' +'+(F[k].length-2):F[k].join(', ')):any}<span>▾</span></button>`).join('')}
+      <span class="tfn num">${rows.length} role${rows.length===1?'':'s'}</span>${F.st.length||F.type.length||F.act.length||F.q?'<button class="lnk" data-jclear>Clear filters</button>':''}</div>
     <div class="ttwrap"><table class="tdt jt"><thead><tr>${th('role','Role')}${th('company','Company')}${th('type','Type')}${th('status','Status')}${th('fu','Follow-up due')}${th('fit','Fit')}<th>Why</th><th>Connect with</th>${th('spons','Sponsorship')}${th('ai','AI res.')}<th>Gate</th></tr></thead><tbody>
     ${rows.map(j=>{const open=S.jOpen===j.id,late=j.fu&&j.fu<=tk&&!JDONE.includes(j.status);return`<tr data-jid="${esc(j.id)}" class="${open?'open':''}">
       <td><div class="jr"><button class="jexp" data-jexp aria-expanded="${open}">${open?'▾':'▸'}</button><span class="jrole">${j.link?`<a href="${esc(j.link)}" target="_blank" rel="noopener">${esc(j.role)}</a>`:esc(j.role)}</span></div></td>
@@ -2438,6 +2457,8 @@ const pb=e.target.closest('[data-pri]');if(pb){e.stopPropagation();const id=pb.d
   const a=e.target.closest('[data-add]');if(a){openAdd(a.dataset.add);return}const c=e.target.closest('.kc');if(c)openTask(c.dataset.id)});
 $('kb').addEventListener('keydown',e=>{const c=e.target.closest('.kc');if(c&&e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openTask(c.dataset.id)}});
 $('jbt').addEventListener('click',e=>{const F=S.jf;
+  const ms=e.target.closest('[data-ms]');if(ms){const p=$('mspop');if(p&&!p.hidden&&S.msK===ms.dataset.ms){p.hidden=true;return}msPop(ms.dataset.ms,ms);return}
+  if(e.target.closest('[data-jclear]')){Object.assign(F,{q:'',st:[],type:[],act:[]});jobsTable();return}
   const v=e.target.closest('[data-jview]');if(v){F.view=v.dataset.jview;jobsTable();return}
   const so=e.target.closest('[data-jsort]');if(so){const k=so.dataset.jsort;if(F.sort===k)F.dir*=-1;else{F.sort=k;F.dir=k==='fit'||k==='ai'?-1:1}jobsTable();return}
   if(e.target.closest('[data-jadd]')){const id='j'+uid();putDoc('jobs',id,{role:'New role',company:'',type:'External',status:'New',action:'Apply this week',found:key(today()),sc:{}});F.view='all';F.sort='found';F.dir=-1;S.jOpen=id;jobsTable();setTimeout(()=>{const r=document.querySelector(`[data-jid="${id}"] .jrole`);r?.scrollIntoView({block:'center'})},30);flash('Role added – fill it in below');return}
