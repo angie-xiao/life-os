@@ -658,6 +658,17 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 </div></div>
 
 <style id="glass">
+.focusc .glv{position:absolute;right:16px;top:14px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding:8px 12px;border-radius:14px;background:rgba(24,32,42,.32);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);cursor:help}
+.focusc .glv b{font-size:12.5px;color:#fff7e6;font-weight:700}.focusc .glv small{font-size:10.5px;color:rgba(255,247,230,.75)}
+.focusc .glb{width:110px;height:5px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}.focusc .glb i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#b9d29c,#ffe7b0)}
+@media(max-width:700px){.focusc .glv{top:auto;bottom:30px;right:10px;padding:6px 9px}.focusc .glb{width:80px}}
+.ggrow{animation:ggrow 1.3s cubic-bezier(.3,1.4,.5,1) calc(.55s - var(--el,0s)) both}@keyframes ggrow{from{transform:scaleY(var(--from))}to{transform:scaleY(1)}}
+.gcan{animation:gcan 1.9s ease-in-out calc(0s - var(--el,0s)) both}@keyframes gcan{0%{opacity:0;transform:translate(14px,-10px) rotate(0)}18%{opacity:1;transform:translate(0,0) rotate(0)}30%,72%{transform:rotate(-32deg)}88%{opacity:1;transform:rotate(0)}100%{opacity:0;transform:translate(10px,-8px)}}
+.gpour{opacity:0;animation:gpour .7s ease-in calc(var(--pd) - var(--el,0s)) 2 both}@keyframes gpour{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(30px)}}
+.gspk{opacity:0;transform-box:fill-box;transform-origin:center;animation:gspk 1s ease-out calc(var(--kd) - var(--el,0s)) both}@keyframes gspk{0%{opacity:0;transform:scale(.2)}40%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(.6) translateY(-6px)}}
+.focusc .gbl{animation:gpop .8s cubic-bezier(.3,1.7,.5,1) calc(1.2s - var(--el,0s)) both}
+@media(prefers-reduced-motion:reduce){.ggrow,.gcan,.gpour,.gspk,.focusc .gbl{animation:none}.gcan,.gpour,.gspk{display:none}}
+
 .focusc .gard{position:relative;margin:14px 0 4px;border-radius:18px;overflow:hidden;width:100%;height:var(--gh,170px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 .focusc .gard svg{position:absolute;inset:0;width:100%;height:100%;display:block}.focusc .gw1,.focusc .gw2{transform-box:view-box;transform-origin:0 0}
 .focusc .gtx{position:absolute;left:18px;top:14px;display:flex;flex-direction:column;gap:2px;text-shadow:0 1px 8px rgba(20,28,36,.45);pointer-events:none}
@@ -1723,6 +1734,13 @@ const schedLeft=(h,k)=>weekKeys(monday(parse(k))).filter(x=>x>=k&&sched(h,x)).le
 const wStreak=h=>{let m=monday(today()),n=0;if(countWeek(m,h.id)>=h.target)n++;m=add(m,-7);
   for(let i=0;i<104;i++){if(h.created&&key(add(m,6))<h.created)break;if(countWeek(m,h.id)>=h.target){n++;m=add(m,-7)}else break}return n};
 const FLAME='<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M6 1c.4 2.3 3.8 3.6 3.8 7.2A3.8 3.8 0 0 1 2.2 8.4C2.2 6.6 3.3 5.6 4 4.6c.2 1.2.8 1.8 1.4 2C5.9 4.9 5.5 2.6 6 1z"/></svg>';
+/* watering: remember which plant was just watered so the next garden render animates it */
+function waterMark(id,k){const m=monday(today());if(k<key(m))return;const h=S.habits[id];if(!h)return;S.water={id,ts:Date.now(),from:countWeek(m,id)}}
+/* garden levels: every week a routine habit hits its target is one bloom, forever; blooms unlock scenery */
+const GLV=[['Seedbed',0],['Sprout patch',3],['Meadow',8],['Grove',16],['Orchard',28],['Wildwood',45],['Evergreen',70]];
+function gBlooms(){const hs=list().filter(isBuild),ks=Object.keys(S.days).sort();if(!ks.length)return 0;let n=0;
+  for(let m=monday(parse(ks[0]));m<=monday(today());m=add(m,7))for(const h of hs)if(countWeek(m,h.id)>=h.target)n++;return n}
+function gLevel(b){let i=0;GLV.forEach(([,t],j)=>{if(b>=t)i=j});const nx=GLV[i+1];return{i,name:GLV[i][0],next:nx&&nx[0],need:nx?nx[1]-b:0,frac:nx?(b-GLV[i][1])/(nx[1]-GLV[i][1]):1}}
 /* habit garden: one plant per routine habit, grows through the week and blooms at target; extras ticked this week flutter by as butterflies */
 function garden(hs,ex,wk0,tk){const cw=Math.max(300,($('focus')?.clientWidth||960)-40),dh=Math.max(130,Math.min(190,cw*170/960)),H=170,W=Math.round(cw*H/dh),gy=134,n=hs.length,hr=new Date().getHours();
   const sky=hr<6||hr>=20?['#1d2738','#2b3550','night']:hr<10?['#3a4a5e','#e9b9a8','morning']:hr<17?['#3d5266','#8fb0c4','day']:['#3a3f5e','#d99a8f','evening'];
@@ -1733,29 +1751,48 @@ function garden(hs,ex,wk0,tk){const cw=Math.max(300,($('focus')?.clientWidth||96
     <linearGradient id="ghill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b6655" stop-opacity=".9"/><stop offset="1" stop-color="#34483e" stop-opacity=".9"/></linearGradient></defs>
     <rect width="${W}" height="${H}" fill="url(#gsky)"/>`;
   if(night){for(let i=0;i<26;i++)g+=`<circle class="gtw" style="--d:${(seeded(i+7)*3).toFixed(2)}s" cx="${(seeded(i)*W).toFixed(0)}" cy="${(seeded(i+50)*70+6).toFixed(0)}" r="${(seeded(i+90)*1.1+.5).toFixed(1)}" fill="#fff7e6" opacity=".75"/>`;
-    g+=`<circle cx="${W-70}" cy="34" r="15" fill="#fff7e6" opacity=".9"/><circle cx="${W-63}" cy="29" r="14" fill="${sky[0]}"/>`}
-  else{const sx=sky[2]==='morning'?90:sky[2]==='evening'?W-110:W-80;g+=`<circle cx="${sx}" cy="${sky[2]==='day'?30:52}" r="30" fill="#fff1c9" opacity=".18"/><circle cx="${sx}" cy="${sky[2]==='day'?30:52}" r="16" fill="#ffe7b0" opacity=".95"/>`;
+    g+=`<circle cx="${W*.72}" cy="34" r="15" fill="#fff7e6" opacity=".9"/><circle cx="${W*.72+7}" cy="29" r="14" fill="${sky[0]}"/>`}
+  else{const sx=sky[2]==='morning'?W*.3:sky[2]==='evening'?W*.78:W*.72;g+=`<circle cx="${sx}" cy="${sky[2]==='day'?30:52}" r="30" fill="#fff1c9" opacity=".18"/><circle cx="${sx}" cy="${sky[2]==='day'?30:52}" r="16" fill="#ffe7b0" opacity=".95"/>`;
     g+=`<g class="gcl" opacity=".55" fill="#fff7e6"><ellipse cx="190" cy="34" rx="26" ry="8"/><ellipse cx="206" cy="28" rx="16" ry="9"/><ellipse cx="470" cy="22" rx="22" ry="6"/><ellipse cx="482" cy="18" rx="12" ry="7"/></g>`}
   g+=`<path d="M0 ${gy-26} Q140 ${gy-50} 300 ${gy-30} T${W} ${gy-36} V${H} H0Z" fill="url(#ghill2)"/><path d="M0 ${gy-4} Q180 ${gy-22} 380 ${gy-6} T${W} ${gy-10} V${H} H0Z" fill="url(#ghill)"/>`;
   for(let i=0;i<40;i++){const x=seeded(i+200)*W,y=gy+6+seeded(i+300)*26;g+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)} q-1.5 -4 -3.5 -5 M${x.toFixed(0)} ${y.toFixed(0)} q1 -4.5 3 -6" stroke="#7d9c6e" stroke-width="1" fill="none" stroke-linecap="round" opacity=".45"/>`}
   ['#f7c8d3','#fff7e6','#e9cfa0','#c8b6e2'].forEach((c,j)=>{for(let i=0;i<5;i++)g+=`<circle cx="${(seeded(i*4+j+500)*W).toFixed(0)}" cy="${(gy+10+seeded(i*4+j+600)*22).toFixed(0)}" r="1.6" fill="${c}" opacity=".7"/>`});
+  const blooms=gBlooms(),LV=gLevel(blooms),wpct=n?hs.reduce((t,h)=>t+Math.min(1,countWeek(wk0,h.id)/h.target),0)/n:0;
+  const tree=(x,y,s,c1,c2)=>`<g class="gtree" style="transform-origin:${x}px ${y}px"><rect x="${x-2.5*s}" y="${y-22*s}" width="${5*s}" height="${22*s}" rx="${2*s}" fill="#7a5a44"/><circle cx="${x}" cy="${y-30*s}" r="${15*s}" fill="${c1}"/><circle cx="${x-10*s}" cy="${y-22*s}" r="${10*s}" fill="${c2}"/><circle cx="${x+11*s}" cy="${y-24*s}" r="${11*s}" fill="${c2}"/>${LV.i>=4?[[-6,-34],[5,-27],[9,-38],[-11,-24]].map(([a,b])=>`<circle cx="${x+a*s}" cy="${y+b*s}" r="${2.2*s}" fill="#f2a5a0"/>`).join(''):''}</g>`;
+  if(LV.i>=6)g+=`<g opacity=".32" fill="none" stroke-width="5">${['#f2a5a0','#f4d29c','#b9d29c','#a9c8e6','#c8b6e2'].map((c,j)=>`<path d="M${W*.18} ${gy-20} A${W*.32} ${110-j*6} 0 0 1 ${W*.82} ${gy-20}" stroke="${c}" transform="translate(0 ${j*5})"/>`).join('')}</g>`;
+  if(LV.i>=3)g+=tree(W-150,gy-14,1,'#6f9a6a','#5f8a5c');
+  if(LV.i>=5)g+=tree(W*.5+40,gy-30,.75,'#7ea873','#6a9763')+tree(120,gy-22,.85,'#78a06c','#628c5a');
+  if(LV.i>=4)g+=tree(W-210,gy-8,.7,'#82ad78','#6c9a66');
+  if(LV.i>=2)g+=`<g opacity=".9"><ellipse cx="${W*.36}" cy="${gy+2}" rx="38" ry="6" fill="#8fb9d4" opacity=".55"/><ellipse cx="${W*.36-8}" cy="${gy+1}" rx="14" ry="1.6" fill="#fff7e6" opacity=".35"/></g>`;
+  if(LV.i>=1)g+=`<g stroke="#b89a7c" stroke-width="2" opacity=".8">${Array.from({length:7},(_,j)=>`<path d="M${W*.7+j*12} ${gy-2} v-13"/>`).join('')}<path d="M${W*.7-4} ${gy-10} h80 M${W*.7-4} ${gy-5} h80"/></g>`;
+  if(LV.i>=4)g+=`<g transform="translate(${W*.62} ${gy-22})"><rect x="-14" y="-12" width="28" height="18" fill="#e6d3bf"/><path d="M-18 -11 L0 -26 L18 -11Z" fill="#c97a84"/><rect x="-4" y="-4" width="8" height="10" fill="#7a5a44"/><rect x="6" y="-8" width="5" height="5" fill="#ffe7b0"/></g>`;
+  {const nf=Math.round(wpct*28);for(let i=0;i<nf;i++){const x=seeded(i+800)*W,y=gy+8+seeded(i+900)*24,c=['#f7c8d3','#fff7e6','#e9cfa0','#c8b6e2','#f2a5a0'][i%5];g+=`<g class="gwf"><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="2.6" fill="${c}"/><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="1" fill="#ffe7b0"/></g>`}}
+  const W8=S.water&&Date.now()-S.water.ts<2800?S.water:null,el=W8?(Date.now()-W8.ts)/1000:0;
   const pad=Math.min(50,W/(n+1)),step=n>1?(W-pad*2)/(n-1):0;
   hs.forEach((h,i)=>{const c=countWeek(wk0,h.id),p=Math.min(1,c/h.target),bl=c>=h.target,col=layerOf(goals().find(x=>(x.habits||[]).includes(h.id))).color||'#f7c8d3',dT=done(tk,h.id);
     const x=n>1?pad+i*step:W/2,base=gy+10+(i%2)*5,ht=16+p*64,top=base-ht,sw=(seeded(i)*2-1)*8;
-    let pl=`<g class="gpl" style="--sd:${(seeded(i+3)*2).toFixed(2)}s;transform-origin:${x}px ${base}px"><title>${esc(h.name)} · ${c}/${h.target} this week${bl?' · in bloom':''}</title>`;
+    const wat=W8&&W8.id===h.id,fromHt=wat?16+Math.min(1,W8.from/h.target)*64:ht,newBl=wat&&bl&&W8.from<h.target;
+    let pl=`<g class="gpl" style="--sd:${(seeded(i+3)*2).toFixed(2)}s;transform-origin:${x}px ${base}px"><title>${esc(h.name)} · ${c}/${h.target} this week${bl?' · in bloom':''}</title><g class="${wat?'ggrow':''}" style="--from:${(fromHt/ht).toFixed(3)};transform-origin:${x}px ${base}px">`;
     pl+=`<path d="M${x} ${base} Q${x+sw} ${base-ht/2} ${x} ${top}" stroke="#8fb07a" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
     const lv=Math.max(1,Math.round(p*4));for(let j=0;j<lv;j++){const ly=base-8-j*(ht/5),d=j%2?1:-1;pl+=`<ellipse cx="${x+d*7}" cy="${ly.toFixed(1)}" rx="7" ry="3.4" fill="#9cc084" transform="rotate(${d*-28} ${x+d*7} ${ly.toFixed(1)})"/>`}
-    if(bl){pl+=`<g class="gbl" style="transform-origin:${x}px ${top}px">${[0,72,144,216,288].map(a=>`<ellipse cx="${x}" cy="${top-7}" rx="5.2" ry="8" fill="${col}" transform="rotate(${a} ${x} ${top})"/>`).join('')}<circle cx="${x}" cy="${top}" r="4" fill="#ffe7b0"/></g>`}
+    if(bl){pl+=`<g class="${newBl?'gbl':''}" style="transform-origin:${x}px ${top}px">${[0,72,144,216,288].map(a=>`<ellipse cx="${x}" cy="${top-7}" rx="5.2" ry="8" fill="${col}" transform="rotate(${a} ${x} ${top})"/>`).join('')}<circle cx="${x}" cy="${top}" r="4" fill="#ffe7b0"/></g>`}
     else if(p>=.5)pl+=`<ellipse cx="${x}" cy="${top-3}" rx="4.2" ry="6.5" fill="${col}" opacity=".85"/><path d="M${x-4} ${top} Q${x} ${top+4} ${x+4} ${top}" fill="#8fb07a"/>`;
     else pl+=`<circle cx="${x}" cy="${top}" r="3" fill="#b7d29c"/>`;
-    if(dT)pl+=`<g class="gdrop"><path d="M${x+12} ${top-14} q3 4 0 6 q-3 -2 0 -6z" fill="#a9d3ec"/></g>`;
-    pl+=`</g>`;g+=pl;
+    pl+=`</g>`;
+    if(dT&&!wat)pl+=`<g class="gdrop"><path d="M${x+12} ${top-14} q3 4 0 6 q-3 -2 0 -6z" fill="#a9d3ec"/></g>`;
+    pl+=`</g>`;
+    if(wat){const cx=x+20,cy=Math.max(22,base-fromHt-30);
+      pl+=`<g class="gcan" style="transform-origin:${cx}px ${cy}px"><path d="M${cx-11} ${cy-8} h20 l-2 16 h-16z" fill="#a9c8e6"/><path d="M${cx-11} ${cy-4} l-16 -8" stroke="#a9c8e6" stroke-width="4" stroke-linecap="round"/><path d="M${cx+9} ${cy-6} q8 4 0 12" stroke="#8fb0cc" stroke-width="2.4" fill="none"/><ellipse cx="${cx-28}" cy="${cy-13}" rx="3.5" ry="2" fill="#8fb0cc"/></g>`;
+      for(let j=0;j<6;j++)pl+=`<path class="gpour" style="--pd:${(.35+j*.12).toFixed(2)}s" d="M${x-6+j*2.6} ${cy-8} q2 3 0 4.5 q-2 -1.5 0 -4.5z" fill="#a9d3ec"/>`;
+      for(let j=0;j<5;j++){const a=j/5*6.28,r=18;pl+=`<path class="gspk" style="--kd:${(1.2+j*.06).toFixed(2)}s" d="M${(x+Math.cos(a)*r).toFixed(1)} ${(top+Math.sin(a)*r-4).toFixed(1)} l1.5 3.5 l3.5 1.5 l-3.5 1.5 l-1.5 3.5 l-1.5 -3.5 l-3.5 -1.5 l3.5 -1.5z" fill="${newBl?'#ffe7b0':'#fff7e6'}"/>`}}
+    g+=pl;
     {const mc=n===1?16:Math.floor((step-6)/6.6),nm=h.name.length>mc?h.name.slice(0,Math.max(1,mc-1))+'…':h.name;if(mc>=3)g+=`<text x="${x}" y="${H-6}" text-anchor="middle" font-size="12" font-weight="600" fill="${bl?'#fff7e6':'rgba(255,247,230,.62)'}">${esc(nm)}</text>`}});
   ex.filter(h=>countWeek(wk0,h.id)>0).slice(0,6).forEach((h,i)=>{const x=110+seeded(i+40)*(W-220),y=24+seeded(i+60)*40,col=layerOf(goals().find(g=>(g.habits||[]).includes(h.id))).color||'#e9cfa0';
     g+=`<g class="gbf" style="--bd:${(seeded(i+5)*3).toFixed(2)}s"><title>${esc(h.name)} · bonus ×${countWeek(wk0,h.id)}</title><g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><g class="gw1"><ellipse cx="-5" cy="-3" rx="5.5" ry="4.6" fill="${col}"/><ellipse cx="-3.6" cy="3.4" rx="3.6" ry="3" fill="${col}" opacity=".85"/></g><g class="gw2"><ellipse cx="5" cy="-3" rx="5.5" ry="4.6" fill="${col}"/><ellipse cx="3.6" cy="3.4" rx="3.6" ry="3" fill="${col}" opacity=".85"/></g><rect x="-.9" y="-5.5" width="1.8" height="11" rx=".9" fill="#4a3f3a"/><path d="M-.5 -5.5 q-2 -3 -3 -3.5 M.5 -5.5 q2 -3 3 -3.5" stroke="#4a3f3a" stroke-width=".7" fill="none"/></g></g>`});
-  const sub=!n?'Set habits to Maintain and they\'ll sprout here':bloom===n?'Everything is in bloom this week ✿':`${todayN} watered today · ${n-bloom} still growing`;
-  return`<div class="gard" style="--gh:${dh.toFixed(0)}px"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Habit garden: ${bloom} of ${n} routine habits in bloom this week">${g}</svg>
-    <div class="gtx"><b>${bloom} of ${n} in bloom</b><span>${sub}</span></div></div>`}
+  const sub0=0;const sub=!n?'Set habits to Maintain and they\'ll sprout here':bloom===n?'Everything is in bloom this week ✿':`${todayN} watered today · ${n-bloom} still growing`;
+  return`<div class="gard" style="--gh:${dh.toFixed(0)}px;--el:${el.toFixed(2)}s"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Habit garden: ${bloom} of ${n} routine habits in bloom this week">${g}</svg>
+    <div class="gtx"><b>${bloom} of ${n} in bloom</b><span>${sub}</span></div>
+    <div class="glv" title="${blooms} lifetime blooms · each week a routine habit hits its target is one bloom"><b>${LV.i+1}. ${LV.name}</b><span class="glb"><i style="width:${(LV.frac*100).toFixed(0)}%"></i></span><small>${LV.next?`${LV.need} bloom${LV.need===1?'':'s'} to ${LV.next}`:'Fully grown'}</small></div></div>`}
 /* consistency map on Pulse: last 26 weeks, each day shaded by routine done vs expected */
 function consist(){const box=$('consist');if(!box)return;const hs=list().filter(isBuild),tk=key(today()),end=add(monday(today()),6),start=add(monday(today()),-25*7);
   const exp=k=>hs.filter(h=>sched(h,k)&&(!h.created||h.created<=k)).reduce((t,h)=>t+h.target/((Array.isArray(h.days)&&h.days.length)||7),0);
@@ -2035,8 +2072,8 @@ $('focus').addEventListener('click',e=>{if(e.target.closest('[data-fopen]')){S.f
   const tb=e.target.closest('[data-pt]');if(tb){const id=tb.dataset.pt,t=S.todos[id];if(!t)return;if(t.done){const n={...t};delete n.done;delete n.doneAt;putDoc('todos',id,n);todo();brief()}else doneTask(id);focusCard();return}
   const kk=S.sel||key(today());
   const dn=e.target.closest('[data-dnav]');if(dn){const v=+dn.dataset.dnav,tk2=key(today());S.sel=v===0?tk2:(()=>{const nk=key(add(parse(kk),v));return nk>tk2?tk2:nk})();render();return}
-  const gb=e.target.closest('[data-gk]');if(gb){const k2=gb.dataset.gk,id=gb.dataset.gh,now=Date.now(),tg=k2+id;if(S._tap&&S._tap.id===tg&&now-S._tap.t<300)return;S._tap={id:tg,t:now};setCount(k2,id,nDone(k2,id)?0:1);return}
-  const gp=e.target.closest('[data-gplus]');if(gp){bump(key(today()),gp.dataset.gplus);return}
+  const gb=e.target.closest('[data-gk]');if(gb){const k2=gb.dataset.gk,id=gb.dataset.gh,now=Date.now(),tg=k2+id;if(S._tap&&S._tap.id===tg&&now-S._tap.t<300)return;S._tap={id:tg,t:now};if(!nDone(k2,id))waterMark(id,k2);setCount(k2,id,nDone(k2,id)?0:1);return}
+  const gp=e.target.closest('[data-gplus]');if(gp){waterMark(gp.dataset.gplus,key(today()));bump(key(today()),gp.dataset.gplus);return}
   const pl=e.target.closest('[data-tplus]');if(pl){bump(kk,pl.dataset.tplus);return}
   const mi=e.target.closest('[data-tminus]');if(mi){const id=mi.dataset.tminus;setCount(kk,id,nDone(kk,id)-1);return}
 
