@@ -649,6 +649,21 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 </div></div>
 
 <style id="glass">
+.focusc .rcount{font-weight:600;letter-spacing:0;text-transform:none;color:var(--mute);font-size:12px}
+.focusc .rlist{gap:4px!important}
+.focusc .rlist li{min-height:30px!important}
+.focusc .rlist .pn{display:flex!important;align-items:baseline;gap:10px;flex-wrap:wrap}
+.focusc .rlist .pn b{font-size:14px!important}
+.focusc .rlist .fck{width:24px!important;height:24px!important;font-size:11px}
+.focusc .rlist li.did .fck{background:#a8b58a;border-color:#a8b58a;color:#1b232c;box-shadow:none}
+.focusc .rlist li.did b{color:var(--mute);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.3)}
+.focusc .optr{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:12px}
+.focusc .optr>span{font-size:10.5px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);margin-right:4px}
+.focusc .ochip{background:transparent;border:1px dashed var(--line2);border-radius:999px;color:var(--mute);font:inherit;font-size:12.5px;padding:3px 10px;cursor:pointer}
+.focusc .ochip em{font-style:normal;color:#e9cfa0;font-size:11px;margin-left:2px}
+.focusc .ochip:hover{color:var(--ink);border-color:#e9cfa0}
+.focusc .ochip.on{border-style:solid;border-color:#e9cfa0;background:rgba(233,207,160,.12);color:var(--ink)}
+.focusc span.wseg{cursor:default}
 .focusc .pcols.two{grid-template-columns:minmax(0,560px) minmax(0,560px)!important;gap:clamp(24px,5vw,96px)!important}
 .focusc .pcol>.lbl{display:flex;align-items:center;gap:10px;min-height:24px;margin-bottom:2px}
 .focusc .prio li.todo .fck{border-radius:50%!important}
@@ -1407,7 +1422,7 @@ function priorities(k,n=3){const day=parse(k),wk=monday(day),left=7-((day.getDay
   const out=list().filter(h=>isBuild(h)).map(h=>{const did=done(k,h.id),c=countWeek(wk,h.id)-(did?1:0),need=h.target-c;
       return{h,c,need,did,left,score:(need<=left?1+need/left:.9)+(d.focusH===h.id?100:0)}})
     .filter(x=>!x.did&&(x.need>0||d.focusH===x.h.id)).sort((a,b)=>b.score-a.score);
-  return out.slice(0,n).map(x=>({...x,why:(x.need>x.left?`${x.c}/${x.h.target} this week – every one still counts`:x.need===x.left?`${x.c}/${x.h.target} – needs ${x.left===1?'today':'every day left'}`:x.need===1?`1 more hits ${x.h.target}×`:`${x.c}/${x.h.target} · ${x.need} more, ${x.left} days left`)}))}
+  return out.slice(0,n).map(x=>({...x,why:(x.need>x.left?`${x.c}/${x.h.target} this week`:x.need===x.left?`${x.c}/${x.h.target} – needs ${x.left===1?'today':'every day left'}`:x.need===1?`1 more hits ${x.h.target}×`:`${x.c}/${x.h.target} · ${x.need} more, ${x.left} days left`)}))}
 /* to-dos that belong in today's priorities: overdue, due today, planned for today (or earlier this week and still open), due in the next 2 days, or tied to the week's focus goal */
 function todoPriorities(k,n=3,areas=null){const day=parse(k),di=(day.getDay()+6)%7,fg=focusGoal(key(monday(day))),soon=key(add(day,2)),DN=['mon','tue','wed','thu','fri','sat','sun'];
   const out=[];for(const[id,t]of Object.entries(S.todos)){if(t.col==='standing'||t.done)continue;if(areas&&!areas.includes(t.area||'personal'))continue;if(t.done&&t.doneAt!==k)continue;
@@ -1432,24 +1447,28 @@ function focusCard(){const box=$('focus');if(!box)return;if(box.contains(documen
   const l=g&&ls.find(x=>x.id===g.layer),p=g?goalProg(g):null,open=S.pOpen??(()=>{try{return localStorage.getItem('lifeos-popen')!=='0'}catch(e){return true}})(),all=S.pAll;
   const skip=new Set(d.skip||[]);
   let tab=S.pTab||(()=>{try{return localStorage.getItem('lifeos-ptab')||'personal'}catch(e){return'personal'}})();if(!['personal','work'].includes(tab))tab='personal';
-  const cols=[['Habits',priorities(k,6).filter(x=>!skip.has(x.h.id)).map(x=>({type:'habit',id:x.h.id,name:x.h.name,why:x.why,did:x.did,pinned:d.focusH===x.h.id}))],
+  const cols=[['Habits',priorities(k,99).filter(x=>!skip.has(x.h.id)).map(x=>({type:'habit',id:x.h.id,name:x.h.name,why:x.why,did:x.did,pinned:d.focusH===x.h.id}))],
     ['Personal',todoPriorities(k,6,['personal','job']).filter(x=>!skip.has(x.id))],['Work',todoPriorities(k,6,['work']).filter(x=>!skip.has(x.id))]];
-  const hab=cols[0][1].slice(0,3),tks=cols[tab==='work'?2:1][1].slice(0,2);
-  const nOpen=hab.filter(x=>!x.did).length+tks.length;
+  const hab=cols[0][1],doneH=list().filter(h=>isBuild(h)&&done(k,h.id)),opt=list().filter(isBonus),tks=cols[tab==='work'?2:1][1].slice(0,2);
+  const nOpen=hab.length+tks.length;
   box.style.setProperty('--c',l?.color||'#e9cfa0');
   const item=(x,i)=>`<li class="${x.did?'did':''} ${x.type}"><button class="fck ${x.did?'on':''}" ${x.type==='todo'?'data-pt':'data-pk'}="${esc(x.id)}" aria-pressed="${x.did}" aria-label="${x.did?'Undo':'Done:'} ${esc(x.name)}">${x.did?'✓':i+1}</button>
       <span class="pn"><b>${esc(x.name)}</b><small>${x.pinned?'pinned · ':''}${esc(x.why)}${x.goal?' · '+esc(x.goal):''}</small></span>
       ${x.did?'':`<button class="pskip" data-pskip="${esc(x.id)}" title="Not today" aria-label="Skip ${esc(x.name)} today">×</button>`}</li>`;
   const hw=habitWeek(),onC=hw.core.filter(x=>x.on).length;
-  const seg=(t,html,col,bad)=>`<button class="wseg ${bad?'bad':''} ${S.wOpen===t?'open':''}" data-wseg="${t}" style="--d:${bad?'#d9868f':col}" aria-expanded="${S.wOpen===t}"><i></i>${html}</button>`;
+  const seg=(t,html,col,bad)=>`<span class="wseg ${bad?'bad':''}" style="--d:${bad?'#d9868f':col}"><i></i>${html}</span>`;
   const rows=t=>t==='core'?hw.core.sort((a,b)=>a.on-b.on).map(x=>`<div class="wrow ${x.on?'':'bad'}"><b>${esc(x.h.name)}</b><span>${x.c}/${x.h.target} this week</span><em>${x.on?'on track':'behind'}</em></div>`)
     :hw[t].map(x=>`<div class="wrow"><b>${esc(x.h.name)}</b><span>${x.c}× this week</span><em class="pt">+${x.c*bonusPts(x.h)}</em></div>`);
   box.innerHTML=`<div class="fhead">
-      <div class="wsum">${hw.core.length?seg('core',`Routine <b class="num">${onC}/${hw.core.length}</b> on track`,'#a8b58a',onC<hw.core.length):''}${hw.bd.length?seg('bd',`Build <b class="num">+${hw.bdp}</b>`,'#a9b7c6'):''}${hw.bn.length?seg('bn',`Bonus <b class="num">+${hw.bnp}</b>`,'#e9cfa0'):''}
-        ${S.wOpen?`<div class="wpop">${rows(S.wOpen).join('')||'<div class="wnone">Nothing here yet.</div>'}</div>`:''}</div>
+      <div class="wsum">${hw.core.length?seg('core',`Week: <b class="num">${onC}/${hw.core.length}</b> routines on track`,'#a8b58a',onC<hw.core.length):''}${hw.bd.length?seg('bd',`Build <b class="num">+${hw.bdp}</b>`,'#a9b7c6'):''}${hw.bn.length?seg('bn',`Bonus <b class="num">+${hw.bnp}</b>`,'#e9cfa0'):''}
+</div>
       <input class="fnote" data-fdnote value="${esc(d.fnote||'')}" maxlength="100" placeholder="${k===tk?'Today':DAYL[(parse(k).getDay()+6)%7]}'s intention (optional)" aria-label="Intention for the day">
       <button class="ptog" data-ptog aria-expanded="${open}">${open?'Hide':'Priorities'}${open?'':` <b class="num">${nOpen}</b>`}<i class="chev">›</i></button></div>
-    ${open?`<div class="pcols two"><div class="pcol"><div class="lbl">Routine</div><ol class="prio">${hab.length?hab.map(item).join(''):`<li class="none">All targets on track</li>`}</ol></div>
+    ${open?`<div class="pcols two"><div class="pcol"><div class="lbl">Today's routine <span class="rcount num">${doneH.length}/${doneH.length+hab.length} done</span></div>
+        <ol class="prio rlist">${hab.map((x,i)=>`<li class="habit"><button class="fck" data-pk="${esc(x.id)}" aria-pressed="false" aria-label="Done: ${esc(x.name)}">${i+1}</button><span class="pn"><b>${esc(x.name)}</b><small>${esc(x.why)}</small></span><button class="pskip" data-pskip="${esc(x.id)}" title="Not today" aria-label="Skip ${esc(x.name)} today">×</button></li>`).join('')}
+          ${doneH.map(h=>`<li class="habit did"><button class="fck on" data-pk="${esc(h.id)}" aria-pressed="true" aria-label="Undo ${esc(h.name)}">✓</button><span class="pn"><b>${esc(h.name)}</b><small>done today · ${countWeek(monday(parse(k)),h.id)}/${h.target} this week</small></span></li>`).join('')}
+          ${!hab.length&&!doneH.length?'<li class="none">No routine habits yet – set some habits to Maintain.</li>':!hab.length?'<li class="none">Routine done for today.</li>':''}</ol>
+        ${opt.length?`<div class="optr"><span>Extras</span>${opt.map(h=>{const on=done(k,h.id);return`<button class="ochip ${on?'on':''}" data-pk="${esc(h.id)}" aria-pressed="${on}" title="${hType(h)==='bonus'?'Big':'Small'} bonus">${on?'✓ ':''}${esc(h.name)} <em>+${bonusPts(h)}</em></button>`}).join('')}</div>`:''}</div>
       <div class="pcol"><div class="lbl ttl">Tasks<span class="tsw" role="tablist">${[['personal','Personal'],['work','Work']].map(([v,l])=>`<button role="tab" aria-selected="${tab===v}" class="${tab===v?'on':''}" data-ptab="${v}">${l}</button>`).join('')}</span></div>
         <ol class="prio">${tks.length?tks.map(item).join(''):`<li class="none">Nothing due today</li>`}</ol></div></div>`:''}`}
 /* trend: last 8 weeks vs target; tap for 12 */
