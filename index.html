@@ -651,6 +651,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 </div></div>
 
 <style id="glass">
+.focusc .rtile{cursor:pointer;user-select:none}
 .hbump{margin-left:8px;background:transparent;border:1px dashed rgba(168,181,138,.55);border-radius:999px;color:#d4e0b6;font:inherit;font-size:10.5px;font-weight:700;padding:0 7px;cursor:pointer}.hbump:hover{background:rgba(168,181,138,.16)}
 .focusc .xn{font-style:normal;font-size:11px;font-weight:700;color:#1b232c;background:#a8b58a;border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:1px}
 .focusc .rplus{flex:none;background:transparent;border:1px dashed rgba(168,181,138,.6);border-radius:999px;color:#d4e0b6;font:inherit;font-size:11.5px;font-weight:700;padding:3px 9px;cursor:pointer;transition:background .2s}
@@ -1555,12 +1556,12 @@ function dayFocus(k){const d=S.days[k]||{};if(d.focusH&&S.habits[d.focusH])retur
 /* today's priorities: build habits still short of their weekly target.
    Reachable ones first, tightest first (ticks needed ÷ days left, today included: 1 of 1 = must do today).
    A target that can no longer be hit still makes the list, right after, so it isn't dropped. Habits under the week's focus goal get a nudge. */
-function priorities(k,n=3){const day=parse(k),wk=monday(day),left=7-((day.getDay()+6)%7),fg=focusGoal(key(wk)),d=S.days[k]||{};
+function priorities(k,n=3,all=false){const day=parse(k),wk=monday(day),left=7-((day.getDay()+6)%7),fg=focusGoal(key(wk)),d=S.days[k]||{};
   /* only maintain habits (your core routine) are priorities; ranked by urgency – can a tick today still hit the target, and how tight is it.
      Ranked as of the start of the day, so ticking one doesn't reshuffle the list. */
-  const out=list().filter(h=>isBuild(h)).map(h=>{const did=done(k,h.id),c=countWeek(wk,h.id)-(did?1:0),need=h.target-c;
-      return{h,c,need,did,left,score:(need<=left?1+need/left:need<=2*left?1.95:.9)+(d.focusH===h.id?100:0)}})
-    .filter(x=>!x.did&&(x.need>0||d.focusH===x.h.id)).sort((a,b)=>b.score-a.score);
+  const out=list().filter(h=>isBuild(h)).map(h=>{const did=done(k,h.id),c=countWeek(wk,h.id)-nDone(k,h.id),need=h.target-c;
+      return{h,c,need,did,left,score:(need<=0?-1:need<=left?1+need/left:need<=2*left?1.95:.9)+(d.focusH===h.id?100:0)}})
+    .filter(x=>all||!x.did&&(x.need>0||d.focusH===x.h.id)).sort((a,b)=>b.score-a.score);
   return out.slice(0,n).map(x=>({...x,why:(x.need>2*x.left?`${x.c}/${x.h.target} this week`:x.need>x.left?`${x.c}/${x.h.target} – double up: ${x.need} in ${x.left} day${x.left===1?'':'s'}`:x.need===x.left?`${x.c}/${x.h.target} – needs ${x.left===1?'today':'every day left'}`:x.need===1?`1 more hits ${x.h.target}×`:`${x.c}/${x.h.target} · ${x.need} more, ${x.left} days left`)}))}
 /* to-dos that belong in today's priorities: overdue, due today, planned for today (or earlier this week and still open), due in the next 2 days, or tied to the week's focus goal */
 function todoPriorities(k,n=3,areas=null){const day=parse(k),di=(day.getDay()+6)%7,fg=focusGoal(key(monday(day))),soon=key(add(day,2)),DN=['mon','tue','wed','thu','fri','sat','sun'];
@@ -1588,7 +1589,7 @@ function focusCard(){const box=$('focus');if(!box)return;if(box.contains(documen
   let tab=S.pTab||(()=>{try{return localStorage.getItem('lifeos-ptab')||'personal'}catch(e){return'personal'}})();if(!['personal','work'].includes(tab))tab='personal';
   const cols=[['Habits',priorities(k,99).filter(x=>!skip.has(x.h.id)).map(x=>({type:'habit',id:x.h.id,name:x.h.name,why:x.why,did:x.did,pinned:d.focusH===x.h.id}))],
     ['Personal',todoPriorities(k,6,['personal','job']).filter(x=>!skip.has(x.id))],['Work',todoPriorities(k,6,['work']).filter(x=>!skip.has(x.id))]];
-  const hab=cols[0][1],doneH=list().filter(h=>isBuild(h)&&done(k,h.id)),opt=list().filter(isBonus),tks=cols[tab==='work'?2:1][1].slice(0,2);
+  const hab=cols[0][1],rout=priorities(k,99,true).filter(x=>!skip.has(x.h.id)||x.did),doneH=rout.filter(x=>x.did).map(x=>x.h),opt=list().filter(isBonus),tks=cols[tab==='work'?2:1][1].slice(0,2);
   const nOpen=hab.length+tks.length;
   box.style.setProperty('--c',l?.color||'#e9cfa0');
   const item=(x,i)=>`<li class="${x.did?'did':''} ${x.type}"><button class="fck ${x.did?'on':''}" ${x.type==='todo'?'data-pt':'data-pk'}="${esc(x.id)}" aria-pressed="${x.did}" aria-label="${x.did?'Undo':'Done:'} ${esc(x.name)}">${x.did?'✓':i+1}</button>
@@ -1599,7 +1600,7 @@ function focusCard(){const box=$('focus');if(!box)return;if(box.contains(documen
   const rows=t=>t==='core'?hw.core.sort((a,b)=>a.on-b.on).map(x=>`<div class="wrow ${x.on?'':'bad'}"><b>${esc(x.h.name)}</b><span>${x.c}/${x.h.target} this week</span><em>${x.on?'on track':'behind'}</em></div>`)
     :hw[t].map(x=>`<div class="wrow"><b>${esc(x.h.name)}</b><span>${x.c}× this week</span><em class="pt">+${x.c*bonusPts(x.h)}</em></div>`);
   const hcol=id=>layerOf(goals().find(g=>(g.habits||[]).includes(id))).color,wk0=monday(parse(k));
-  const tot=doneH.length+hab.length,pct=tot?doneH.length/tot:0,R=26,C=2*Math.PI*R,bonusT=hw.bdp+hw.bnp;
+  const tot=rout.length,pct=tot?doneH.length/tot:0,R=26,C=2*Math.PI*R,bonusT=hw.bdp+hw.bnp;
   const weekPips=(h,c)=>`<span class="wpips">${Array.from({length:Math.min(7,h.target)},(_,i)=>`<i class="${i<c?'on':''}"></i>`).join('')}</span>`;
   const tile=(h,did,why,rank)=>{const c=countWeek(wk0,h.id);return`<div class="rtile ${did?'did':''}" style="--hc:${hcol(h.id)}">
       <button class="rck" data-pk="${esc(h.id)}" aria-pressed="${did}" aria-label="${did?'Undo':'Done:'} ${esc(h.name)}${rank?', priority '+rank:''}">${did?'':`<span class="rn num">${rank}</span>`}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7"/></svg></button>
@@ -1616,8 +1617,8 @@ function focusCard(){const box=$('focus');if(!box)return;if(box.contains(documen
         <input class="fnote" data-fdnote value="${esc(d.fnote||'')}" maxlength="100" placeholder="Set an intention for the day…" aria-label="Intention for the day"></div>
       <button class="ptog" data-ptog aria-expanded="${open}">${open?'Hide':'Show'}${open?'':` <b class="num">${nOpen}</b>`}<i class="chev">›</i></button></div>
     ${open?`<div class="pboard">
-      <section><header><h3>Routine</h3><span class="num">${hab.length?hab.length+' to go':'all done'}</span></header>
-        <div class="rgrid">${hab.map((x,i)=>tile(S.habits[x.id]&&{id:x.id,...S.habits[x.id]},false,x.why,i+1)).join('')}${doneH.map(h=>tile(h,true,'')).join('')}
+      <section><header><h3>Routine</h3><span class="num">${rout.length-doneH.length?(rout.length-doneH.length)+' to go':'all done'}</span></header>
+        <div class="rgrid">${rout.map((x,i)=>tile(x.h,x.did,x.why,i+1)).join('')}
           ${!tot?'<p class="none">Set some habits to Maintain to build your routine.</p>':''}</div>
         ${opt.length?`<div class="optr"><span>Extras</span>${opt.map(h=>{const on=done(k,h.id);return`<button class="ochip ${on?'on':''}" data-pk="${esc(h.id)}" aria-pressed="${on}" title="${hType(h)==='bonus'?'Big':'Small'} bonus">${on?'✓ ':''}${esc(h.name)} <em>+${bonusPts(h)}</em></button>`}).join('')}</div>`:''}</section>
       <section><header><h3>Tasks</h3><span class="tsw" role="tablist">${[['personal','Personal'],['work','Work']].map(([v,l])=>`<button role="tab" aria-selected="${tab===v}" class="${tab===v?'on':''}" data-ptab="${v}">${l}</button>`).join('')}</span></header>
@@ -1762,7 +1763,8 @@ $('focus').addEventListener('click',e=>{if(e.target.closest('[data-fopen]')){S.f
   const fs=e.target.closest('[data-fset]');if(fs){S.fOpen=false;setFocus({goal:fs.dataset.fset||null});flash(fs.dataset.fset?'Focus pinned for this week':'Focus back on auto');render();brief();return}
   const tb=e.target.closest('[data-pt]');if(tb){const id=tb.dataset.pt,t=S.todos[id];if(!t)return;if(t.done){const n={...t};delete n.done;delete n.doneAt;putDoc('todos',id,n);todo();brief()}else doneTask(id);focusCard();return}
   const pb=e.target.closest('[data-pbump]');if(pb){bump(S.sel||key(today()),pb.dataset.pbump);return}
-  const b=e.target.closest('[data-pk]');if(!b)return;toggle(S.sel||key(today()),b.dataset.pk)});
+  let b=e.target.closest('[data-pk]');if(!b){const tl=e.target.closest('.rtile');if(tl&&!e.target.closest('button,a,input'))b=tl.querySelector('[data-pk]')}if(!b)return;
+  const id=b.dataset.pk,now=Date.now();if(S._tap&&S._tap.id===id&&now-S._tap.t<450)return;S._tap={id,t:now};toggle(S.sel||key(today()),id)});
 $('gstat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,cur=mapSel;
   if(d.mapl){S.gOpen=undefined;mapSel={type:'layer',l:d.mapl};mapFocus(mapSel);mapInfo(mapSel);return}
   if(d.mapgo){mapSel={type:'goal',l:d.l||cur?.l||goalOf(d.mapgo)?.layer,g:d.mapgo};mapFocus(mapSel);mapInfo(mapSel);return}
