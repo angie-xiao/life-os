@@ -649,6 +649,8 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 </div></div>
 
 <style id="glass">
+.aadd2{display:block;width:100%;margin-top:8px;padding:12px;border-radius:14px;border:1px dashed var(--line2);background:transparent;color:var(--mute);font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:color .2s,border-color .2s,background .2s}
+.aadd2:hover{color:var(--ink);border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.04)}
 /* ---- priority board v2 ---- */
 .focusc .rck{position:relative}.focusc .rck .rn{font-size:12.5px;font-weight:700;color:var(--ink);transition:opacity .2s}
 .focusc .rck:hover .rn{opacity:0}.focusc .rck:hover svg{opacity:.55;stroke:var(--ink)}
@@ -1577,7 +1579,7 @@ function mapInfo(sel){const box=$('gstat'),el={style:box.style,set innerHTML(h){
       if(E){grp+=edGroup(l.id,l.color,l.name,arr);return}
       if(arr.length||S.dragging)grp+=`<div class="dg" style="--c:${l.color}" data-dropl="${esc(l.id)}"><button class="tgo" style="--c:${l.color}" data-mapl="${esc(l.id)}"><b>${esc(l.name)}</b><em class="num">${layerScore(l).score??'–'}</em></button>${chips(arr,l.id)}</div>`});
     const rest=hs.filter(h=>!seen.has(h.id));
-    if(E)grp+=edGroup('','var(--mute)','No area yet',rest);
+    if(E){if(rest.length)grp+=edGroup('','var(--mute)','No area yet',rest);grp+=`<button class="aadd2" data-aadd2>+ Add area</button>`}
     else if(rest.length||S.dragging)grp+=`<div class="dg" style="--c:var(--mute)" data-dropl=""><div class="tgo" style="--c:var(--mute)"><b>No area yet</b></div>${chips(rest,'')}</div>`;
     el.innerHTML=`<div><div class="phd"><div class="lbl">${dlbl}</div></div><div class="tsum"><span style="--c:#f7c8d3">Habits <b class="num">${hT}/${b.length}</b></span><span style="--c:#a9b7c6">Sleep <b>${dd.sleep!=null?dd.sleep+' h':'–'}</b></span><span style="--c:#a8b58a">Active <b>${dd.active!=null?dd.active+' kcal':'–'}</b></span><span style="--c:#e9cfa0">Life score <b class="num">${all==null?'–':all.toFixed(1)}</b></span></div></div>
       ${daysel}<div>${grp}</div><p class="mute" style="font-size:12px;margin:2px 0 0">Tick ○ to log · tap a dot for times per week · drag ⋮⋮ onto any goal or area to move.</p>
@@ -1655,6 +1657,7 @@ $('gviz').addEventListener('click',e=>{clearTimeout(hoverT);hoverSel=null;const 
 $('gviz').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;let s2=selOf(e.target);if(!s2)return;e.preventDefault();if(s2.type!=='layer'){const hg=realGoals(s2.l).find(g=>(g.habits||[]).includes(s2.h));S.gOpen=hg?.id;s2={type:'layer',l:s2.l}}mapSel=same(s2,mapSel)?null:s2;mapFocus(mapSel);mapInfo(mapSel)});
 $('gstat').addEventListener('click',e=>{const st=e.target.closest('[data-gstar]');if(st){e.stopPropagation();e.preventDefault();const id=st.dataset.gstar;setFocus({goal:focusGoal()?.id===id?null:id});flash(focusGoal()?.id===id?'Focus set for this week':'Focus cleared');render();brief();return}
   const tr=e.target.closest('[data-htr]');if(tr){e.stopPropagation();const id=tr.closest('[data-hid]')?.dataset.hid;S.hHist=S.hHist===id?null:id;mapInfo(mapSel);return}},true);
+$('gstat').addEventListener('click',e=>{if(!e.target.closest('[data-aadd2]'))return;e.stopPropagation();const a=$('astrip').querySelector('[data-aadd]');if(a){a.click();setTimeout(()=>{const ins=$('astrip').querySelectorAll('input[data-aname]');ins[ins.length-1]?.scrollIntoView({block:'center',behavior:'smooth'})},50)}},true);
 $('gstat').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-gstar]')){e.preventDefault();e.target.click()}});
 $('focus').addEventListener('change',e=>{const t=e.target,k=S.sel||key(today());
   if(t.matches('[data-fgoal]')){setFocus({goal:t.value||null});flash(t.value?'Focus set for this week':'Focus cleared');render();brief();return}
