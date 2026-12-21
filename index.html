@@ -658,6 +658,24 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 </div></div>
 
 <style id="glass">
+.focusc .wg-grip{flex:none;width:12px;margin-left:-4px;margin-right:-6px;font-size:11px;letter-spacing:-2px;color:var(--dim);cursor:grab;opacity:0;transition:opacity .15s;user-select:none}
+.focusc .wg-row:hover .wg-grip{opacity:.8}.focusc .wg-grip:active{cursor:grabbing}
+.focusc .wg-nm{cursor:text;border-radius:5px;padding:1px 3px;margin:-1px -3px;overflow:hidden;text-overflow:ellipsis}.focusc .wg-nm:hover{background:rgba(255,255,255,.08)}
+.focusc .wg-in{font:inherit;font-size:13.5px;font-weight:600;color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--dim);border-radius:7px;padding:3px 6px;min-width:0;width:150px}.focusc .wg-in.num{width:52px;text-align:right}
+.focusc .wg-tg{cursor:pointer;border-radius:5px;padding:0 3px}.focusc .wg-tg:hover{background:rgba(255,255,255,.08)}
+.focusc .wg-kb{font:inherit;font-size:11px;font-weight:700;color:#e9cfa0;background:rgba(233,207,160,.1);border:1px solid rgba(233,207,160,.3);border-radius:999px;padding:0 6px;cursor:pointer;flex:none}.focusc .wg-kb:hover{background:rgba(233,207,160,.22)}
+.focusc .wg-x{margin-left:auto;flex:none;width:20px;height:20px;border-radius:6px;border:0;background:transparent;color:var(--mute);font-size:14px;line-height:1;cursor:pointer;opacity:0;transition:opacity .15s}.focusc .wg-row:hover .wg-x{opacity:.7}.focusc .wg-x:hover{opacity:1!important;color:#f0b4bb;background:rgba(217,134,143,.15)}
+.focusc .wg-zone{border-radius:14px;transition:background .15s,box-shadow .15s;padding-bottom:2px}
+.focusc.hdrag .wg-zone{box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}.focusc .wg-zone.hzon{background:rgba(233,207,160,.06);box-shadow:inset 0 0 0 1.5px rgba(233,207,160,.45)}
+.focusc .wg-row.hdragging{opacity:.35}.focusc .wg-row.hdrop-b{box-shadow:inset 0 2px 0 #e9cfa0}.focusc .wg-row.hdrop-a{box-shadow:inset 0 -2px 0 #e9cfa0}
+.focusc .wg-empty{margin:6px 8px;font-size:12.5px}
+.focusc button.wg-add{display:block;margin:4px 0 6px 8px;background:transparent;border:1px dashed var(--line);border-radius:999px;color:var(--mute);font:inherit;font-size:12px;padding:5px 12px;cursor:pointer}.focusc button.wg-add:hover{color:var(--ink);border-color:var(--dim)}
+.focusc div.wg-add{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 8px 8px}
+.focusc div.wg-add input,.focusc div.wg-add select{font:inherit;font-size:13px;color:var(--ink);background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:9px;padding:6px 9px}
+.focusc div.wg-add input[data-hnew]{flex:1;min-width:160px}.focusc div.wg-add select option{background:#26313c}
+.focusc div.wg-add label{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mute)}.focusc div.wg-add input[type=number]{width:46px;padding:6px 4px;text-align:center}
+.focusc .wg-addb{font:inherit;font-size:12.5px;font-weight:700;background:#f7c8d3;color:#2a2230;border:0;border-radius:999px;padding:6px 14px;cursor:pointer}.focusc .wg-cx{background:transparent;border:0;color:var(--mute);font-size:16px;cursor:pointer}
+
 .focusc .glv{position:absolute;right:16px;top:14px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding:8px 12px;border-radius:14px;background:rgba(24,32,42,.32);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);cursor:help}
 .focusc .glv b{font-size:12.5px;color:#fff7e6;font-weight:700}.focusc .glv small{font-size:10.5px;color:rgba(255,247,230,.75)}
 .focusc .glb{width:110px;height:5px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}.focusc .glb i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#b9d29c,#ffe7b0)}
@@ -1882,10 +1900,11 @@ function focusCard(){S.sel=key(today());const box=$('focus');if(!box)return;if(b
   const elx=Math.max(0,(parse(k)-wk0)/864e5)/7,wkeys=weekKeys(wk0);
   /* one row per habit: a cell per day of this week (click to tick/untick); today's cell is wide with its own + for a second time */
   const grow=(h,ex)=>{const c=countWeek(wk0,h.id),offT=!sched(h,tk),behind=!ex&&!offT&&c<Math.floor(h.target*schedFrac(h,tk)+1e-9)&&!done(tk,h.id);
-    const dT=done(tk,h.id);const fp=ex?Math.min(1,c/3):Math.min(1,c/h.target),stk=ex?0:wStreak(h);return`<div class="wg-row ${ex?'ex':''} ${dT?'dt':''} ${offT&&!dT?'off':''}" style="--hc:${hcol(h.id)}"><span class="wg-n"><span class="wg-f ${fp>=1?'full':''}" style="width:${(fp*100).toFixed(0)}%"></span><i></i>${dT?'<span class="wg-ok">✓</span>':''}${esc(h.name)}${ex?` <em>+${bonusPts(h)}</em>`:''}${daysKey(h)!=='all'?`<small class="wg-sch">${daysKey(h)==='wkd'?'weekdays':daysKey(h)==='wke'?'weekends':'some days'}</small>`:''}</span>
+    const dT=done(tk,h.id);const fp=ex?Math.min(1,c/3):Math.min(1,c/h.target),stk=ex?0:wStreak(h);return`<div class="wg-row ${ex?'ex':''} ${dT?'dt':''} ${offT&&!dT?'off':''}" style="--hc:${hcol(h.id)}"><span class="wg-n" data-hrow="${esc(h.id)}"><span class="wg-f ${fp>=1?'full':''}" style="width:${(fp*100).toFixed(0)}%"></span><span class="wg-grip" draggable="true" data-hdrag="${esc(h.id)}" title="Drag to reorder, or between Essentials and Bonus" aria-hidden="true">⋮⋮</span><i></i>${dT?'<span class="wg-ok">✓</span>':''}<span class="wg-nm" data-hren="${esc(h.id)}" title="Click to rename">${esc(h.name)}</span>${ex?` <button class="wg-kb" data-hkb="${esc(h.id)}" title="${hType(h)==='bonus'?'Big bonus – click for small (+0.5)':'Small bonus – click for big (+1.5)'}">+${bonusPts(h)}</button>`:''}${daysKey(h)!=='all'?`<small class="wg-sch">${daysKey(h)==='wkd'?'weekdays':daysKey(h)==='wke'?'weekends':'some days'}</small>`:''}<button class="wg-x" data-hdel="${esc(h.id)}" title="Delete habit" aria-label="Delete ${esc(h.name)}">×</button></span>
       ${wkeys.map(x=>{const n=nDone(x,h.id),fut=x>tk,isT=x===tk;return`<span class="wg-c ${isT?'tdy':''} ${sched(h,x)?'':'rest'}" ${sched(h,x)?'':'title="Not scheduled – tick anyway if you did it"'}><button class="wg-b ${n?'on':''}" ${fut?'disabled':''} data-gk="${x}" data-gh="${esc(h.id)}" aria-pressed="${n>0}" aria-label="${esc(h.name)} ${isT?'today':DAYL[(parse(x).getDay()+6)%7]}${n>1?', '+n+' times':''}">${n?(n>1?'✓'+n:'✓'):''}</button>${isT&&n&&(!ex||true)?`<button class="wg-p" data-gplus="${esc(h.id)}" title="Did it again today (make-up)" aria-label="One more ${esc(h.name)} today">+</button>`:''}</span>`}).join('')}
-      <span class="wg-w">${ex?(c?'+'+c*bonusPts(h):'–'):`<b class="num">${c}/${h.target}</b>${stk>1?`<span class="wg-stk" title="${stk} weeks in a row at target">${FLAME}${stk}w</span>`:behind?'<em>behind</em>':''}`}</span></div>`};
+      <span class="wg-w">${ex?(c?'+'+c*bonusPts(h):'–'):`<b class="num wg-tg" data-htg="${esc(h.id)}" title="Click to change the weekly target">${c}/${h.target}</b>${stk>1?`<span class="wg-stk" title="${stk} weeks in a row at target">${FLAME}${stk}w</span>`:behind?'<em>behind</em>':''}`}</span></div>`};
 
+  const addRow=z=>S.hAdd===z?`<div class="wg-add on"><input data-hnew="${z}" placeholder="New ${z==='bonus'?'bonus':'essential'} habit…" aria-label="New habit name"><select data-hgoal aria-label="Area / goal">${goals().filter(g=>!isAuto(g)).map(g=>`<option value="${g.id}" ${S.hAddG===g.id?'selected':''}>${esc(layerOf(g).name)} · ${esc(g.name)}</option>`).join('')}<option value="" ${S.hAddG===''?'selected':''}>No goal</option></select>${z==='maintain'?`<label>×<input type="number" data-hnt min="1" max="7" value="${S.hAddT||3}" aria-label="Times per week">/wk</label>`:''}<button class="wg-addb" data-hsave="${z}">Add</button><button class="wg-cx" data-hcancel aria-label="Cancel">×</button></div>`:`<button class="wg-add" data-haddz="${z}">+ Add habit</button>`;
   const tile=h=>{const c=countWeek(wk0,h.id),n=nDone(k,h.id),did=n>0,behind=!did&&c<Math.floor(h.target*elx+1e-9);return`<div class="rtile ${did?'did':''}" style="--hc:${hcol(h.id)}" data-tile="${esc(h.id)}" role="button" tabindex="0" aria-pressed="${did}" aria-label="${esc(h.name)}: ${did?'done – click to undo':'click to mark done'}">
       <span class="rck" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 10.5l3.2 3.2L15 7"/></svg></span>
       <div class="rtx"><b>${esc(h.name)}</b><div class="rmeta">${weekPips(h,c)}<small>${c}/${h.target} this week</small>${behind?'<em class="rbh">behind</em>':''}</div></div>
@@ -1906,9 +1925,13 @@ function focusCard(){S.sel=key(today());const box=$('focus');if(!box)return;if(b
       <section><header><h3>Routine · this week</h3><span class="hint">Click a day to tick it · + logs a second time today</span></header>
         <div class="wgrid" role="grid" aria-label="This week's routine">
           <div class="wg-row wg-head"><span></span>${wkeys.map((x,i)=>`<span class="wg-d ${x===tk?'tdy':''}">${x===tk?'Today':DAY[i][0]+' '+parse(x).getDate()}</span>`).join('')}<span class="wg-w">Week</span></div>
+          <div class="wg-zone" data-hzone="maintain"><div class="wg-sec">Essentials – your routine, counts toward the week</div>
           ${routSorted.map(x=>grow(x.h,false)).join('')}
-          ${!tot?'<p class="none">Set some habits to Maintain to build your routine.</p>':''}
-          ${opt.length?`<div class="wg-sec">Extras – bonus points, never count against you</div>${opt.map(h=>grow(h,true)).join('')}`:''}
+          ${!tot?'<p class="none wg-empty">Drag a habit here to make it part of your routine.</p>':''}
+          ${addRow('maintain')}</div>
+          <div class="wg-zone" data-hzone="bonus"><div class="wg-sec">Bonus – extra points, never count against you</div>${opt.map(h=>grow(h,true)).join('')}
+          ${!opt.length?'<p class="none wg-empty">Drag a habit here to make it a bonus.</p>':''}
+          ${addRow('bonus')}</div>
         </div></section>
       <section><header><h3>Priorities</h3><span class="tsw" role="tablist">${[['personal','Personal'],['work','Work'],['biz','Entrepreneurship']].map(([v,l])=>`<button role="tab" aria-selected="${tab===v}" title="${v==='biz'?'Entrepreneurship':l}" class="${tab===v?'on':''}" data-ptab="${v}">${l}</button>`).join('')}</span></header>
         <div class="tlist" data-tlist>${tks.length?tks.map(tcard).join(''):'<p class="none">Nothing on your list – add tasks from below.</p>'}</div>
@@ -2079,6 +2102,44 @@ $('focus').addEventListener('click',e=>{if(e.target.closest('[data-fopen]')){S.f
 
   const tl=e.target.closest('[data-tile]');if(!tl||e.target.closest('button,a,input'))return;
   const id=tl.dataset.tile,now=Date.now();if(S._tap&&S._tap.id===id&&now-S._tap.t<300)return;S._tap={id,t:now};setCount(kk,id,nDone(kk,id)?0:1)});
+/* ---------- editing the routine list in place ---------- */
+function hSaveNew(z){const i=$('focus').querySelector('[data-hnew]');if(!i)return;const v=i.value.trim();if(!v){i.focus();return}i.blur();
+  const gid=$('focus').querySelector('[data-hgoal]')?.value||'',t=Math.max(1,Math.min(7,+($('focus').querySelector('[data-hnt]')?.value)||3)),id=uid();
+  putDoc('habits',id,{name:v,target:z==='bonus'?1:t,kind:z==='bonus'?'bonus':'maintain',tier:'ongoing',order:Date.now(),created:key(monday(today()))});
+  if(gid){const gs=goals().map(g=>g.id===gid?{...g,habits:[...(g.habits||[]),id]}:g);saveModel(layers(),gs)}else render();
+  S.hAddG=gid;S.hAddT=t;flash('Added '+v);setTimeout(()=>$('focus').querySelector('[data-hnew]')?.focus(),30)}
+function hDel(id){const h=S.habits[id];if(!h||!confirm(`Delete "${h.name}"? Its ticks are kept but it leaves your routine and life map.`))return;
+  const gs=goals().map(g=>(g.habits||[]).includes(id)?{...g,habits:g.habits.filter(x=>x!==id)}:g);delDoc('habits',id);saveModel(layers(),gs);flash('Deleted '+h.name)}
+function hInline(el,id,field){const h=S.habits[id];if(!h)return;const inp=document.createElement('input');inp.className='wg-in '+(field==='target'?'num':'');
+  if(field==='target'){inp.type='number';inp.min=1;inp.max=7;inp.value=h.target}else inp.value=h.name;inp.setAttribute('aria-label',field==='target'?'Weekly target':'Habit name');
+  el.replaceWith(inp);inp.focus();inp.select();let done=false;
+  const fin=ok=>{if(done)return;done=true;const v=inp.value.trim();if(ok&&v){const n={...S.habits[id]};if(field==='target')n.target=Math.max(1,Math.min(7,+v||n.target));else n.name=v;
+      if(n.target!==h.target||n.name!==h.name){putDoc('habits',id,n);flash(field==='target'?'Target updated':'Renamed')}}inp.blur();render()};
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fin(true)}if(e.key==='Escape')fin(false)});inp.addEventListener('blur',()=>fin(true))}
+$('focus').addEventListener('click',e=>{
+  const rn=e.target.closest('[data-hren]');if(rn){hInline(rn,rn.dataset.hren,'name');return}
+  const tg=e.target.closest('[data-htg]');if(tg){hInline(tg,tg.dataset.htg,'target');return}
+  const kb=e.target.closest('[data-hkb]');if(kb){const h=S.habits[kb.dataset.hkb];putDoc('habits',kb.dataset.hkb,{...h,kind:hType(h)==='bonus'?'build':'bonus'});flash(hType(h)==='bonus'?'Small bonus (+0.5)':'Big bonus (+1.5)');render();return}
+  const dl=e.target.closest('[data-hdel]');if(dl){hDel(dl.dataset.hdel);return}
+  const az=e.target.closest('[data-haddz]');if(az){S.hAdd=az.dataset.haddz;focusCard();$('focus').querySelector('[data-hnew]')?.focus();return}
+  if(e.target.closest('[data-hcancel]')){S.hAdd=null;focusCard();return}
+  const sv=e.target.closest('[data-hsave]');if(sv){hSaveNew(sv.dataset.hsave);return}});
+$('focus').addEventListener('keydown',e=>{if(e.target.matches('[data-hnew]')){if(e.key==='Enter'){e.preventDefault();hSaveNew(e.target.dataset.hnew)}if(e.key==='Escape'){S.hAdd=null;focusCard()}}});
+$('focus').addEventListener('change',e=>{if(e.target.matches('[data-hgoal]'))S.hAddG=e.target.value;if(e.target.matches('[data-hnt]'))S.hAddT=+e.target.value});
+/* drag a habit by its grip: reorder, or drop into the other section to switch Essentials ⇄ Bonus */
+$('focus').addEventListener('dragstart',e=>{const g=e.target.closest?.('[data-hdrag]');if(!g)return;S.hDrag=g.dataset.hdrag;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',S.hDrag)}catch(x){}
+  const row=g.closest('.wg-row');try{e.dataTransfer.setDragImage(row,20,20)}catch(x){}setTimeout(()=>{row.classList.add('hdragging');$('focus').classList.add('hdrag')},0)});
+$('focus').addEventListener('dragover',e=>{if(!S.hDrag)return;const z=e.target.closest('[data-hzone]');if(!z)return;e.preventDefault();
+  $('focus').querySelectorAll('.hdrop-b,.hdrop-a,.hzon').forEach(x=>x.classList.remove('hdrop-b','hdrop-a','hzon'));z.classList.add('hzon');
+  const r=e.target.closest('.wg-row:not(.wg-head)');if(r&&!r.classList.contains('hdragging')){const b=r.getBoundingClientRect();r.classList.add(e.clientY<b.top+b.height/2?'hdrop-b':'hdrop-a')}});
+$('focus').addEventListener('drop',e=>{if(!S.hDrag)return;const z=e.target.closest('[data-hzone]');if(!z)return;e.preventDefault();const id=S.hDrag;S.hDrag=null;const h=S.habits[id];if(!h){focusCard();return}
+  const tr=$('focus').querySelector('.hdrop-b,.hdrop-a'),zone=z.dataset.hzone,n={...h};
+  if(zone==='bonus'&&!isBonus(h)){n.kind='bonus';delete n.cap}if(zone==='maintain'&&isBonus(h)){n.kind='maintain';if(!h.target||h.target<1)n.target=3}
+  if(tr){const oid=tr.querySelector('[data-hrow]')?.dataset.hrow,o=S.habits[oid];if(o&&oid!==id)n.order=(o.order??0)+(tr.classList.contains('hdrop-b')?-.5:.5);
+    if(o&&zone==='maintain'){const og=goals().find(g=>(g.habits||[]).includes(oid)),mg=goals().find(g=>(g.habits||[]).includes(id));if(og&&og!==mg&&!mg){/* keep goal links as they are */}}}
+  else n.order=Date.now();
+  const moved=hType(n)!==hType(h);putDoc('habits',id,n);if(moved)flash(zone==='bonus'?`${h.name} → Bonus`:`${h.name} → Essentials`);render()});
+$('focus').addEventListener('dragend',()=>{if(S.hDrag!==undefined){S.hDrag=null;$('focus').classList.remove('hdrag');$('focus').querySelectorAll('.hdragging,.hdrop-b,.hdrop-a,.hzon').forEach(x=>x.classList.remove('hdragging','hdrop-b','hdrop-a','hzon'))}});
 $('focus').addEventListener('keydown',e=>{const tl=e.target.closest?.('[data-tile]');if(tl&&e.target===tl&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tl.click()}});
 $('gstat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,cur=mapSel;
   if(d.mapl){S.gOpen=undefined;mapSel={type:'layer',l:d.mapl};mapFocus(mapSel);mapInfo(mapSel);return}
