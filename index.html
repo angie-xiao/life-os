@@ -1547,12 +1547,19 @@ function lifeMap(){const ls=layers(),gs=goals(),cx=380,cy=380,R0=64,R=268,N=Math
     g+=`<path ${A({l:l.id})} class="mk hit wt" data-sel="layer" d="${sector(R0,R,a0,a1)}" fill="url(#rt${i})" stroke="rgba(20,28,36,.35)" stroke-width="1.5"/>`;
     if(false)g+=`<path ${A({l:l.id})} class="mk" d="${sector(R0,rs,a0,a1)}" fill="url(#rf${i})" stroke="${l.color}" stroke-opacity=".6" pointer-events="none"/>`;
     g+=`<path ${A({l:l.id})} class="mk" d="${arc(rt,a0+.02,a1-.02)}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-dasharray="3 5" pointer-events="none"/>`;
-    if(!showItems){
+    {/* every area shows just its name and score; the selected one also gets a callout outside the rim */
       if(score)g+=`<path ${A({l:l.id})} class="mk" d="${sector(R0,rs,a0,a1)}" fill="url(#rf${i})" stroke="${l.color}" stroke-opacity=".6" pointer-events="none"/>`;
       const span=a1-a0,fs=span>1?22:span>.8?18:span>.55?14:12,cw=fs*.6,r=R0+(R-R0)*.6,[x,y]=P(r,am),chord=Math.max(50,2*r*Math.sin(span/2)*.86),lines=wrapText(l.name,Math.max(4,Math.floor(chord/cw))).slice(0,2);
       const h0=lines.length*fs*1.1+16,y0=y-h0/2+fs*.85,ng=lg.filter(x=>!isAuto(x)).length;
       g+=`<g ${A({l:l.id})} class="mk ab" pointer-events="none"><text x="${f(x)}" y="${f(y0)}" font-size="${fs}" font-weight="650" letter-spacing="-.3" fill="#fff7e6" text-anchor="middle">${lines.map((z,q)=>`<tspan x="${f(x)}" dy="${q?fs*1.1:0}">${esc(z)}</tspan>`).join('')}</text>
         <text x="${f(x)}" y="${f(y0+(lines.length-1)*fs*1.1+17)}" font-size="${span>.55?12:10.5}" fill="${l.color}" text-anchor="middle">${focusGoal()?.layer===l.id?'★ ':''}${score??'–'} / ${l.target||8}${ng&&span>.8?` · ${ng} goal${ng===1?'':'s'}`:''}</text></g>`;
+      if(showItems){const wk=S.week,tk=key(today()),ids=[...new Set(lg.flatMap(x=>x.habits||[]))].map(id=>S.habits[id]&&{id,...S.habits[id]}).filter(h=>h&&isBuild(h));
+        const behind=ids.map(h=>{const c=countWeek(wk,h.id);return{h,c,gap:h.target*schedFrac(h,tk)-c}}).filter(x=>x.c<x.h.target).sort((a,b)=>b.gap-a.gap).slice(0,2);
+        const lines=behind.length?behind.map(x=>`${x.h.name} ${x.c}/${x.h.target}`):[ids.length?'All on track this week':'No routine habits yet'];
+        const [ex1,ey1]=P(R+6,am),[ex2,ey2]=P(R+20,am),c=Math.cos(am),right=c>=0,lx=ex2+(right?16:-16),anc=right?'start':'end',ly0=ey2-(lines.length-1)*9;
+        lab+=`<g ${A({l:l.id})} class="mk wcall" pointer-events="none"><path d="M${f(ex1)} ${f(ey1)} L${f(ex2)} ${f(ey2)} L${f(lx-(right?6:-6))} ${f(ey2)}" fill="none" stroke="${l.color}" stroke-opacity=".7" stroke-width="1.4"/><circle cx="${f(ex1)}" cy="${f(ey1)}" r="3" fill="${l.color}"/>
+          <text x="${f(lx)}" y="${f(ly0-14)}" font-size="11" font-weight="700" letter-spacing="1.4" fill="${l.color}" text-anchor="${anc}">${behind.length?'BEHIND':'THIS WEEK'}</text>
+          ${lines.map((z,q)=>`<text x="${f(lx)}" y="${f(ly0+4+q*18)}" font-size="13.5" font-weight="600" fill="#fff7e6" text-anchor="${anc}" paint-order="stroke" stroke="rgba(24,32,42,.55)" stroke-width="3">${esc(z)}</text>`).join('')}</g>`}
       g+=`</g>`;out+=g;return}
     /* selected area keeps its size: its goals are listed inside the wedge */
     if(score)g+=`<path ${A({l:l.id})} class="mk" d="${sector(R0,rs,a0,a1)}" fill="url(#rf${i})" stroke="${l.color}" stroke-opacity=".6" pointer-events="none"/>`;
