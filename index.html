@@ -650,6 +650,10 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 
 <style id="glass">
 /* ---- priority board v2 ---- */
+.focusc .rck{position:relative}.focusc .rck .rn{font-size:12.5px;font-weight:700;color:var(--ink);transition:opacity .2s}
+.focusc .rck:hover .rn{opacity:0}.focusc .rck:hover svg{opacity:.55;stroke:var(--ink)}
+.focusc .rck svg{position:absolute}
+.focusc .rtile:nth-child(1) .rck{border-width:2px;box-shadow:0 0 12px color-mix(in srgb,var(--hc) 45%,transparent)}
 .focusc{padding:22px clamp(20px,2.4vw,34px)!important}
 .focusc .fhead{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px!important}
 .focusc .ring{position:relative;width:64px;height:64px}
@@ -1509,8 +1513,8 @@ function focusCard(){const box=$('focus');if(!box)return;if(box.contains(documen
   const hcol=id=>layerOf(goals().find(g=>(g.habits||[]).includes(id))).color,wk0=monday(parse(k));
   const tot=doneH.length+hab.length,pct=tot?doneH.length/tot:0,R=26,C=2*Math.PI*R,bonusT=hw.bdp+hw.bnp;
   const weekPips=(h,c)=>`<span class="wpips">${Array.from({length:Math.min(7,h.target)},(_,i)=>`<i class="${i<c?'on':''}"></i>`).join('')}</span>`;
-  const tile=(h,did,why)=>{const c=countWeek(wk0,h.id);return`<div class="rtile ${did?'did':''}" style="--hc:${hcol(h.id)}">
-      <button class="rck" data-pk="${esc(h.id)}" aria-pressed="${did}" aria-label="${did?'Undo':'Done:'} ${esc(h.name)}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7"/></svg></button>
+  const tile=(h,did,why,rank)=>{const c=countWeek(wk0,h.id);return`<div class="rtile ${did?'did':''}" style="--hc:${hcol(h.id)}">
+      <button class="rck" data-pk="${esc(h.id)}" aria-pressed="${did}" aria-label="${did?'Undo':'Done:'} ${esc(h.name)}${rank?', priority '+rank:''}">${did?'':`<span class="rn num">${rank}</span>`}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7"/></svg></button>
       <div class="rtx"><b>${esc(h.name)}</b><div class="rmeta">${weekPips(h,c)}<small>${did?'done today':esc(why)}</small></div></div>
       ${did?'':`<button class="pskip" data-pskip="${esc(h.id)}" title="Not today" aria-label="Skip ${esc(h.name)} today">×</button>`}</div>`};
   const tcard=(x,i)=>{const t=S.todos[x.id]||{},hot=/overdue|due today/.test(x.why);return`<div class="tcard ${hot?'hot':''} ${t.pri==='high'?'hi':''}">
@@ -1525,7 +1529,7 @@ function focusCard(){const box=$('focus');if(!box)return;if(box.contains(documen
       <button class="ptog" data-ptog aria-expanded="${open}">${open?'Hide':'Show'}${open?'':` <b class="num">${nOpen}</b>`}<i class="chev">›</i></button></div>
     ${open?`<div class="pboard">
       <section><header><h3>Routine</h3><span class="num">${hab.length?hab.length+' to go':'all done'}</span></header>
-        <div class="rgrid">${hab.map(x=>tile(S.habits[x.id]&&{id:x.id,...S.habits[x.id]},false,x.why)).join('')}${doneH.map(h=>tile(h,true,'')).join('')}
+        <div class="rgrid">${hab.map((x,i)=>tile(S.habits[x.id]&&{id:x.id,...S.habits[x.id]},false,x.why,i+1)).join('')}${doneH.map(h=>tile(h,true,'')).join('')}
           ${!tot?'<p class="none">Set some habits to Maintain to build your routine.</p>':''}</div>
         ${opt.length?`<div class="optr"><span>Extras</span>${opt.map(h=>{const on=done(k,h.id);return`<button class="ochip ${on?'on':''}" data-pk="${esc(h.id)}" aria-pressed="${on}" title="${hType(h)==='bonus'?'Big':'Small'} bonus">${on?'✓ ':''}${esc(h.name)} <em>+${bonusPts(h)}</em></button>`}).join('')}</div>`:''}</section>
       <section><header><h3>Tasks</h3><span class="tsw" role="tablist">${[['personal','Personal'],['work','Work']].map(([v,l])=>`<button role="tab" aria-selected="${tab===v}" class="${tab===v?'on':''}" data-ptab="${v}">${l}</button>`).join('')}</span></header>
