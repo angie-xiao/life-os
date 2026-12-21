@@ -95,7 +95,6 @@ main{padding:clamp(28px,3.2vw,64px) clamp(16px,4.5vw,120px) 120px;max-width:2600
     <a class="nl" href="#pulse" data-r="pulse">Pulse</a>
     <a class="nl" href="#finance" data-r="finance">Finance</a>
     <a class="nl" href="#airbnb" data-r="airbnb">Entrepreneurship</a>
-    <a class="nl" href="#career" data-r="career">Career</a>
   </nav>
   <button class="kbtn" id="kopen" aria-label="Search, log a habit or add a task"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Log, add or jump…</span><kbd>⌘K</kbd></button>
   <div class="st" id="stw"><i></i><span id="status">Loading…</span></div>
@@ -1273,9 +1272,8 @@ function spark(m){const s=series(m,14),W=140,H=38,nums=s.filter(x=>x.v!=null).ma
 /* ---------- routing / render ---------- */
 const SOON={
   finance:['Finance','Zero-based budget, safe-to-spend per week, recurring charges to cut or keep.'],
-  airbnb:['Entrepreneurship','Your ventures – starting with the Mérida Airbnb: renovation board, next steps and the Casa ledger.'],
-  career:['Career','Job search pipeline: roles scored, status from resume ready to interviewing.']};
-function route(){let r=(location.hash||'#todo').slice(1).split('/')[0];if(['health','trends','goals'].includes(r))r='habits';return r}
+  airbnb:['Entrepreneurship','Your ventures – starting with the Mérida Airbnb: renovation board, next steps and the Casa ledger.']};
+function route(){let r=(location.hash||'#todo').slice(1).split('/')[0];if(['health','trends','goals'].includes(r))r='habits';if(r==='career'||r==='jobs'){S.area='job';r='todo'}return r}
 function migrateCols(){if(S.settings.colsV2||!Object.keys(S.todos).length)return;for(const[id,t]of Object.entries(S.todos))if(!t.col||t.col==='none')putDoc('todos',id,{...t,col:'standing'});putDoc('settings','main',{colsV2:true})}
 function migrateKinds(){migrateCols();if(S.settings.kindsV2||!Object.keys(S.habits).length)return;for(const[id,h]of Object.entries(S.habits))if(!h.kind||h.kind==='build')putDoc('habits',id,{...h,kind:'maintain'});putDoc('settings','main',{kindsV2:true})}
 function render(){migrateKinds();
