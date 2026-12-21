@@ -1618,7 +1618,7 @@ function focusCard(){const box=$('focus');if(!box)return;if(box.contains(documen
       <button class="ptog" data-ptog aria-expanded="${open}">${open?'Hide':'Show'}${open?'':` <b class="num">${nOpen}</b>`}<i class="chev">›</i></button></div>
     ${open?`<div class="pboard">
       <section><header><h3>Routine</h3><span class="num">${rout.length-doneH.length?(rout.length-doneH.length)+' to go':'all done'}</span></header>
-        <div class="rgrid">${rout.map((x,i)=>tile(x.h,x.did,x.why,i+1)).join('')}
+        <div class="rgrid">${(()=>{let r=0;return rout.map(x=>tile(x.h,x.did,x.why,x.did?0:++r)).join('')})()}
           ${!tot?'<p class="none">Set some habits to Maintain to build your routine.</p>':''}</div>
         ${opt.length?`<div class="optr"><span>Extras</span>${opt.map(h=>{const on=done(k,h.id);return`<button class="ochip ${on?'on':''}" data-pk="${esc(h.id)}" aria-pressed="${on}" title="${hType(h)==='bonus'?'Big':'Small'} bonus">${on?'✓ ':''}${esc(h.name)} <em>+${bonusPts(h)}</em></button>`}).join('')}</div>`:''}</section>
       <section><header><h3>Tasks</h3><span class="tsw" role="tablist">${[['personal','Personal'],['work','Work']].map(([v,l])=>`<button role="tab" aria-selected="${tab===v}" class="${tab===v?'on':''}" data-ptab="${v}">${l}</button>`).join('')}</span></header>
