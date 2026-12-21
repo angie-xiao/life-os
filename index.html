@@ -88,19 +88,25 @@ main{padding:clamp(28px,3.2vw,64px) clamp(16px,4.5vw,120px) 120px;max-width:2600
 </style>
 <div class="app">
 <header class="topbar">
-  <div class="brand"><i></i>Life OS</div>
-  <nav class="top" id="nav">
-    <a class="nl" href="#habits" data-r="habits">Routine</a>
-    <a class="nl" href="#todo" data-r="todo">Tracker</a>
-    <a class="nl" href="#pulse" data-r="pulse">Pulse</a>
-    <a class="nl" href="#finance" data-r="finance">Finance</a>
-    <a class="nl" href="#airbnb" data-r="airbnb">Entrepreneurship</a>
-  </nav>
+  <button class="ib sideb" id="sideb" aria-label="Show navigation" aria-controls="side" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+  <div class="brand"><i></i>Life OS</div><span class="crumb" id="crumb"></span>
   <button class="kbtn" id="kopen" aria-label="Search, log a habit or add a task"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Log, add or jump…</span><kbd>⌘K</kbd></button>
   <div class="st" id="stw"><i></i><span id="status">Loading…</span></div>
   <button class="ib" id="manage" title="Edit habits" aria-label="Edit habits">⚙︎</button>
   <button class="ib" id="disc" title="Disconnect this device" aria-label="Disconnect this device">⏏︎</button>
 </header>
+<div class="sidehot" id="sidehot" aria-hidden="true"></div>
+<aside class="side" id="side" aria-label="Sections">
+  <div class="sideh"><div class="brand"><i></i>Life OS</div><button class="ib" id="sidepin" title="Keep open" aria-pressed="false" aria-label="Keep navigation open"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4h6l-1 6 3 3H7l3-3-1-6zM12 13v7"/></svg></button></div>
+  <nav class="snav" id="nav">
+    <a class="nl" href="#habits" data-r="habits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>Routine</a>
+    <a class="nl" href="#todo" data-r="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Tracker</a>
+    <a class="nl" href="#pulse" data-r="pulse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg>Pulse</a>
+    <a class="nl" href="#finance" data-r="finance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="12" cy="12" r="2.5"/></svg>Finance</a>
+    <a class="nl" href="#airbnb" data-r="airbnb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Entrepreneurship</a>
+  </nav>
+  <p class="sidek">⌘K to jump anywhere</p>
+</aside>
 <div class="brief" id="brief" aria-live="polite"></div>
 <nav class="tabbar" aria-label="Sections">
   <a href="#habits" data-r="habits"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg>Routine</a>
@@ -270,6 +276,7 @@ main{padding:clamp(28px,3.2vw,64px) clamp(16px,4.5vw,120px) 120px;max-width:2600
     <div class="wk"><button id="prev" aria-label="Previous week">‹</button><span id="wklbl" class="num"></span><button id="next" aria-label="Next week">›</button></div>
   </div>
   <div class="bento">
+    <article class="card s12 rise focusc dayc" style="--i:0" id="dayc"></article>
     <article class="card s12 rise focusc" style="--i:0" id="focus"></article>
     <article class="card s12 gmap rise" style="--i:1"><div class="mapw"><div class="mhd"><span class="lbl">Life map · this week</span></div><svg id="gviz" viewBox="-60 0 880 760" role="img" aria-label="Life map: areas of life, goals and habits"></svg><div id="gtiles"></div><div class="astrip" id="astrip" aria-label="Areas of life"></div></div><div class="gstat" id="gstat"></div></article>
   </div>
@@ -658,6 +665,21 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 </div></div>
 
 <style id="glass">
+.side{position:fixed;left:12px;top:12px;bottom:12px;z-index:40;width:220px;display:flex;flex-direction:column;gap:10px;padding:14px 12px;border-radius:22px;background:rgba(32,41,52,.78);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);box-shadow:0 24px 60px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,255,255,.08);transform:translateX(calc(-100% - 20px));transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .2s;opacity:0}
+.side.open{transform:none;opacity:1}
+.sideh{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 8px;border-bottom:1px solid rgba(255,255,255,.06)}
+#sidepin.on{color:#e9cfa0;background:rgba(233,207,160,.12)}
+.snav{display:flex;flex-direction:column;gap:3px}.snav .nl{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:12px;font-size:14px}.snav .nl svg{width:18px;height:18px;flex:none;opacity:.85}
+.snav .nl:hover{background:rgba(255,255,255,.06);color:var(--ink)}.snav .nl.on{background:rgba(255,247,230,.1);color:#fff7e6;box-shadow:inset 0 0 0 1px rgba(255,247,230,.12)}
+.sidek{margin:auto 6px 2px;font-size:11.5px;color:var(--dim)}
+.sidehot{position:fixed;left:0;top:0;bottom:0;width:10px;z-index:39}
+.sidehot::after{content:"";position:absolute;left:3px;top:50%;width:4px;height:56px;margin-top:-28px;border-radius:4px;background:rgba(255,255,255,.14);transition:background .2s,height .2s}.sidehot:hover::after{background:rgba(255,247,230,.4)}
+body.sidepinned{padding-left:236px}body.sidepinned .sideb{display:none}body.sidepinned .sidehot{display:none}
+.crumb{font-size:13px;color:var(--mute);font-weight:600}.crumb::before{content:"/";margin:0 8px 0 2px;opacity:.4}
+@media(max-width:700px){.side,.sidehot,.sideb,.crumb{display:none!important}}
+
+#dayc{padding:18px 20px 16px}#dayc .rpath{margin:0;background:transparent;box-shadow:none;padding:0}
+
 .focusc .pchip{max-width:100%;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.focusc .pchip i{flex:none}
 .focusc .pmore{font:inherit;font-size:12px;background:transparent;border:0;color:var(--mute);cursor:pointer;padding:5px 6px}.focusc .pmore:hover{color:var(--ink)}
 .focusc .phint{margin:0;font-size:11.5px;color:var(--dim)}
@@ -1420,9 +1442,18 @@ const SOON={
 function route(){let r=(location.hash||'#habits').slice(1).split('/')[0];if(['health','trends','goals'].includes(r))r='habits';if(r==='career'||r==='jobs'){S.area='job';r='todo'}return r}
 function migrateCols(){if(S.settings.colsV2||!Object.keys(S.todos).length)return;for(const[id,t]of Object.entries(S.todos))if(!t.col||t.col==='none')putDoc('todos',id,{...t,col:'standing'});putDoc('settings','main',{colsV2:true})}
 function migrateKinds(){migrateCols();if(S.settings.kindsV2||!Object.keys(S.habits).length)return;for(const[id,h]of Object.entries(S.habits))if(!h.kind||h.kind==='build')putDoc('habits',id,{...h,kind:'maintain'});putDoc('settings','main',{kindsV2:true})}
+/* side panel: hidden until you hover the left edge or press the menu button; pin keeps it open */
+(()=>{const sd=$('side'),hot=$('sidehot'),btn=$('sideb'),pin=$('sidepin');let t=null;const pinned=()=>document.body.classList.contains('sidepinned');
+  const open=()=>{clearTimeout(t);sd.classList.add('open');btn.setAttribute('aria-expanded','true')},close=d=>{if(pinned())return;clearTimeout(t);t=setTimeout(()=>{sd.classList.remove('open');btn.setAttribute('aria-expanded','false')},d??350)};
+  hot.addEventListener('mouseenter',open);sd.addEventListener('mouseenter',open);sd.addEventListener('mouseleave',()=>close());
+  btn.addEventListener('click',()=>sd.classList.contains('open')&&!pinned()?close(0):open());btn.addEventListener('mouseenter',open);btn.addEventListener('mouseleave',()=>close(600));
+  sd.addEventListener('focusin',open);sd.addEventListener('focusout',e=>{if(!sd.contains(e.relatedTarget))close()});
+  sd.addEventListener('click',e=>{if(e.target.closest('.nl'))close(150)});document.addEventListener('keydown',e=>{if(e.key==='Escape')close(0)});
+  const setPin=v=>{document.body.classList.toggle('sidepinned',v);pin.classList.toggle('on',v);pin.setAttribute('aria-pressed',v);try{localStorage.setItem('lifeos-pin',v?'1':'')}catch(x){}if(v)open();else close(0)};
+  pin.addEventListener('click',()=>setPin(!pinned()));try{if(localStorage.getItem('lifeos-pin'))setPin(true)}catch(x){}})();
 function render(){migrateKinds();
   const r=route();
-  document.querySelectorAll('[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===r));
+  document.querySelectorAll('[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===r));{const c=$('crumb'),a=document.querySelector(`.snav [data-r="${r}"]`);if(c)c.textContent=a?a.textContent.trim():''}
   brief();
   if(!cfg){showSetup();return}
   $('pg-setup').hidden=true;$('pg-todo').hidden=r!=='todo';$('pg-habits').hidden=r!=='habits';$('pg-pulse').hidden=r!=='pulse';$('pg-soon').hidden=!SOON[r];
@@ -1812,11 +1843,12 @@ function rtSeed(){if(S.settings.routines||!list().length)return;const hs=list(),
   a.forEach(r=>r.steps.forEach(st=>{if(!st.habit)delete st.habit}));saveRt(a)}
 function rtPick(k){const rs=rtAll(),on=rs.filter(r=>rtOn(r,k));if(S.rSel&&rs.some(r=>r.id===S.rSel))return rs.find(r=>r.id===S.rSel);if(S.rSel==='today'||!S.rSel)return null;
   const now=new Date(),m=now.getHours()*60+now.getMinutes();return on.find(r=>m>=tmin(r.start)&&m<=tmin(r.end))||on.find(r=>tmin(r.start)>m)||on[on.length-1]||rs[0]}
+function dayCard(){const b=$('dayc');if(!b)return;const a=document.activeElement;if(b.contains(a)&&a.matches('input,select'))return;b.innerHTML=dayPath(key(today()))}
 function dayPath(k){rtSeed();const rs=rtAll(),r=rtPick(k);
   const tabs=`<div class="rtabs" role="tablist"><button role="tab" aria-selected="${!r}" class="${!r?'on':''}" data-rsel="today">My day</button>${rs.map(x=>`<button role="tab" aria-selected="${x===r}" class="${x===r?'on':''} ${rtOn(x,k)?'':'nt'}" data-rsel="${x.id}">${esc(x.name)}</button>`).join('')}<button class="radd" data-rnew title="New routine" aria-label="New routine">+</button></div>`;
   if(!r)return todayPath(pK(),tabs);
   const st=rSteps(r),dn=st.filter(x=>stDone(k,x)).length,isOn=rtOn(r,k);
-  const cw=Math.max(300,($('focus')?.clientWidth||960)-40),dh=Math.max(150,Math.min(200,cw*.2)),H=180,W=Math.round(cw*H/dh),sm=tmin(r.start),hr=sm/60;
+  const cw=Math.max(300,($('dayc')?.clientWidth||960)-40),dh=Math.max(150,Math.min(200,cw*.2)),H=180,W=Math.round(cw*H/dh),sm=tmin(r.start),hr=sm/60;
   const sky=hr<11?['#9b8fc8','#e8c3c6','#f4dcc4']:hr<17?['#7fa3c2','#b9cfe0','#e4ecf0']:['#2e3557','#5b4f7d','#a07a92'];
   const nightish=hr>=19||hr<5;const py=t=>H*.64-t*H*.22+Math.sin(t*Math.PI*2.2)*9,px=t=>W*.06+t*W*.88;
   let g=`<defs><linearGradient id="rsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset=".65" stop-color="${sky[1]}"/><stop offset="1" stop-color="${sky[2]}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#rsky)"/>`;
@@ -1868,7 +1900,7 @@ function dayTray(k,items){const used=new Set(items.filter(x=>x.hab).map(x=>x.hab
     .sort((a,b)=>(b.late-a.late)).slice(0,20);
   const habs=list().filter(h=>!used.has(h.id)&&!done(k,h.id)&&(isBonus(h)||(isBuild(h)&&sched(h,k)))).map(h=>({id:h.id,name:h.name,bonus:isBonus(h)}));return{tasks,habs}}
 function todayPath(k,tabs){const items=dayItems(k),tr=dayTray(k,items),n=items.length,dn=items.filter(x=>x.done).length,isT=k===key(today());
-  const cw=Math.max(300,($('focus')?.clientWidth||960)-40),dh=Math.max(170,Math.min(220,cw*.22)),H=200,W=Math.round(cw*H/dh);
+  const cw=Math.max(300,($('dayc')?.clientWidth||960)-40),dh=Math.max(170,Math.min(220,cw*.22)),H=200,W=Math.round(cw*H/dh);
   const now=new Date(),nm=now.getHours()*60+now.getMinutes(),ts=items.map(x=>tmin(x.time)).filter(x=>x<9999);
   const t0=Math.min(6*60,...ts.map(t=>Math.floor(t/60)*60)),t1=Math.max(23*60,...ts.map(t=>Math.ceil(t/60)*60+30));S.pAxis={t0,t1,W};
   const tx=t=>W*.04+(t-t0)/(t1-t0)*W*.92,ty=x=>H*.62-Math.sin((x/W)*Math.PI*1.6+.4)*H*.1-(x/W)*H*.08;
@@ -1917,18 +1949,18 @@ function pToggle(k,pid){const p=(S.days[k]?.plan||[]).find(x=>x.id===pid);if(!p)
   const t=S.todos[p.ref];if(!t)return;if(t.done){const n={...t};delete n.done;delete n.doneAt;putDoc('todos',p.ref,n)}else{putDoc('todos',p.ref,{...t,done:true,doneAt:k});flash('Task done ✓')}render()}
 const svgTime=(svg,clientX)=>{const r=svg.getBoundingClientRect(),A=S.pAxis,vbW=svg.viewBox.baseVal.width,sc=Math.min(r.width/vbW,r.height/svg.viewBox.baseVal.height),ox=(r.width-vbW*sc)/2,x=(clientX-r.left-ox)/sc;
   return A.t0+((x-vbW*.04)/(vbW*.92))*(A.t1-A.t0)};
-$('focus').addEventListener('dragstart',e=>{const c=e.target.closest?.('[data-padd]');if(!c)return;S.pDrag=c.dataset.padd;e.dataTransfer.effectAllowed='copy';try{e.dataTransfer.setData('text/plain',S.pDrag)}catch(x){}});
-$('focus').addEventListener('dragover',e=>{if(!S.pDrag)return;const sc=e.target.closest('[data-pdrop]');if(!sc)return;e.preventDefault();const svg=sc.querySelector('svg'),m=svgTime(svg,e.clientX),gh=sc.querySelector('.pghost');
+$('dayc').addEventListener('dragstart',e=>{const c=e.target.closest?.('[data-padd]');if(!c)return;S.pDrag=c.dataset.padd;e.dataTransfer.effectAllowed='copy';try{e.dataTransfer.setData('text/plain',S.pDrag)}catch(x){}});
+$('dayc').addEventListener('dragover',e=>{if(!S.pDrag)return;const sc=e.target.closest('[data-pdrop]');if(!sc)return;e.preventDefault();const svg=sc.querySelector('svg'),m=svgTime(svg,e.clientX),gh=sc.querySelector('.pghost');
   gh.hidden=false;gh.textContent='Drop at '+tfmt(m2t(m));gh.style.left=(e.clientX-sc.getBoundingClientRect().left)+'px';sc.classList.add('pover')});
-$('focus').addEventListener('dragleave',e=>{const sc=e.target.closest?.('[data-pdrop]');if(sc&&!sc.contains(e.relatedTarget)){sc.classList.remove('pover');sc.querySelector('.pghost').hidden=true}});
-$('focus').addEventListener('drop',e=>{if(!S.pDrag)return;const sc=e.target.closest('[data-pdrop]');if(!sc)return;e.preventDefault();const[t,ref]=S.pDrag.split(':');S.pDrag=null;pAdd(pK(),t,ref,m2t(svgTime(sc.querySelector('svg'),e.clientX)))});
-$('focus').addEventListener('dragend',()=>{S.pDrag=null});
+$('dayc').addEventListener('dragleave',e=>{const sc=e.target.closest?.('[data-pdrop]');if(sc&&!sc.contains(e.relatedTarget)){sc.classList.remove('pover');sc.querySelector('.pghost').hidden=true}});
+$('dayc').addEventListener('drop',e=>{if(!S.pDrag)return;const sc=e.target.closest('[data-pdrop]');if(!sc)return;e.preventDefault();const[t,ref]=S.pDrag.split(':');S.pDrag=null;pAdd(pK(),t,ref,m2t(svgTime(sc.querySelector('svg'),e.clientX)))});
+$('dayc').addEventListener('dragend',()=>{S.pDrag=null});
 /* drag a planned marker along the path to change its time; a short press is a click */
-$('focus').addEventListener('pointerdown',e=>{const g=e.target.closest?.('g[data-pitem]');if(!g||e.button)return;const svg=g.ownerSVGElement;S.pMv={pid:g.dataset.pitem,x0:e.clientX,svg,moved:false};});
+$('dayc').addEventListener('pointerdown',e=>{const g=e.target.closest?.('g[data-pitem]');if(!g||e.button)return;const svg=g.ownerSVGElement;S.pMv={pid:g.dataset.pitem,x0:e.clientX,svg,moved:false};});
 addEventListener('pointermove',e=>{const m=S.pMv;if(!m)return;if(Math.abs(e.clientX-m.x0)>5){m.moved=true;const sc=m.svg.parentNode,gh=sc.querySelector('.pghost');gh.hidden=false;gh.textContent='Move to '+tfmt(m2t(svgTime(m.svg,e.clientX)));gh.style.left=(e.clientX-sc.getBoundingClientRect().left)+'px'}});
 addEventListener('pointerup',e=>{const m=S.pMv;if(!m)return;S.pMv=null;const k=pK();
   if(m.moved){const tm=m2t(svgTime(m.svg,e.clientX)),a=(S.days[k]?.plan||[]).map(p=>p.id===m.pid?{...p,time:tm}:p);savePlan(k,a);flash('Moved to '+tfmt(tm));focusCard();S.pSkip=Date.now()}});
-$('focus').addEventListener('click',e=>{const k=pK(),fut=k>key(today());
+$('dayc').addEventListener('click',e=>{const k=pK(),fut=k>key(today());
   const pdy=e.target.closest('[data-pday]');if(pdy){S.pDay=pdy.dataset.pday;focusCard();return}
   if(e.target.closest('[data-pmore]')){S.pMore=!S.pMore;focusCard();return}
   if(e.target.closest('[data-pcarry]')){const tk=key(today()),tm=key(add(today(),1)),mv=pPlan(tk).filter(p=>p.t==='todo'?!S.todos[p.ref].done:!done(tk,p.ref));
@@ -1936,25 +1968,25 @@ $('focus').addEventListener('click',e=>{const k=pK(),fut=k>key(today());
   const pi=e.target.closest('[data-pitem]');if(pi){if(S.pSkip&&Date.now()-S.pSkip<300)return;if(fut){flash('That’s tomorrow – tick it then');return}pToggle(k,pi.dataset.pitem);return}
   const pa=e.target.closest('[data-padd]');if(pa){const[t,ref]=pa.dataset.padd.split(':');pAdd(k,t,ref);return}
   const pd=e.target.closest('[data-pdel]');if(pd){const id=pd.closest('[data-prow]').dataset.prow;savePlan(k,(S.days[k]?.plan||[]).filter(p=>p.id!==id));focusCard();return}});
-$('focus').addEventListener('change',e=>{if(!e.target.matches('[data-ptime]'))return;const k=pK(),id=e.target.closest('[data-prow]').dataset.prow,v=e.target.value;if(!v)return;savePlan(k,(S.days[k]?.plan||[]).map(p=>p.id===id?{...p,time:v}:p));focusCard()});
-$('focus').addEventListener('keydown',e=>{const mk=e.target.closest?.('g[data-pitem]');if(mk&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(pK()>key(today()))return;pToggle(pK(),mk.dataset.pitem)}});
-function rtEdit(fn){const rid=$('focus').querySelector('.rpath')?.dataset.rt,a=rtAll().map(r=>({...r,steps:[...(r.steps||[])].map(x=>({...x}))})),r=a.find(x=>x.id===rid);if(!r)return;fn(r,a);saveRt(a);focusCard()}
+$('dayc').addEventListener('change',e=>{if(!e.target.matches('[data-ptime]'))return;const k=pK(),id=e.target.closest('[data-prow]').dataset.prow,v=e.target.value;if(!v)return;savePlan(k,(S.days[k]?.plan||[]).map(p=>p.id===id?{...p,time:v}:p));focusCard()});
+$('dayc').addEventListener('keydown',e=>{const mk=e.target.closest?.('g[data-pitem]');if(mk&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(pK()>key(today()))return;pToggle(pK(),mk.dataset.pitem)}});
+function rtEdit(fn){const rid=$('dayc').querySelector('.rpath')?.dataset.rt,a=rtAll().map(r=>({...r,steps:[...(r.steps||[])].map(x=>({...x}))})),r=a.find(x=>x.id===rid);if(!r)return;fn(r,a);saveRt(a);focusCard()}
 function rStepById(id){for(const r of rtAll())for(const x of r.steps||[])if(x.id===id)return x}
 function rAddStep(inp){const raw=inp.value.trim();if(!raw)return;let time='',name=raw;const m=raw.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s+(.+)$/i);
   if(m){let h=+m[1];const mm=m[2]||'00',ap=(m[3]||'').toLowerCase();if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;if(h<24){time=String(h).padStart(2,'0')+':'+mm;name=m[4]}}
   const hit=list().find(h=>name.toLowerCase().includes(h.name.toLowerCase())||h.name.toLowerCase().includes(name.toLowerCase()));
-  inp.value='';inp.blur();rtEdit(r=>{r.steps.push({id:uid(),name,...(time?{time}:{}),...(hit?{habit:hit.id}:{})})});if(hit)flash('Linked to '+hit.name);setTimeout(()=>$('focus').querySelector('[data-rsnew]')?.focus(),40)}
-$('focus').addEventListener('click',e=>{const k=key(today());
+  inp.value='';inp.blur();rtEdit(r=>{r.steps.push({id:uid(),name,...(time?{time}:{}),...(hit?{habit:hit.id}:{})})});if(hit)flash('Linked to '+hit.name);setTimeout(()=>$('dayc').querySelector('[data-rsnew]')?.focus(),40)}
+$('dayc').addEventListener('click',e=>{const k=key(today());
   const sb=e.target.closest('[data-rstep]');if(sb){if(sb.closest('.tday')&&pK()>k){flash('That’s tomorrow – tick it then');return}const x=rStepById(sb.dataset.rstep);if(x)stToggle(k,x);return}
   const rs=e.target.closest('[data-rsel]');if(rs){S.rSel=rs.dataset.rsel;try{localStorage.setItem('lifeos-rsel',S.rSel)}catch(x){}focusCard();return}
-  if(e.target.closest('[data-rnew]')){const id=uid();saveRt([...rtAll(),{id,name:'New routine',start:'12:00',end:'13:00',steps:[]}]);S.rSel=id;focusCard();setTimeout(()=>{const i=$('focus').querySelector('[data-rname]');i?.focus();i?.select()},40);return}
+  if(e.target.closest('[data-rnew]')){const id=uid();saveRt([...rtAll(),{id,name:'New routine',start:'12:00',end:'13:00',steps:[]}]);S.rSel=id;focusCard();setTimeout(()=>{const i=$('dayc').querySelector('[data-rname]');i?.focus();i?.select()},40);return}
   const dy=e.target.closest('[data-rday]');if(dy){const i=+dy.dataset.rday;rtEdit(r=>{let d=Array.isArray(r.days)&&r.days.length?[...r.days]:[0,1,2,3,4,5,6];d=d.includes(i)?d.filter(x=>x!==i):[...d,i].sort();if(!d.length)return;if(d.length===7)delete r.days;else r.days=d});render();return}
   const sd=e.target.closest('[data-rsdel]');if(sd){const id=sd.closest('[data-rid]').dataset.rid;rtEdit(r=>{r.steps=r.steps.filter(x=>x.id!==id)});return}
   if(e.target.closest('[data-rdel]')){const r=rtPick(k);if(r&&confirm(`Delete the "${r.name}" routine? Linked habits keep their ticks.`)){saveRt(rtAll().filter(x=>x.id!==r.id));S.rSel=null;focusCard()}return}});
-$('focus').addEventListener('keydown',e=>{const mk=e.target.closest?.('g[data-rstep]');if(mk&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const x=rStepById(mk.dataset.rstep);if(x)stToggle(key(today()),x);return}
+$('dayc').addEventListener('keydown',e=>{const mk=e.target.closest?.('g[data-rstep]');if(mk&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const x=rStepById(mk.dataset.rstep);if(x)stToggle(key(today()),x);return}
   if(e.target.matches('[data-rsnew]')&&e.key==='Enter'){e.preventDefault();rAddStep(e.target);return}
   if(e.key==='Enter'&&e.target.matches('[data-rsname],[data-rname]'))e.target.blur()});
-$('focus').addEventListener('change',e=>{const el=e.target,row=el.closest('[data-rid]'),id=row?.dataset.rid;
+$('dayc').addEventListener('change',e=>{const el=e.target,row=el.closest('[data-rid]'),id=row?.dataset.rid;
   if(el.matches('[data-rsname]')){const v=el.value.trim();if(v)rtEdit(r=>{r.steps.find(x=>x.id===id).name=v});return}
   if(el.matches('[data-rstime]')){rtEdit(r=>{const x=r.steps.find(x=>x.id===id);if(el.value)x.time=el.value;else delete x.time});return}
   if(el.matches('[data-rslink]')){rtEdit(r=>{const x=r.steps.find(x=>x.id===id);if(el.value)x.habit=el.value;else delete x.habit});flash(el.value?'Linked to '+S.habits[el.value].name:'Unlinked');render();return}
@@ -2078,7 +2110,7 @@ function todoPriorities(k,n=3,areas=null){const day=parse(k),di=(day.getDay()+6)
 function allPriorities(k){const hs=priorities(k,3).map(x=>({type:'habit',id:x.h.id,name:x.h.name,why:x.why,did:x.did,score:x.score,pinned:(S.days[k]||{}).focusH===x.h.id}));
   return[...hs,...todoPriorities(k,3)].sort((a,b)=>(b.pinned?100:b.score)-(a.pinned?100:a.score)).slice(0,5)}
 const isFocusH=id=>{const g=focusGoal();return!!g&&(g.habits||[]).includes(id)};
-function focusCard(){S.sel=key(today());const box=$('focus');if(!box)return;if(box.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+function focusCard(){dayCard();S.sel=key(today());const box=$('focus');if(!box)return;if(box.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
   const g=focusGoal(),auto=focusIsAuto(),k=S.sel||key(today()),tk=key(today()),d=S.days[k]||{},ls=layers(),hsAll=list().filter(isBuild);
   const l=g&&ls.find(x=>x.id===g.layer),p=g?goalProg(g):null,open=S.pOpen??(()=>{try{return localStorage.getItem('lifeos-popen')!=='0'}catch(e){return true}})(),all=S.pAll;
   const skip=new Set(d.skip||[]);
@@ -2130,7 +2162,6 @@ function focusCard(){S.sel=key(today());const box=$('focus');if(!box)return;if(b
         <input class="fnote" data-fdnote value="${esc(d.fnote||'')}" maxlength="100" placeholder="Set an intention for the day…" aria-label="Intention for the day"></div>
       <button class="ptog" data-ptog aria-expanded="${open}">${open?'Hide':'Show'}${open?'':` <b class="num">${nOpen}</b>`}<i class="chev">›</i></button></div>
     ${garden(routSorted.map(x=>x.h),opt,wk0,tk)}
-    ${dayPath(tk)}
     ${open?`<div class="pboard">
       <section><header><h3>Routine · this week</h3><span class="hint">Click a day to tick it · + logs a second time today</span></header>
         <div class="wgrid" role="grid" aria-label="This week's routine">
