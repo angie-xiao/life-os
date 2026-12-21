@@ -651,6 +651,10 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 </div></div>
 
 <style id="glass">
+.hbump{margin-left:8px;background:transparent;border:1px dashed rgba(168,181,138,.55);border-radius:999px;color:#d4e0b6;font:inherit;font-size:10.5px;font-weight:700;padding:0 7px;cursor:pointer}.hbump:hover{background:rgba(168,181,138,.16)}
+.focusc .xn{font-style:normal;font-size:11px;font-weight:700;color:#1b232c;background:#a8b58a;border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:1px}
+.focusc .rplus{flex:none;background:transparent;border:1px dashed rgba(168,181,138,.6);border-radius:999px;color:#d4e0b6;font:inherit;font-size:11.5px;font-weight:700;padding:3px 9px;cursor:pointer;transition:background .2s}
+.focusc .rplus:hover{background:rgba(168,181,138,.18)}
 /* job search table */
 .jbt{margin-top:8px}
 .jviews{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-items:center}
@@ -1116,9 +1120,10 @@ $('disc').onclick=()=>{const b=$('disc');if(b.dataset.arm){localStorage.removeIt
 
 /* ---------- habits: derived ---------- */
 const list=()=>Object.entries(S.habits).map(([id,h])=>({id,...h})).sort((a,b)=>{const t={focus:0,ongoing:1,minimum:2};return(t[a.tier]??1)-(t[b.tier]??1)||(a.order??0)-(b.order??0)}).map((h,i)=>({...h,color:COLORS[i%COLORS.length]}));
-const done=(k,id)=>!!S.days[k]?.checks?.[id];
+const nDone=(k,id)=>{const v=S.days[k]?.checks?.[id];return v===true?1:(+v||0)};
+const done=(k,id)=>nDone(k,id)>0;
 const weekKeys=m=>Array.from({length:7},(_,i)=>key(add(m,i)));
-const countWeek=(m,id)=>weekKeys(m).filter(k=>done(k,id)).length;
+const countWeek=(m,id)=>weekKeys(m).reduce((t,k)=>t+nDone(k,id),0);
 /* habit types, as you define them:
    maintain – your core routine: has a weekly target, counts toward your score, shows in today's priorities, and missing it costs you;
    build – a small bonus (+0.5 to its goal's score each time), never counts against you;
@@ -1132,7 +1137,10 @@ const hit=(h,n)=>isLim(h)?n<=h.target:isBonus(h)?n>=1:n>=h.target;
 function streak(h){let m=monday(today()),s=0;if(isBuild(h)&&hit(h,countWeek(m,h.id)))s=1;m=add(m,-7);
   const created=h.created?monday(parse(h.created)):null;
   for(let i=0;i<104;i++){if(created&&m<created)break;if(hit(h,countWeek(m,h.id)))s++;else break;m=add(m,-7)}return s}
-function toggle(k,id){const day={...(S.days[k]||{})};const c={...(day.checks||{})};if(c[id])delete c[id];else c[id]=true;day.checks=c;putDoc('days',k,day);render()}
+/* tap the check: 0 → done; tapping again takes one away (×2 → ×1 → not done). bump adds a make-up (up to ×3 a day). */
+function setCount(k,id,n){const day={...(S.days[k]||{})};const c={...(day.checks||{})};if(n>0)c[id]=n===1?true:n;else delete c[id];day.checks=c;putDoc('days',k,day);render()}
+function toggle(k,id){const n=nDone(k,id);setCount(k,id,n?n-1:1)}
+function bump(k,id){const n=nDone(k,id);if(n>=3){flash('Max ×3 in a day');return}setCount(k,id,n+1);flash(`Logged ×${n+1} today – make-up counted`)}
 const findHabit=w=>list().find(h=>h.id===w||h.name.toLowerCase().includes(w));
 
 /* ---------- metrics (each tile opens a detail drawer) ---------- */
@@ -1551,9 +1559,9 @@ function priorities(k,n=3){const day=parse(k),wk=monday(day),left=7-((day.getDay
   /* only maintain habits (your core routine) are priorities; ranked by urgency – can a tick today still hit the target, and how tight is it.
      Ranked as of the start of the day, so ticking one doesn't reshuffle the list. */
   const out=list().filter(h=>isBuild(h)).map(h=>{const did=done(k,h.id),c=countWeek(wk,h.id)-(did?1:0),need=h.target-c;
-      return{h,c,need,did,left,score:(need<=left?1+need/left:.9)+(d.focusH===h.id?100:0)}})
+      return{h,c,need,did,left,score:(need<=left?1+need/left:need<=2*left?1.95:.9)+(d.focusH===h.id?100:0)}})
     .filter(x=>!x.did&&(x.need>0||d.focusH===x.h.id)).sort((a,b)=>b.score-a.score);
-  return out.slice(0,n).map(x=>({...x,why:(x.need>x.left?`${x.c}/${x.h.target} this week`:x.need===x.left?`${x.c}/${x.h.target} – needs ${x.left===1?'today':'every day left'}`:x.need===1?`1 more hits ${x.h.target}×`:`${x.c}/${x.h.target} · ${x.need} more, ${x.left} days left`)}))}
+  return out.slice(0,n).map(x=>({...x,why:(x.need>2*x.left?`${x.c}/${x.h.target} this week`:x.need>x.left?`${x.c}/${x.h.target} – double up: ${x.need} in ${x.left} day${x.left===1?'':'s'}`:x.need===x.left?`${x.c}/${x.h.target} – needs ${x.left===1?'today':'every day left'}`:x.need===1?`1 more hits ${x.h.target}×`:`${x.c}/${x.h.target} · ${x.need} more, ${x.left} days left`)}))}
 /* to-dos that belong in today's priorities: overdue, due today, planned for today (or earlier this week and still open), due in the next 2 days, or tied to the week's focus goal */
 function todoPriorities(k,n=3,areas=null){const day=parse(k),di=(day.getDay()+6)%7,fg=focusGoal(key(monday(day))),soon=key(add(day,2)),DN=['mon','tue','wed','thu','fri','sat','sun'];
   const out=[];for(const[id,t]of Object.entries(S.todos)){if(t.done)continue;if(areas&&!areas.includes(t.area||'personal'))continue;if(t.done&&t.doneAt!==k)continue;
@@ -1595,7 +1603,7 @@ function focusCard(){const box=$('focus');if(!box)return;if(box.contains(documen
   const weekPips=(h,c)=>`<span class="wpips">${Array.from({length:Math.min(7,h.target)},(_,i)=>`<i class="${i<c?'on':''}"></i>`).join('')}</span>`;
   const tile=(h,did,why,rank)=>{const c=countWeek(wk0,h.id);return`<div class="rtile ${did?'did':''}" style="--hc:${hcol(h.id)}">
       <button class="rck" data-pk="${esc(h.id)}" aria-pressed="${did}" aria-label="${did?'Undo':'Done:'} ${esc(h.name)}${rank?', priority '+rank:''}">${did?'':`<span class="rn num">${rank}</span>`}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7"/></svg></button>
-      <div class="rtx"><b>${esc(h.name)}</b><div class="rmeta">${weekPips(h,c)}<small>${did?'done today':esc(why)}</small></div></div>
+      <div class="rtx"><b>${esc(h.name)}${nDone(k,h.id)>1?` <em class="xn">×${nDone(k,h.id)}</em>`:''}</b><div class="rmeta">${weekPips(h,c)}<small>${did?(c<h.target?`${c}/${h.target} this week`:'done today'):esc(why)}</small></div></div>${did&&c<h.target?`<button class="rplus" data-pbump="${esc(h.id)}" title="Did it again today – counts as a make-up" aria-label="Log ${esc(h.name)} again today">+1</button>`:''}
       ${did?'':`<button class="pskip" data-pskip="${esc(h.id)}" title="Not today" aria-label="Skip ${esc(h.name)} today">×</button>`}</div>`};
   const tcard=(x,i)=>{const t=S.todos[x.id]||{},hot=/overdue|due today/.test(x.why);return`<div class="tcard ${hot?'hot':''} ${t.pri==='high'?'hi':''}">
       <button class="tck" data-pt="${esc(x.id)}" aria-label="Done: ${esc(x.name)}"></button>
@@ -1622,13 +1630,13 @@ function trendBars(h,n=8){const lim=isLim(h);return Array.from({length:n},(_,i)=
 function prioRank(id){const r=priorities(S.sel||key(today()),3),i=r.findIndex(x=>x.h.id===id);return i<0||r[i].did?0:i+1}
 function hchip(h){const lim=isLim(h),arm=S.hDel===h.id,n=countWeek(S.week,h.id);
   const dk=S.sel||key(today()),on=done(dk,h.id);
-  return`<div class="hrow ${arm?'arm':''} ${lim?'lim':''} ${isBonus(h)?'bon':''} ${on?'did':''} ${isFocusH(h.id)?'fz':''}" data-hid="${esc(h.id)}"><span class="grip" aria-hidden="true" title="Drag to another goal">⋮⋮</span>${(r=>r?`<span class="prk" title="Today's #${r}">#${r}</span>`:'')(prioRank(h.id))}<button class="hck ${on?'on':''}" data-hk2 aria-pressed="${on}" aria-label="${on?'Undo':'Log'} ${esc(h.name)}">${on?'✓':''}</button>
+  return`<div class="hrow ${arm?'arm':''} ${lim?'lim':''} ${isBonus(h)?'bon':''} ${on?'did':''} ${isFocusH(h.id)?'fz':''}" data-hid="${esc(h.id)}"><span class="grip" aria-hidden="true" title="Drag to another goal">⋮⋮</span>${(r=>r?`<span class="prk" title="Today's #${r}">#${r}</span>`:'')(prioRank(h.id))}<button class="hck ${on?'on':''}" data-hk2 aria-pressed="${on}" aria-label="${on?'Undo':'Log'} ${esc(h.name)}">${on?(nDone(dk,h.id)>1?'×'+nDone(dk,h.id):'✓'):''}</button>
     <input value="${esc(h.name)}" data-hname2 aria-label="Rename ${esc(h.name)}">
     ${arm?`<span class="hconf">Delete? History stays.</span><button class="ay" data-hyes>Delete</button><button class="an" data-hno>Cancel</button>`:`
     ${isBonus(h)?`<span class="tpips bonp" title="${hType(h)==='bonus'?'Big':'Small'} bonus: +${bonusPts(h)} to this goal's score each time"><b class="num">${n?'+'+(n*bonusPts(h)):'+0'}</b> ${hType(h)==='bonus'?'bonus':'small bonus'}</span>`:`<span class="tpips" role="radiogroup" aria-label="Times per week">${[1,2,3,4,5,6,7].map(x=>`<button class="${x<=h.target?'on':''}" data-hset="${x}" role="radio" aria-checked="${x===h.target}" aria-label="${x} per week" title="${lim?'At most':'At least'} ${x}× a week"></button>`).join('')}<button class="hcap num" data-hcap title="${lim?'At most':'At least'} ${h.target}× a week – tap to switch to ${lim?'at least':'at most'}" aria-label="${lim?'At most':'At least'} ${h.target} a week, tap to switch">${lim?'≤':''}${h.target}×</button></span>`}
     <span class="kseg" role="group" aria-label="Type">${[['maintain','Maintain','Core routine: has a weekly target, shows in today\'s priorities, counts against you if missed'],['build','Build','Small bonus: +0.5 each time, never counts against you'],['bonus','Bonus','Big bonus: +1.5 each time, never counts against you']].map(([v,l,t])=>`<button class="${hType(h)===v?'on':''}" data-hk="${v}" title="${t}">${l}</button>`).join('')}</span>
     <button class="ax" data-hdel aria-label="Delete ${esc(h.name)}" title="Delete">×</button>`}
-    <span class="hwk num" title="This week">${n} this wk${isBonus(h)?' · '+(hType(h)==='bonus'?'bonus':'small bonus'):''}</span>
+    <span class="hwk num" title="This week">${n} this wk${on&&!isLim(h)&&n<h.target?`<button class="hbump" data-hbump title="Did it again today – make-up" aria-label="Log ${esc(h.name)} again today">+1 today</button>`:''}${isBonus(h)?' · '+(hType(h)==='bonus'?'bonus':'small bonus'):''}</span>
     <button class="htr" data-htr aria-expanded="${S.hHist===h.id}" aria-label="${esc(h.name)}: last 8 weeks. Tap for 12-week history">${trendBars(h)}</button></div>${S.hHist===h.id?`<div class="hhist"><span>12 weeks</span><div class="htr big">${trendBars(h,12)}</div><small>${(()=>{const ws=Array.from({length:12},(_,i)=>add(S.week,-7*i)).filter(w=>!(h.created&&w<monday(parse(h.created)))),hits=ws.filter(w=>{const c=countWeek(w,h.id);return lim?c<=h.target:c>=h.target}).length;return`${hits} of ${ws.length} weeks on target`})()}</small></div>`:''}`}
 function tpill(h,k){const on=done(k,h.id),lim=isLim(h);return`<button class="tp ${on?'on':''} ${lim?'lim':''}" data-k="${k}" data-h="${esc(h.id)}" aria-pressed="${on}">${esc(h.name)}${lim?' ≤'+h.target:''}</button>`}
 function mapInfo(sel){const box=$('gstat'),el={style:box.style,set innerHTML(h){if(box._h!==h){box.innerHTML=h;box._h=h}}},tk=key(today()),k=S.sel||tk,kd=parse(k),dd=S.days[k]||{},st=S.settings,hs=list(),keys=weekKeys(S.week);
@@ -1753,6 +1761,7 @@ $('focus').addEventListener('click',e=>{if(e.target.closest('[data-fopen]')){S.f
   const sk=e.target.closest('[data-pskip]');if(sk){const k=S.sel||key(today()),cur=S.days[k]?.skip||[];setDay(k,{skip:[...cur,sk.dataset.pskip]});flash('Skipped for today');focusCard();return}
   const fs=e.target.closest('[data-fset]');if(fs){S.fOpen=false;setFocus({goal:fs.dataset.fset||null});flash(fs.dataset.fset?'Focus pinned for this week':'Focus back on auto');render();brief();return}
   const tb=e.target.closest('[data-pt]');if(tb){const id=tb.dataset.pt,t=S.todos[id];if(!t)return;if(t.done){const n={...t};delete n.done;delete n.doneAt;putDoc('todos',id,n);todo();brief()}else doneTask(id);focusCard();return}
+  const pb=e.target.closest('[data-pbump]');if(pb){bump(S.sel||key(today()),pb.dataset.pbump);return}
   const b=e.target.closest('[data-pk]');if(!b)return;toggle(S.sel||key(today()),b.dataset.pk)});
 $('gstat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,cur=mapSel;
   if(d.mapl){S.gOpen=undefined;mapSel={type:'layer',l:d.mapl};mapFocus(mapSel);mapInfo(mapSel);return}
@@ -1771,7 +1780,8 @@ $('gstat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(d.mapedit==='layer'&&cur)openEdit('layer',cur.l);
   if(d.mapedit==='goal'&&cur?.g)openEdit('goal',cur.g)});
 $('gstat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,chip=b.closest('[data-hid]'),id=chip?.dataset.hid,h=id&&S.habits[id];
-  if('hk2'in d){toggle(S.sel||key(today()),id);return}
+  if('hbump'in d){bump(S.sel||key(today()),id);return}
+  if('hk2'in d){if(e.shiftKey||e.altKey){bump(S.sel||key(today()),id);return}toggle(S.sel||key(today()),id);return}
   if('hedit'in d){S.hEdit=!S.hEdit;S.hDel=null;S.hOpen=S.hEdit?(mapSel?.g||undefined):undefined;mapSel=null;mapFocus(null);mapInfo(null);return}
   if(d.hopen!==undefined){S.hOpen=S.hOpen===d.hopen?null:d.hopen;S.hDel=null;mapInfo(null);return}
   if(!h)return;
