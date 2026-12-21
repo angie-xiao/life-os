@@ -657,6 +657,10 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 </div></div>
 
 <style id="glass">
+.kc .kpri{font-size:13px!important;opacity:.35}
+.kc.p-high .kpri{font-size:10.5px!important}
+.focusc .thi{font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#1b232c;background:#e9cfa0;border-radius:999px;padding:1px 7px}
+.focusc .tcard.hi,.focusc .tcard:has(.thi){box-shadow:inset 3px 0 0 #e9cfa0}
 /* priorities: your list on top, everything else tucked away */
 .focusc .tcard.sug{background:linear-gradient(160deg,rgba(255,255,255,.04),rgba(255,255,255,.015));border-style:dashed}
 .focusc .tsug{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--dim)}
@@ -1695,10 +1699,11 @@ function focusCard(){S.sel=key(today());const box=$('focus');if(!box)return;if(b
     ['Personal',todoPriorities(k,6,['personal','job']).filter(x=>!skip.has(x.id))],['Work',todoPriorities(k,6,['work']).filter(x=>!skip.has(x.id))]];
   const hab=cols[0][1],rout=priorities(k,99,true).filter(x=>!skip.has(x.h.id)||x.did),doneH=rout.filter(x=>x.did&&!x.off).map(x=>x.h),opt=list().filter(isBonus),tk2=(()=>{const ar=tab==='work'?['work']:['personal','job'],P=(S.settings.tpin||{})[tab]||[],D=new Set((S.settings.tdrop||{})[tab]||[]);
     const open=Object.entries(S.todos).filter(([id,t])=>!t.done&&ar.includes(t.area||'personal'));const openIds=new Set(open.map(([id])=>id));
-    const sug=todoPriorities(k,999,ar).filter(x=>!D.has(x.id)&&!P.includes(x.id)).slice(0,Math.max(0,3-P.filter(id=>openIds.has(id)).length));
+    const HI=open.filter(([id,t])=>t.pri==='high'&&!P.includes(id)&&!D.has(id)).map(([id])=>id);
+    const sug=todoPriorities(k,999,ar).filter(x=>!D.has(x.id)&&!P.includes(x.id)&&!HI.includes(x.id)).slice(0,Math.max(0,3-P.filter(id=>openIds.has(id)).length-HI.length));
     const sc=Object.fromEntries(todoPriorities(k,999,ar).map(x=>[x.id,x]));
     const mk=(id,why)=>{const t=S.todos[id];return{type:'todo',id,name:t.title,why:sc[id]?.why||why||(t.due?`due ${dshort(t.due)}`:(tcols().find(c=>c[0]===(t.col||'standing'))||[,'Standing'])[1]),goal:t.goal&&goals().find(g=>g.id===t.goal)?.name}};
-    const pri=[...P.filter(id=>openIds.has(id)).map(id=>({...mk(id),pinned:true})),...sug.map(x=>({...x,pinned:false}))];
+    const pri=[...P.filter(id=>openIds.has(id)).map(id=>({...mk(id),pinned:true})),...HI.map(id=>({...mk(id),pinned:true,hi:true})),...sug.map(x=>({...x,pinned:false}))];
     const inPri=new Set(pri.map(x=>x.id)),rest=open.filter(([id])=>!inPri.has(id)).map(([id])=>mk(id)).sort((a,b)=>(S.todos[a.id].due||'9999')<(S.todos[b.id].due||'9999')?-1:1);
     return{pri,rest}})(),tks=tk2.pri;
   const nOpen=hab.length+tks.length;
@@ -1726,7 +1731,7 @@ function focusCard(){S.sel=key(today());const box=$('focus');if(!box)return;if(b
       ${did?`<span class="rstep" title="Did it more than once today? Each one counts toward the week."><button data-tminus="${esc(h.id)}" aria-label="One less today">−</button><b class="num">${n}×</b><button data-tplus="${esc(h.id)}" aria-label="One more today">+</button></span>`:''}</div>`};
   const tcard=(x,i)=>{const t=S.todos[x.id]||{},hot=/overdue|due today/.test(x.why);return`<div class="tcard ${hot?'hot':''} ${t.pri==='high'?'hi':''} ${x.pinned?'pin':'sug'}" draggable="true" data-tid="${esc(x.id)}"><span class="tgrip" aria-hidden="true" title="Drag to reorder">⋮⋮</span>
       <button class="tck" data-pt="${esc(x.id)}" aria-label="Done: ${esc(x.name)}"></button>
-      <div class="rtx"><b>${esc(x.name)}</b><div class="rmeta">${x.pinned?'':'<span class="tsug">suggested</span>'}<span class="tchip">${esc(x.why)}</span>${x.goal?`<small>${esc(x.goal)}</small>`:''}</div></div>
+      <div class="rtx"><b>${esc(x.name)}</b><div class="rmeta">${S.todos[x.id]?.pri==='high'?'<span class="thi">★ High</span>':x.pinned?'':'<span class="tsug">suggested</span>'}${(w=>w?`<span class="tchip">${esc(w)}</span>`:'')(String(x.why||'').replace(/^high priority( · )?/,''))}${x.goal?`<small>${esc(x.goal)}</small>`:''}</div></div>
       <button class="tdrop" data-tdrop="${esc(x.id)}" title="Take off my priority list" aria-label="Remove ${esc(x.name)} from priorities">×</button></div>`};
   const trow=x=>`<div class="trow2"><button class="tck2b" data-pt="${esc(x.id)}" aria-label="Done: ${esc(x.name)}"></button><span class="trn">${esc(x.name)}</span><small>${esc(x.why)}</small><button class="tadd" data-tpin="${esc(x.id)}" title="Add to my priorities">+ Priority</button></div>`;
   box.innerHTML=`<div class="fhead">
@@ -1895,7 +1900,7 @@ $('focus').addEventListener('click',e=>{if(e.target.closest('[data-fopen]')){S.f
   if(e.target.closest('[data-pall]')){S.pAll=!S.pAll;focusCard();return}
   if(e.target.closest('[data-tall]')){S.tAll=!S.tAll;focusCard();return}
   const tp=e.target.closest('[data-tpin]');if(tp){const tab=S.pTab||'personal',id=tp.dataset.tpin,P=[...((S.settings.tpin||{})[tab]||[])].filter(x=>x!==id),D=((S.settings.tdrop||{})[tab]||[]).filter(x=>x!==id);P.push(id);putDoc('settings','main',{tpin:{...(S.settings.tpin||{}),[tab]:P},tdrop:{...(S.settings.tdrop||{}),[tab]:D}});flash('Added to priorities');focusCard();return}
-  const td=e.target.closest('[data-tdrop]');if(td){const tab=S.pTab||'personal',id=td.dataset.tdrop,P=((S.settings.tpin||{})[tab]||[]).filter(x=>x!==id),D=[...new Set([...((S.settings.tdrop||{})[tab]||[]),id])];putDoc('settings','main',{tpin:{...(S.settings.tpin||{}),[tab]:P},tdrop:{...(S.settings.tdrop||{}),[tab]:D}});flash('Removed from priorities – it\'s still in All other tasks');focusCard();return}
+  const td=e.target.closest('[data-tdrop]');if(td){const tab=S.pTab||'personal',id=td.dataset.tdrop;if(S.todos[id]?.pri==='high'){const n={...S.todos[id]};delete n.pri;putDoc('todos',id,n)}const P=((S.settings.tpin||{})[tab]||[]).filter(x=>x!==id),D=[...new Set([...((S.settings.tdrop||{})[tab]||[]),id])];putDoc('settings','main',{tpin:{...(S.settings.tpin||{}),[tab]:P},tdrop:{...(S.settings.tdrop||{}),[tab]:D}});flash('Removed from priorities – it\'s still in All other tasks');focusCard();return}
   const pt=e.target.closest('[data-ptab]');if(pt){S.pTab=pt.dataset.ptab;try{localStorage.setItem('lifeos-ptab',S.pTab)}catch(e){}focusCard();return}
   const wsg=e.target.closest('[data-wseg]');if(wsg){S.wOpen=S.wOpen===wsg.dataset.wseg?null:wsg.dataset.wseg;focusCard();return}
   const mg=e.target.closest('[data-mapgoal]');if(mg){S.wOpen=null;mapSel={type:'layer',l:mg.dataset.l};S.gOpen=mg.dataset.mapgoal;focusCard();lifeMap();document.querySelector('.gmap')?.scrollIntoView({behavior:'smooth',block:'start'});return}
@@ -2270,7 +2275,7 @@ function todo(){
   $('kb').innerHTML=tcols().map(([c,l,col])=>{
     const PR={high:0,undefined:1,'':1,low:2},cards=ts.filter(t=>(t.col||'standing')===c).sort((a,b)=>(PR[a.pri]-PR[b.pri])||((a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:(a.order??0)-(b.order??0)));
     return`<div class="kcol ${c===tc?'tdy':''}" data-col="${c}" style="--c:${col}"><div class="kh"><button class="kdot" data-kcolor="${c}" title="Change colour" aria-label="Change colour of ${esc(l)}"></button><input class="khn" data-kname="${c}" value="${esc(l)}" aria-label="Rename column ${esc(l)}" title="Click to rename">${c===tc?'<em class="ktd">Today</em>':''}<small>${cards.length||''}</small>${FIXED.includes(c)?'':`<button class="kdel" data-kdel="${c}" title="Remove column" aria-label="Remove ${esc(l)}">×</button>`}</div>
-      ${cards.map(t=>`<div class="kc ${t.pri?'p-'+t.pri:''}" draggable="true" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.title)}"><button class="ck" data-done="${esc(t.id)}" aria-label="Mark done"></button><button class="kpri" data-pri="${esc(t.id)}" title="Priority: ${t.pri||'normal'} – tap to change" aria-label="Priority ${t.pri||'normal'}, tap to change">${t.pri==='high'?'High':t.pri==='low'?'Low':'·'}</button><span class="tt">${esc(t.title)}</span>${t.notes?`<span class="nt">${esc(t.notes)}</span>`:''}${goalChip(t)}${dueTag(t.due)}</div>`).join('')}
+      ${cards.map(t=>`<div class="kc ${t.pri?'p-'+t.pri:''}" draggable="true" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.title)}"><button class="ck" data-done="${esc(t.id)}" aria-label="Mark done"></button><button class="kpri" data-pri="${esc(t.id)}" title="${t.pri==='high'?'High priority – click to unmark':'Mark as high priority'}" aria-pressed="${t.pri==='high'}" aria-label="${t.pri==='high'?'Unmark high priority':'Mark high priority'}">${t.pri==='high'?'★ High':'☆'}</button><span class="tt">${esc(t.title)}</span>${t.notes?`<span class="nt">${esc(t.notes)}</span>`:''}${goalChip(t)}${dueTag(t.due)}</div>`).join('')}
       <button class="kadd" data-add="${c}">+ New</button></div>`}).join('')+`<button class="kaddcol" data-kaddcol>+ Add column</button>`}
 function addTask(col,title,area=S.area){title=title.trim();if(!title)return;putDoc('todos',uid(),{title,col,area,created:key(today()),order:Date.now()});if(route()==='todo')todo();brief()}
 function openAdd(col){const colEl=document.querySelector(`.kcol[data-col="${col}"]`);if(!colEl)return;const b=colEl.querySelector('.kadd');
@@ -2306,7 +2311,7 @@ $('kb').addEventListener('click',e=>{
     if(n&&kd.dataset.arm!=='1'){kd.dataset.arm='1';kd.textContent=`Move ${n} to Standing?`;kd.classList.add('arm');setTimeout(()=>{if(kd.isConnected){kd.dataset.arm='';kd.textContent='×';kd.classList.remove('arm')}},3500);return}
     Object.entries(S.todos).forEach(([tid,t])=>{if(t.col===id)putDoc('todos',tid,{...t,col:'standing'})});saveCols(tcols().filter(x=>x[0]!==id));flash('Column removed');return}
   if(e.target.closest('[data-kaddcol]')){const cs=tcols().map(x=>[...x]),id='c'+uid().slice(0,6);cs.push([id,'New column',SWATCH[cs.length%SWATCH.length]]);saveCols(cs);setTimeout(()=>{const i=document.querySelector(`[data-kname="${id}"]`);i?.focus();i?.select();i?.scrollIntoView({inline:'end',behavior:'smooth',block:'nearest'})},30);return}
-const pb=e.target.closest('[data-pri]');if(pb){e.stopPropagation();const id=pb.dataset.pri,t=S.todos[id],nx={undefined:'high','':'high',high:'low',low:''}[t.pri];const n={...t};if(nx)n.pri=nx;else delete n.pri;putDoc('todos',id,n);todo();focusCard();return}
+const pb=e.target.closest('[data-pri]');if(pb){e.stopPropagation();const id=pb.dataset.pri,t=S.todos[id],nx=t.pri==='high'?'':'high';const n={...t};if(nx)n.pri=nx;else delete n.pri;putDoc('todos',id,n);flash(nx?'Marked high priority – it\'s on your Routine priorities':'Priority back to normal');todo();focusCard();return}
   const d=e.target.closest('[data-done]');if(d){e.stopPropagation();d.textContent='✓';d.style.background='var(--c)';setTimeout(()=>doneTask(d.dataset.done),250);return}
   const a=e.target.closest('[data-add]');if(a){openAdd(a.dataset.add);return}const c=e.target.closest('.kc');if(c)openTask(c.dataset.id)});
 $('kb').addEventListener('keydown',e=>{const c=e.target.closest('.kc');if(c&&e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openTask(c.dataset.id)}});
@@ -2330,7 +2335,7 @@ $('ttbl').addEventListener('click',e=>{const F=S.tf;const so=e.target.closest('[
   if(e.target.closest('[data-tfclear]')){Object.assign(F,{q:'',col:'',pri:'',due:'',st:'open'});todoTable();return}
   const tr=e.target.closest('tr[data-id]');if(!tr)return;const id=tr.dataset.id,t=S.todos[id];if(!t)return;
   if(e.target.closest('[data-ttck]')){if(t.done){const n={...t};delete n.done;delete n.doneAt;putDoc('todos',id,n)}else putDoc('todos',id,{...t,done:true,doneAt:key(today())});todoTable();brief();focusCard();return}
-  if(e.target.closest('[data-tpri]')){const nx={undefined:'high','':'high',high:'low',low:''}[t.pri],n={...t};if(nx)n.pri=nx;else delete n.pri;putDoc('todos',id,n);todoTable();focusCard();return}
+  if(e.target.closest('[data-tpri]')){const nx=t.pri==='high'?'':'high',n={...t};if(nx)n.pri=nx;else delete n.pri;putDoc('todos',id,n);todoTable();focusCard();return}
   if(e.target.closest('[data-topen]'))openTask(id)});
 $('ttbl').addEventListener('input',e=>{if(e.target.matches('[data-tfil="q"]')){S.tf.q=e.target.value;clearTimeout(S._tq);S._tq=setTimeout(()=>{todoTable();const i=$('ttbl').querySelector('[data-tfil="q"]');i.focus();i.setSelectionRange(i.value.length,i.value.length)},180)}});
 $('ttbl').addEventListener('change',e=>{const el=e.target;if(el.matches('select[data-tfil]')){S.tf[el.dataset.tfil]=el.value;todoTable();return}
