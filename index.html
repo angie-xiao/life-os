@@ -649,6 +649,53 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 </div></div>
 
 <style id="glass">
+/* ---- priority board v2 ---- */
+.focusc{padding:22px clamp(20px,2.4vw,34px)!important}
+.focusc .fhead{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px!important}
+.focusc .ring{position:relative;width:64px;height:64px}
+.focusc .ring svg{width:64px;height:64px;transform:rotate(-90deg)}
+.focusc .ring circle{fill:none;stroke-width:6}.focusc .ring .rbg{stroke:rgba(255,255,255,.08)}
+.focusc .ring .rfg{stroke:url(#none);stroke:#a8b58a;stroke-linecap:round;transition:stroke-dashoffset .8s var(--ease);filter:drop-shadow(0 0 6px rgba(168,181,138,.5))}
+.focusc .ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:18px;font-weight:700;letter-spacing:-.5px}
+.focusc .ring span{font-size:17px!important}.focusc .ring span span{position:static;display:inline;inset:auto}.focusc .ring span small{font-size:12px;color:var(--mute);font-weight:600;margin-left:1px}
+.focusc .htxt{display:grid;gap:3px;min-width:0}
+.focusc .hk{font-size:20px;font-weight:650;letter-spacing:-.3px}
+.focusc .hstats{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--mute)}
+.focusc .hstats span{display:inline-flex;align-items:center;gap:6px;color:var(--mute)!important}.focusc .hstats b{color:var(--ink)}
+.focusc .hstats i{width:7px;height:7px;border-radius:50%;background:#a8b58a}.focusc .hstats .bad i{background:#d9868f}.focusc .hstats .gold i{background:#e9cfa0}
+.focusc .htxt .fnote{max-width:520px;font-size:13px;padding:2px 0}
+.focusc .ptog{align-self:start}
+.focusc .pboard{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(18px,2.4vw,36px);margin-top:20px}
+@media(max-width:900px){.focusc .pboard{grid-template-columns:1fr}}
+.focusc .pboard section{min-width:0}
+.focusc .pboard header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.focusc .pboard h3{margin:0;font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--dim)}
+.focusc .pboard header>.num{font-size:12px;color:var(--mute)}
+.focusc .rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.focusc .rtile,.focusc .tcard{position:relative;display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:14px;background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);transition:transform .25s var(--ease),border-color .25s,background .25s}
+.focusc .rtile::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--hc);opacity:.85}
+.focusc .rtile:hover,.focusc .tcard:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.16)}
+.focusc .rck,.focusc .tck{flex:none;width:28px;height:28px;border-radius:50%;border:1.6px solid color-mix(in srgb,var(--hc,#e9cfa0) 70%,#fff 10%);background:transparent;display:grid;place-items:center;cursor:pointer;padding:0;transition:background .25s,transform .2s}
+.focusc .rck:hover,.focusc .tck:hover{transform:scale(1.08);background:color-mix(in srgb,var(--hc,#e9cfa0) 18%,transparent)}
+.focusc .rck svg,.focusc .tck svg{width:15px;height:15px;fill:none;stroke:#1b232c;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.focusc .rtile.did{background:linear-gradient(160deg,rgba(168,181,138,.14),rgba(168,181,138,.04));border-color:rgba(168,181,138,.28)}
+.focusc .rtile.did .rck{background:#a8b58a;border-color:#a8b58a}.focusc .rtile.did .rck svg{opacity:1}
+.focusc .rtile.did b{color:var(--mute)}
+.focusc .rtx{min-width:0;display:grid;gap:4px;flex:1}
+.focusc .rtx b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.focusc .rmeta{display:flex;align-items:center;gap:8px;min-width:0}
+.focusc .rmeta small{font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.focusc .wpips{display:inline-flex;gap:3px;flex:none}.focusc .wpips i{width:9px;height:4px;border-radius:2px;background:rgba(255,255,255,.14)}
+.focusc .wpips i.on{background:var(--hc);box-shadow:0 0 6px color-mix(in srgb,var(--hc) 60%,transparent)}
+.focusc .tlist{display:grid;gap:8px}
+.focusc .tck{border-radius:8px;--hc:#a9b7c6}
+.focusc .tcard.hot .tck{--hc:#d9868f}.focusc .tcard.hi::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:#e9cfa0}
+.focusc .tchip{font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--mute);white-space:nowrap}
+.focusc .tcard.hot .tchip{background:rgba(217,134,143,.16);color:#f0b4bb}
+.focusc .pskip{position:static!important;opacity:0}
+.focusc .rtile:hover .pskip,.focusc .tcard:hover .pskip{opacity:.8}
+.focusc .none{font-size:13px;color:var(--mute);margin:4px 0}
+.focusc .optr{margin-top:12px!important}
 .focusc .rcount{font-weight:600;letter-spacing:0;text-transform:none;color:var(--mute);font-size:12px}
 .focusc .rlist{gap:4px!important}
 .focusc .rlist li{min-height:30px!important}
@@ -1459,18 +1506,31 @@ function focusCard(){const box=$('focus');if(!box)return;if(box.contains(documen
   const seg=(t,html,col,bad)=>`<span class="wseg ${bad?'bad':''}" style="--d:${bad?'#d9868f':col}"><i></i>${html}</span>`;
   const rows=t=>t==='core'?hw.core.sort((a,b)=>a.on-b.on).map(x=>`<div class="wrow ${x.on?'':'bad'}"><b>${esc(x.h.name)}</b><span>${x.c}/${x.h.target} this week</span><em>${x.on?'on track':'behind'}</em></div>`)
     :hw[t].map(x=>`<div class="wrow"><b>${esc(x.h.name)}</b><span>${x.c}× this week</span><em class="pt">+${x.c*bonusPts(x.h)}</em></div>`);
+  const hcol=id=>layerOf(goals().find(g=>(g.habits||[]).includes(id))).color,wk0=monday(parse(k));
+  const tot=doneH.length+hab.length,pct=tot?doneH.length/tot:0,R=26,C=2*Math.PI*R,bonusT=hw.bdp+hw.bnp;
+  const weekPips=(h,c)=>`<span class="wpips">${Array.from({length:Math.min(7,h.target)},(_,i)=>`<i class="${i<c?'on':''}"></i>`).join('')}</span>`;
+  const tile=(h,did,why)=>{const c=countWeek(wk0,h.id);return`<div class="rtile ${did?'did':''}" style="--hc:${hcol(h.id)}">
+      <button class="rck" data-pk="${esc(h.id)}" aria-pressed="${did}" aria-label="${did?'Undo':'Done:'} ${esc(h.name)}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7"/></svg></button>
+      <div class="rtx"><b>${esc(h.name)}</b><div class="rmeta">${weekPips(h,c)}<small>${did?'done today':esc(why)}</small></div></div>
+      ${did?'':`<button class="pskip" data-pskip="${esc(h.id)}" title="Not today" aria-label="Skip ${esc(h.name)} today">×</button>`}</div>`};
+  const tcard=(x,i)=>{const t=S.todos[x.id]||{},hot=/overdue|due today/.test(x.why);return`<div class="tcard ${hot?'hot':''} ${t.pri==='high'?'hi':''}">
+      <button class="tck" data-pt="${esc(x.id)}" aria-label="Done: ${esc(x.name)}"></button>
+      <div class="rtx"><b>${esc(x.name)}</b><div class="rmeta"><span class="tchip">${esc(x.why)}</span>${x.goal?`<small>${esc(x.goal)}</small>`:''}</div></div>
+      <button class="pskip" data-pskip="${esc(x.id)}" title="Not today" aria-label="Skip ${esc(x.name)} today">×</button></div>`};
   box.innerHTML=`<div class="fhead">
-      <div class="wsum">${hw.core.length?seg('core',`Week: <b class="num">${onC}/${hw.core.length}</b> routines on track`,'#a8b58a',onC<hw.core.length):''}${hw.bd.length?seg('bd',`Build <b class="num">+${hw.bdp}</b>`,'#a9b7c6'):''}${hw.bn.length?seg('bn',`Bonus <b class="num">+${hw.bnp}</b>`,'#e9cfa0'):''}
-</div>
-      <input class="fnote" data-fdnote value="${esc(d.fnote||'')}" maxlength="100" placeholder="${k===tk?'Today':DAYL[(parse(k).getDay()+6)%7]}'s intention (optional)" aria-label="Intention for the day">
-      <button class="ptog" data-ptog aria-expanded="${open}">${open?'Hide':'Priorities'}${open?'':` <b class="num">${nOpen}</b>`}<i class="chev">›</i></button></div>
-    ${open?`<div class="pcols two"><div class="pcol"><div class="lbl">Today's routine <span class="rcount num">${doneH.length}/${doneH.length+hab.length} done</span></div>
-        <ol class="prio rlist">${hab.map((x,i)=>`<li class="habit"><button class="fck" data-pk="${esc(x.id)}" aria-pressed="false" aria-label="Done: ${esc(x.name)}">${i+1}</button><span class="pn"><b>${esc(x.name)}</b><small>${esc(x.why)}</small></span><button class="pskip" data-pskip="${esc(x.id)}" title="Not today" aria-label="Skip ${esc(x.name)} today">×</button></li>`).join('')}
-          ${doneH.map(h=>`<li class="habit did"><button class="fck on" data-pk="${esc(h.id)}" aria-pressed="true" aria-label="Undo ${esc(h.name)}">✓</button><span class="pn"><b>${esc(h.name)}</b><small>done today · ${countWeek(monday(parse(k)),h.id)}/${h.target} this week</small></span></li>`).join('')}
-          ${!hab.length&&!doneH.length?'<li class="none">No routine habits yet – set some habits to Maintain.</li>':!hab.length?'<li class="none">Routine done for today.</li>':''}</ol>
-        ${opt.length?`<div class="optr"><span>Extras</span>${opt.map(h=>{const on=done(k,h.id);return`<button class="ochip ${on?'on':''}" data-pk="${esc(h.id)}" aria-pressed="${on}" title="${hType(h)==='bonus'?'Big':'Small'} bonus">${on?'✓ ':''}${esc(h.name)} <em>+${bonusPts(h)}</em></button>`}).join('')}</div>`:''}</div>
-      <div class="pcol"><div class="lbl ttl">Tasks<span class="tsw" role="tablist">${[['personal','Personal'],['work','Work']].map(([v,l])=>`<button role="tab" aria-selected="${tab===v}" class="${tab===v?'on':''}" data-ptab="${v}">${l}</button>`).join('')}</span></div>
-        <ol class="prio">${tks.length?tks.map(item).join(''):`<li class="none">Nothing due today</li>`}</ol></div></div>`:''}`}
+      <div class="ring" title="${doneH.length} of ${tot} routine habits done today"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${R}" class="rbg"/><circle cx="32" cy="32" r="${R}" class="rfg" style="stroke-dasharray:${C};stroke-dashoffset:${C*(1-pct)}"/></svg><span class="num"><span>${doneH.length}<small>/${tot}</small></span></span></div>
+      <div class="htxt"><div class="hk">${k===tk?'Today':DAYL[(parse(k).getDay()+6)%7]+' '+parse(k).getDate()+' '+MON[parse(k).getMonth()]}</div>
+        <div class="hstats">${hw.core.length?`<span class="${onC<hw.core.length?'bad':''}"><i></i><b class="num">${onC}/${hw.core.length}</b> routines on track this week</span>`:''}${bonusT?`<span class="gold"><i></i><b class="num">+${bonusT}</b> bonus</span>`:''}</div>
+        <input class="fnote" data-fdnote value="${esc(d.fnote||'')}" maxlength="100" placeholder="Set an intention for the day…" aria-label="Intention for the day"></div>
+      <button class="ptog" data-ptog aria-expanded="${open}">${open?'Hide':'Show'}${open?'':` <b class="num">${nOpen}</b>`}<i class="chev">›</i></button></div>
+    ${open?`<div class="pboard">
+      <section><header><h3>Routine</h3><span class="num">${hab.length?hab.length+' to go':'all done'}</span></header>
+        <div class="rgrid">${hab.map(x=>tile(S.habits[x.id]&&{id:x.id,...S.habits[x.id]},false,x.why)).join('')}${doneH.map(h=>tile(h,true,'')).join('')}
+          ${!tot?'<p class="none">Set some habits to Maintain to build your routine.</p>':''}</div>
+        ${opt.length?`<div class="optr"><span>Extras</span>${opt.map(h=>{const on=done(k,h.id);return`<button class="ochip ${on?'on':''}" data-pk="${esc(h.id)}" aria-pressed="${on}" title="${hType(h)==='bonus'?'Big':'Small'} bonus">${on?'✓ ':''}${esc(h.name)} <em>+${bonusPts(h)}</em></button>`}).join('')}</div>`:''}</section>
+      <section><header><h3>Tasks</h3><span class="tsw" role="tablist">${[['personal','Personal'],['work','Work']].map(([v,l])=>`<button role="tab" aria-selected="${tab===v}" class="${tab===v?'on':''}" data-ptab="${v}">${l}</button>`).join('')}</span></header>
+        <div class="tlist">${tks.length?tks.map(tcard).join(''):'<p class="none">Nothing due today ✨</p>'}</div></section>
+    </div>`:''}`}
 /* trend: last 8 weeks vs target; tap for 12 */
 function trendBars(h,n=8){const lim=isLim(h);return Array.from({length:n},(_,i)=>{const w=add(S.week,-7*(n-1-i)),c=countWeek(w,h.id),pre=h.created&&w<monday(parse(h.created));
   const hit=lim?c<=h.target:isBonus(h)?c>=1:c>=h.target,ht=pre?2:Math.max(3,Math.round(22*Math.min(1,c/Math.max(isBonus(h)?2:h.target,1))));
