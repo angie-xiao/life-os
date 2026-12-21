@@ -649,6 +649,10 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 </div></div>
 
 <style id="glass">
+.hpri{margin-left:8px;background:transparent;border:1px solid transparent;border-radius:999px;color:var(--dim);font:inherit;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:0 6px;cursor:pointer;opacity:.55}
+.hpri:not(.p-high):not(.p-low){opacity:0}.hrow:hover .hpri,.hpri:focus{opacity:1!important;border-color:var(--line)}
+@media(hover:none){.hpri:not(.p-high):not(.p-low){opacity:.5}}
+.hpri.p-high{opacity:1;color:#1b232c;background:#e9cfa0}.hpri.p-low{opacity:.9;border-color:var(--line)}
 .focusc .pcols.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 @media(max-width:860px){.focusc .pcols.two{grid-template-columns:1fr}}
 .focusc .lbl.ttl{display:flex;align-items:center;gap:10px}
@@ -1382,11 +1386,15 @@ function dayFocus(k){const d=S.days[k]||{};if(d.focusH&&S.habits[d.focusH])retur
    Reachable ones first, tightest first (ticks needed ÷ days left, today included: 1 of 1 = must do today).
    A target that can no longer be hit still makes the list, right after, so it isn't dropped. Habits under the week's focus goal get a nudge. */
 function priorities(k,n=3){const day=parse(k),wk=monday(day),left=7-((day.getDay()+6)%7),fg=focusGoal(key(wk)),d=S.days[k]||{};
-  /* ranked as of the start of the day, so ticking one doesn't reshuffle the list */
+  /* ranked as of the start of the day, so ticking one doesn't reshuffle the list.
+     score = urgency (can a tick today still hit the target, and how tight is it) + importance:
+     your High/Low (+1 / −0.8), bigger weekly targets (+0.05 per time), its goal behind pace (+0.3), Build habits (+0.15), Stretch goals (−0.6) */
+  const owner={},behind=new Set();goals().filter(g=>!isAuto(g)).forEach(g=>{(g.habits||[]).forEach(id=>owner[id]=g);if(!goalPace(g,wk).on)behind.add(g.id)});
   const out=list().filter(h=>isBuild(h)).map(h=>{const did=done(k,h.id),c=countWeek(wk,h.id)-(did?1:0),need=h.target-c;
-      return{h,c,need,did,left,score:(need<=left?1+need/left:.9)+(fg&&(fg.habits||[]).includes(h.id)?.25:0)+(hType(h)==='build'?.15:0)+(d.focusH===h.id?100:0)-(goals().some(g=>gType(g)==='stretch'&&(g.habits||[]).includes(h.id))?.6:0)}})
+      const g=owner[h.id],imp=(h.pri==='high'?1:h.pri==='low'?-.8:0)+.05*Math.min(7,h.target)+(g&&behind.has(g.id)?.3:0)+(hType(h)==='build'?.15:0)-(g&&gType(g)==='stretch'?.6:0);
+      return{h,c,need,did,left,imp,score:(need<=left?1+need/left:.9)+imp+(d.focusH===h.id?100:0)}})
     .filter(x=>x.need>0||d.focusH===x.h.id).sort((a,b)=>b.score-a.score);
-  return out.slice(0,n).map(x=>({...x,why:x.did?'done today':x.need>x.left?`${x.need} to go, ${x.left} day${x.left===1?'':'s'} left – still worth it`:x.need===x.left?`needs every day left to hit ${x.h.target}×`:x.need===1?`1 more hits ${x.h.target}× this week`:`${x.need} more for ${x.h.target}×`}))}
+  return out.slice(0,n).map(x=>({...x,why:(x.h.pri==='high'&&!x.did?'high priority · ':'')+(x.did?'done today':x.need>x.left?`${x.need} to go, ${x.left} day${x.left===1?'':'s'} left – still worth it`:x.need===x.left?`needs every day left to hit ${x.h.target}×`:x.need===1?`1 more hits ${x.h.target}× this week`:`${x.need} more for ${x.h.target}×`)}))}
 /* to-dos that belong in today's priorities: overdue, due today, planned for today (or earlier this week and still open), due in the next 2 days, or tied to the week's focus goal */
 function todoPriorities(k,n=3,areas=null){const day=parse(k),di=(day.getDay()+6)%7,fg=focusGoal(key(monday(day))),soon=key(add(day,2)),DN=['mon','tue','wed','thu','fri','sat','sun'];
   const out=[];for(const[id,t]of Object.entries(S.todos)){if(t.col==='standing'||t.done)continue;if(areas&&!areas.includes(t.area||'personal'))continue;if(t.done&&t.doneAt!==k)continue;
@@ -1443,7 +1451,7 @@ function hchip(h){const lim=isLim(h),arm=S.hDel===h.id,n=countWeek(S.week,h.id);
     ${isBonus(h)?`<span class="tpips bonp" title="Bonus: +${BONUS} to this goal's score each time"><b class="num">${n?'+'+(n*BONUS):'+0'}</b> bonus</span>`:`<span class="tpips" role="radiogroup" aria-label="Times per week">${[1,2,3,4,5,6,7].map(x=>`<button class="${x<=h.target?'on':''}" data-hset="${x}" role="radio" aria-checked="${x===h.target}" aria-label="${x} per week" title="${lim?'At most':'At least'} ${x}× a week"></button>`).join('')}<button class="hcap num" data-hcap title="${lim?'At most':'At least'} ${h.target}× a week – tap to switch to ${lim?'at least':'at most'}" aria-label="${lim?'At most':'At least'} ${h.target} a week, tap to switch">${lim?'≤':''}${h.target}×</button></span>`}
     <span class="kseg" role="group" aria-label="Type">${[['maintain','Maintain','An established habit: keep it at its weekly target'],['build','Build','A new habit you\'re forming: ranks a little higher in priorities'],['bonus','Bonus','Nice to have: adds points when you do it, never counts against you']].map(([v,l,t])=>`<button class="${hType(h)===v?'on':''}" data-hk="${v}" title="${t}">${l}</button>`).join('')}</span>
     <button class="ax" data-hdel aria-label="Delete ${esc(h.name)}" title="Delete">×</button>`}
-    <span class="hwk num" title="This week">${n} this wk${isBonus(h)?' · bonus':''}</span>
+    <span class="hwk num" title="This week">${n} this wk${isBonus(h)?' · bonus':''}${isBonus(h)?'':`<button class="hpri ${h.pri?'p-'+h.pri:''}" data-hpri title="Priority: ${h.pri||'normal'} – tap to change" aria-label="Priority ${h.pri||'normal'}, tap to change">${h.pri==='high'?'High':h.pri==='low'?'Low':'Normal'}</button>`}</span>
     <button class="htr" data-htr aria-expanded="${S.hHist===h.id}" aria-label="${esc(h.name)}: last 8 weeks. Tap for 12-week history">${trendBars(h)}</button></div>${S.hHist===h.id?`<div class="hhist"><span>12 weeks</span><div class="htr big">${trendBars(h,12)}</div><small>${(()=>{const ws=Array.from({length:12},(_,i)=>add(S.week,-7*i)).filter(w=>!(h.created&&w<monday(parse(h.created)))),hits=ws.filter(w=>{const c=countWeek(w,h.id);return lim?c<=h.target:c>=h.target}).length;return`${hits} of ${ws.length} weeks on target`})()}</small></div>`:''}`}
 function tpill(h,k){const on=done(k,h.id),lim=isLim(h);return`<button class="tp ${on?'on':''} ${lim?'lim':''}" data-k="${k}" data-h="${esc(h.id)}" aria-pressed="${on}">${esc(h.name)}${lim?' ≤'+h.target:''}</button>`}
 function mapInfo(sel){const box=$('gstat'),el={style:box.style,set innerHTML(h){if(box._h!==h){box.innerHTML=h;box._h=h}}},tk=key(today()),k=S.sel||tk,kd=parse(k),dd=S.days[k]||{},st=S.settings,hs=list(),keys=weekKeys(S.week);
@@ -1591,6 +1599,7 @@ $('gstat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(!h)return;
   if(d.hset){putDoc('habits',id,{...h,target:+d.hset});render();return}
   if(d.hk){if(hType(h)!==d.hk){const n={...h,kind:d.hk};if(h.kind==='limit'&&d.hk!=='bonus')n.cap=true;if(d.hk==='bonus')delete n.cap;putDoc('habits',id,n)}render();return}
+  if('hpri'in d){const nx={undefined:'high','':'high',high:'low',low:''}[h.pri],n={...h};if(nx)n.pri=nx;else delete n.pri;putDoc('habits',id,n);render();return}
   if('hcap'in d){const n={...h,cap:!isLim(h)};if(h.kind==='limit'){n.kind='maintain';n.cap=false}putDoc('habits',id,n);render();return}
   if('hkind'in d){putDoc('habits',id,{...h,kind:isLim(h)?'build':'limit'});render();return}
   if('hdel'in d){S.hDel=id;mapInfo(null);return}
