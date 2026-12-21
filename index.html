@@ -658,6 +658,10 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 </div></div>
 
 <style id="glass">
+.focusc .tcard{cursor:grab}.focusc .tcard.dragging{opacity:.5;transform:scale(.98);border-style:dashed}
+.focusc .tgrip{flex:none;color:var(--dim);font-size:12px;letter-spacing:-2px;cursor:grab;opacity:.5;margin-right:-4px}
+.focusc .tcard:hover .tgrip{opacity:1}
+.focusc .tlist{max-height:none}
 .focusc .wg-c.rest .wg-b:not(.on){opacity:.35;border-style:dotted}
 .focusc .wg-row.off .wg-n{color:var(--mute)!important}
 .focusc .wg-row.off .wg-c.tdy{background:transparent;border-color:transparent}
@@ -1673,7 +1677,11 @@ function focusCard(){S.sel=key(today());const box=$('focus');if(!box)return;if(b
   let tab=S.pTab||(()=>{try{return localStorage.getItem('lifeos-ptab')||'personal'}catch(e){return'personal'}})();if(!['personal','work'].includes(tab))tab='personal';
   const cols=[['Habits',priorities(k,99).filter(x=>!skip.has(x.h.id)).map(x=>({type:'habit',id:x.h.id,name:x.h.name,why:x.why,did:x.did,pinned:d.focusH===x.h.id}))],
     ['Personal',todoPriorities(k,6,['personal','job']).filter(x=>!skip.has(x.id))],['Work',todoPriorities(k,6,['work']).filter(x=>!skip.has(x.id))]];
-  const hab=cols[0][1],rout=priorities(k,99,true).filter(x=>!skip.has(x.h.id)||x.did),doneH=rout.filter(x=>x.did&&!x.off).map(x=>x.h),opt=list().filter(isBonus),tks=cols[tab==='work'?2:1][1].slice(0,2);
+  const hab=cols[0][1],rout=priorities(k,99,true).filter(x=>!skip.has(x.h.id)||x.did),doneH=rout.filter(x=>x.did&&!x.off).map(x=>x.h),opt=list().filter(isBonus),tks=(()=>{const ar=tab==='work'?['work']:['personal','job'],sc=todoPriorities(k,999,ar).filter(x=>!skip.has(x.id)),seen=new Set(sc.map(x=>x.id));
+    const rest=S.tAll?Object.entries(S.todos).filter(([id,t])=>!t.done&&ar.includes(t.area||'personal')&&!seen.has(id)).map(([id,t])=>({type:'todo',id,name:t.title,why:t.due?`due ${dshort(t.due)}`:(tcols().find(c=>c[0]===(t.col||'standing'))||[,'Standing'])[1],did:false,score:0,goal:t.goal&&goals().find(g=>g.id===t.goal)?.name})).sort((a,b)=>(S.todos[a.id].due||'9999')<(S.todos[b.id].due||'9999')?-1:1):[];
+    const ord=(S.settings.tord||{})[tab]||[],ix=id=>{const i=ord.indexOf(id);return i<0?1e6:i};
+    const all=[...sc,...rest].map((x,i)=>({...x,_i:i})).sort((a,b)=>(ix(a.id)-ix(b.id))||(a._i-b._i));S._tcount=sc.length+(S.tAll?rest.length:Object.entries(S.todos).filter(([id,t])=>!t.done&&ar.includes(t.area||'personal')&&!seen.has(id)).length);
+    return S.tAll?all:all.slice(0,2)})();
   const nOpen=hab.length+tks.length;
   box.style.setProperty('--c',l?.color||'#e9cfa0');
   const item=(x,i)=>`<li class="${x.did?'did':''} ${x.type}"><button class="fck ${x.did?'on':''}" ${x.type==='todo'?'data-pt':'data-pk'}="${esc(x.id)}" aria-pressed="${x.did}" aria-label="${x.did?'Undo':'Done:'} ${esc(x.name)}">${x.did?'✓':i+1}</button>
@@ -1697,7 +1705,7 @@ function focusCard(){S.sel=key(today());const box=$('focus');if(!box)return;if(b
       <span class="rck" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 10.5l3.2 3.2L15 7"/></svg></span>
       <div class="rtx"><b>${esc(h.name)}</b><div class="rmeta">${weekPips(h,c)}<small>${c}/${h.target} this week</small>${behind?'<em class="rbh">behind</em>':''}</div></div>
       ${did?`<span class="rstep" title="Did it more than once today? Each one counts toward the week."><button data-tminus="${esc(h.id)}" aria-label="One less today">−</button><b class="num">${n}×</b><button data-tplus="${esc(h.id)}" aria-label="One more today">+</button></span>`:''}</div>`};
-  const tcard=(x,i)=>{const t=S.todos[x.id]||{},hot=/overdue|due today/.test(x.why);return`<div class="tcard ${hot?'hot':''} ${t.pri==='high'?'hi':''}">
+  const tcard=(x,i)=>{const t=S.todos[x.id]||{},hot=/overdue|due today/.test(x.why);return`<div class="tcard ${hot?'hot':''} ${t.pri==='high'?'hi':''}" draggable="true" data-tid="${esc(x.id)}"><span class="tgrip" aria-hidden="true" title="Drag to reorder">⋮⋮</span>
       <button class="tck" data-pt="${esc(x.id)}" aria-label="Done: ${esc(x.name)}"></button>
       <div class="rtx"><b>${esc(x.name)}</b><div class="rmeta"><span class="tchip">${esc(x.why)}</span>${x.goal?`<small>${esc(x.goal)}</small>`:''}</div></div>
       <button class="pskip" data-pskip="${esc(x.id)}" title="Not today" aria-label="Skip ${esc(x.name)} today">×</button></div>`};
@@ -1716,7 +1724,8 @@ function focusCard(){S.sel=key(today());const box=$('focus');if(!box)return;if(b
           ${opt.length?`<div class="wg-sec">Extras – bonus points, never count against you</div>${opt.map(h=>grow(h,true)).join('')}`:''}
         </div></section>
       <section><header><h3>Tasks</h3><span class="tsw" role="tablist">${[['personal','Personal'],['work','Work']].map(([v,l])=>`<button role="tab" aria-selected="${tab===v}" class="${tab===v?'on':''}" data-ptab="${v}">${l}</button>`).join('')}</span></header>
-        <div class="tlist">${tks.length?tks.map(tcard).join(''):'<p class="none">Nothing due today ✨</p>'}</div></section>
+        <div class="tlist" data-tlist>${tks.length?tks.map(tcard).join(''):'<p class="none">Nothing due today ✨</p>'}</div>
+        ${S._tcount>2||S.tAll?`<button class="pall" data-tall>${S.tAll?'Show top 2':`Show all ${S._tcount} open`}</button>`:''}</section>
     </div>`:''}`}
 /* trend: last 8 weeks vs target; tap for 12 */
 function trendBars(h,n=8){const lim=isLim(h);return Array.from({length:n},(_,i)=>{const w=add(S.week,-7*(n-1-i)),c=countWeek(w,h.id),pre=h.created&&w<monday(parse(h.created));
@@ -1845,11 +1854,25 @@ $('focus').addEventListener('change',e=>{const t=e.target,k=S.sel||key(today());
   if(t.matches('[data-fh]')){setDay(k,{focusH:t.value||null});focusCard();return}
   if(t.matches('[data-fdnote]')){setDay(k,{fnote:t.value.trim()||null});flash('Saved')}});
 document.addEventListener('click',e=>{if(S.wOpen&&!e.target.closest('.wsum')){S.wOpen=null;focusCard()}});
+/* tasks on the Routine board: drag to set your own order (saved per Personal / Work) */
+(()=>{let drag=null,ph=null;const box=$('focus');
+  const finish=()=>{if(!drag)return;const list=drag.parentElement,ids=[...list.querySelectorAll('[data-tid]')].map(x=>x.dataset.tid);drag.classList.remove('dragging');drag=null;
+    const tab=S.pTab||(()=>{try{return localStorage.getItem('lifeos-ptab')||'personal'}catch(e){return'personal'}})(),cur=((S.settings.tord||{})[tab]||[]).filter(id=>!ids.includes(id));
+    putDoc('settings','main',{tord:{...(S.settings.tord||{}),[tab]:[...ids,...cur]}});flash('Order saved');focusCard()};
+  box.addEventListener('dragstart',e=>{const c=e.target.closest?.('[data-tid]');if(!c)return;drag=c;c.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',c.dataset.tid)}catch(x){}});
+  box.addEventListener('dragover',e=>{if(!drag)return;const list=e.target.closest?.('[data-tlist]');if(!list||list!==drag.parentElement)return;e.preventDefault();
+    const after=[...list.querySelectorAll('[data-tid]:not(.dragging)')].find(c=>{const r=c.getBoundingClientRect();return e.clientY<r.top+r.height/2});list.insertBefore(drag,after||null)});
+  box.addEventListener('drop',e=>{if(drag){e.preventDefault();finish()}});box.addEventListener('dragend',finish);
+  /* touch: long-press the ⋮⋮ grip, then drag */
+  box.addEventListener('touchstart',e=>{const g=e.target.closest?.('.tgrip');if(!g)return;drag=g.closest('[data-tid]');drag.classList.add('dragging')},{passive:true});
+  box.addEventListener('touchmove',e=>{if(!drag)return;e.preventDefault();const t=e.touches[0],list=drag.parentElement;const after=[...list.querySelectorAll('[data-tid]:not(.dragging)')].find(c=>{const r=c.getBoundingClientRect();return t.clientY<r.top+r.height/2});list.insertBefore(drag,after||null)},{passive:false});
+  box.addEventListener('touchend',()=>finish());})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.wOpen){S.wOpen=null;focusCard()}});
 $('focus').addEventListener('keydown',e=>{if(e.key==='Escape'&&S.wOpen){S.wOpen=null;focusCard();return}if(e.key==='Enter'&&e.target.matches('.fnote'))e.target.blur()});
 $('focus').addEventListener('click',e=>{if(e.target.closest('[data-fopen]')){S.fOpen=!S.fOpen;focusCard();return}
   if(e.target.closest('[data-ptog]')){const o=!(S.pOpen??(()=>{try{return localStorage.getItem('lifeos-popen')!=='0'}catch(e){return true}})());S.pOpen=o;try{localStorage.setItem('lifeos-popen',o?'1':'0')}catch(e){}focusCard();return}
   if(e.target.closest('[data-pall]')){S.pAll=!S.pAll;focusCard();return}
+  if(e.target.closest('[data-tall]')){S.tAll=!S.tAll;focusCard();return}
   const pt=e.target.closest('[data-ptab]');if(pt){S.pTab=pt.dataset.ptab;try{localStorage.setItem('lifeos-ptab',S.pTab)}catch(e){}focusCard();return}
   const wsg=e.target.closest('[data-wseg]');if(wsg){S.wOpen=S.wOpen===wsg.dataset.wseg?null:wsg.dataset.wseg;focusCard();return}
   const mg=e.target.closest('[data-mapgoal]');if(mg){S.wOpen=null;mapSel={type:'layer',l:mg.dataset.l};S.gOpen=mg.dataset.mapgoal;focusCard();lifeMap();document.querySelector('.gmap')?.scrollIntoView({behavior:'smooth',block:'start'});return}
