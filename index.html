@@ -2247,14 +2247,14 @@ const saveCfg=c=>putDoc('settings','main',{tcfg:{...(S.settings.tcfg||{}),[S.are
 const cName=c=>c.name||TB[c.id]?.n||'Untitled',cType=c=>TB[c.id]?(TB[c.id].type||c.id):c.type;
 const fval=(t,cid)=>cid==='sh'?t.sh:(t.f||{})[cid];
 function setF(id,cid,v){const t=S.todos[id];if(!t)return;const n={...t};if(cid==='sh'){if(v)n.sh=v;else delete n.sh}else{n.f={...(t.f||{})};if(v===''||v==null)delete n.f[cid];else n.f[cid]=v;if(!Object.keys(n.f).length)delete n.f}putDoc('todos',id,n)}
-function todoTable(){const F=S.tf||(S.tf={q:'',col:'',pri:'',due:'',st:'open',sort:'pri',dir:1}),tk=key(today()),wk=key(add(monday(today()),6));
+function todoTable(){const F=S.tf||(S.tf={q:'',col:[],sh:[],pri:[],due:[],st:['open'],sort:'pri',dir:1});if(!Array.isArray(F.st))F.st=F.st==='all'?[]:[F.st||'open'];msArr(F,['col','sh','pri','due']);const tk=key(today()),wk=key(add(monday(today()),6));
   const PR={high:0,'':1,undefined:1,low:2},CI=Object.fromEntries(tcols().map(([c],i)=>[c,i]));
   const cfg=tcfg(),vis=cfg.filter(c=>!c.hidden),shV=vis.some(c=>c.id==='sh');
   let rows=Object.entries(S.todos).map(([id,t])=>({id,...t})).filter(t=>(t.area||'personal')===S.area)
-    .filter(t=>F.st==='all'||(F.st==='done'?t.done:!t.done))
+    .filter(t=>!F.st.length||F.st.includes(t.done?'done':'open'))
     .filter(t=>!F.q||(t.title+' '+(t.notes||'')+' '+Object.values(t.f||{}).join(' ')).toLowerCase().includes(F.q.toLowerCase()))
-    .filter(t=>!F.col||(t.col||'standing')===F.col).filter(t=>!shV||!F.sh||(F.sh==='none'?!labOf('sh',t.sh):t.sh===F.sh)).filter(t=>!F.pri||(t.pri||'normal')===F.pri)
-    .filter(t=>!F.due||(F.due==='overdue'?t.due&&t.due<tk&&!t.done:F.due==='week'?t.due&&t.due<=wk:F.due==='none'?!t.due:true));
+    .filter(t=>!F.col.length||F.col.includes(t.col||'standing')).filter(t=>!shV||!F.sh.length||F.sh.includes(labOf('sh',t.sh)?t.sh:'none')).filter(t=>!F.pri.length||F.pri.includes(t.pri||'normal'))
+    .filter(t=>!F.due.length||F.due.some(d=>d==='overdue'?t.due&&t.due<tk&&!t.done:d==='week'?t.due&&t.due<=wk:!t.due));
   const val=c=>{const ty=cType(c),id=c.id;if(id==='pri')return t=>PR[t.pri];if(id==='title')return t=>(t.title||'').toLowerCase();if(id==='col')return t=>CI[t.col||'standing']??99;
     if(id==='due')return t=>t.due||'9999';if(id==='goal')return t=>(t.goal&&goalOf(t.goal)?.name||'~').toLowerCase();if(id==='created')return t=>t.created||'';
     if(ty==='label'){const I=Object.fromEntries(labs(id).map((x,i)=>[x.id,i]));return t=>I[fval(t,id)]??99}
@@ -2274,9 +2274,8 @@ function todoTable(){const F=S.tf||(S.tf={q:'',col:'',pri:'',due:'',st:'open',so
     if(ty==='date')return`<td><input type="date" data-tf="${id}" value="${esc(v||'')}" aria-label="${esc(cName(c))}"></td>`;
     return`<td><input class="tcin ${ty==='number'?'num':''}" ${ty==='number'?'type="number" step="any"':''} data-tf="${id}" value="${esc(v??'')}" placeholder="–" aria-label="${esc(cName(c))}"></td>`};
   $('ttbl').innerHTML=`<div class="tfbar"><input type="search" data-tfil="q" value="${esc(F.q)}" placeholder="Search tasks…" aria-label="Search">
-      ${sel('col',[['','Any day'],...tcols().map(([c,l])=>[c,l])])}${shV?sel('sh',[['','Any '+cName(cfg.find(c=>c.id==='sh')).toLowerCase()],...labs('sh').map(x=>[x.id,x.name]),['none','None']]):''}${sel('pri',[['','Any priority'],['high','High'],['normal','Normal'],['low','Low']])}
-      ${sel('due',[['','Any due date'],['overdue','Overdue'],['week','Due this week'],['none','No due date']])}${sel('st',[['open','Open'],['done','Done'],['all','All']])}
-      <span class="tfn num">${rows.length} task${rows.length===1?'':'s'}</span>${F.q||F.col||F.pri||F.due||(shV&&F.sh)||F.st!=='open'?'<button class="lnk" data-tfclear>Clear filters</button>':''}</div>
+      ${msBtn('t','col')}${shV?msBtn('t','sh','Any '+cName(cfg.find(c=>c.id==='sh')).toLowerCase()):''}${msBtn('t','pri')}${msBtn('t','due')}${msBtn('t','st')}
+      <span class="tfn num">${rows.length} task${rows.length===1?'':'s'}</span>${F.q||F.col.length||F.pri.length||F.due.length||(shV&&F.sh.length)||F.st.join()!=='open'?'<button class="lnk" data-tfclear>Clear filters</button>':''}</div>
     <div class="ttwrap"><table class="tdt"><thead><tr><th class="ck"></th>${vis.map(th).join('')}<th class="thadd"><button class="thb" data-hadd title="Add or show a column" aria-label="Add column">+</button></th></tr></thead>
       <tbody>${rows.map(t=>{const late=t.due&&t.due<tk&&!t.done;return`<tr class="${t.done?'done':''} ${t.pri?'p-'+t.pri:''}" data-id="${esc(t.id)}">
         <td class="ck"><button class="tck2 ${t.done?'on':''}" data-ttck aria-label="${t.done?'Mark not done':'Mark done'}">${t.done?'✓':''}</button></td>
@@ -2358,16 +2357,23 @@ const JACT=['Apply this week','Referral first','Stretch','Only if relocating','L
 const JDONE=['Offer','Passed','Archived'],JOPEN_ACT=['Apply this week','Referral first'];
 const JOBOPEN=j=>JOPEN_ACT.includes(j.action)&&!JDONE.includes(j.status);
 const JSTC={New:'#9aa3ad','Resume ready':'#c9a27e',Networked:'#e2b48f','Referral asked':'#e9cfa0',Applied:'#a9b7c6','Followed up':'#f7c8d3',Interviewing:'#b9a6d9',Offer:'#a8b58a',Passed:'#d9868f',Archived:'#7d8590'};
-const JMS=[['st','Any status'],['type','Internal + external'],['act','Any action']],JMO={st:()=>JST,type:()=>['External','Internal'],act:()=>JACT};
-function msPop(k,anchor){S.msK=k;let p=$('mspop');if(!p){p=document.createElement('div');p.id='mspop';document.body.appendChild(p);
-    p.addEventListener('click',e=>{const F=S.jf,k=S.msK,b=e.target.closest('[data-msv]');
+/* multi-select filter dropdowns, shared by the job table (j) and the tracker table (t) */
+const MS={j:{F:()=>S.jf,draw:()=>jobsTable(),host:'jbt',defs:{st:['Any status',()=>JST.map(x=>[x,x,JSTC[x]])],type:['Internal + external',()=>[['External','External'],['Internal','Internal']]],act:['Any action',()=>JACT.map(x=>[x,x])]}},
+  t:{F:()=>S.tf,draw:()=>todoTable(),host:'ttbl',defs:{col:['Any day',()=>tcols().map(([c,l,k])=>[c,l,k])],sh:['Any stakeholder',()=>[...labs('sh').map(x=>[x.id,x.name,x.color]),['none','None']]],
+    pri:['Any priority',()=>[['high','High'],['normal','Normal'],['low','Low']]],due:['Any due date',()=>[['overdue','Overdue'],['week','Due this week'],['none','No due date']]],st:['Open + done',()=>[['open','Open'],['done','Done']]]}}};
+function msBtn(c,k,any){const F=MS[c].F(),opts=MS[c].defs[k][1](),L=Object.fromEntries(opts.map(o=>[o[0],o[1]])),v=F[k].map(x=>L[x]??x);
+  return`<button class="msb ${F[k].length?'on':''}" data-ms="${k}" data-msc="${c}">${v.length?esc(v.length>2?v.slice(0,2).join(', ')+' +'+(v.length-2):v.join(', ')):esc(any||MS[c].defs[k][0])}<span>▾</span></button>`}
+function msPop(c,k,anchor){S.msK=k;S.msC=c;let p=$('mspop');if(!p){p=document.createElement('div');p.id='mspop';document.body.appendChild(p);
+    p.addEventListener('click',e=>{const c=S.msC,k=S.msK,F=MS[c].F(),b=e.target.closest('[data-msv]');
       if(b){const v=b.dataset.msv;F[k]=F[k].includes(v)?F[k].filter(x=>x!==v):[...F[k],v]}else if(e.target.closest('[data-msclear]'))F[k]=[];else if(e.target.closest('[data-msonly]')){F[k]=[e.target.closest('[data-msonly]').dataset.msonly]}else return;
-      jobsTable();msPop(k,$('jbt').querySelector(`[data-ms="${k}"]`))})}
-  const F=S.jf;p.innerHTML=JMO[k]().map(v=>`<div class="msr"><button class="msi ${F[k].includes(v)?'on':''}" data-msv="${esc(v)}"><b>${F[k].includes(v)?'✓':''}</b>${k==='st'?`<i style="background:${JSTC[v]||'#9aa3ad'}"></i>`:''}${esc(v)}</button><button class="mso" data-msonly="${esc(v)}">only</button></div>`).join('')+(F[k].length?'<button class="msc" data-msclear>Clear</button>':'');
+      MS[c].draw();const a=$(MS[c].host).querySelector(`[data-ms="${k}"]`);if(a)msPop(c,k,a);else p.hidden=true})}
+  const F=MS[c].F();p.innerHTML=MS[c].defs[k][1]().map(([v,l,col])=>`<div class="msr"><button class="msi ${F[k].includes(v)?'on':''}" data-msv="${esc(v)}"><b>${F[k].includes(v)?'✓':''}</b>${col?`<i style="background:${col}"></i>`:''}${esc(l)}</button><button class="mso" data-msonly="${esc(v)}">only</button></div>`).join('')+(F[k].length?'<button class="msc" data-msclear>Clear</button>':'');
   p.hidden=false;const r=anchor.getBoundingClientRect();p.style.left=Math.max(8,Math.min(innerWidth-p.offsetWidth-8,r.left))+'px';p.style.top=(r.bottom+6)+'px'}
+const msArr=(F,ks)=>{for(const k of ks)if(!Array.isArray(F[k]))F[k]=F[k]&&F[k]!=='all'?[F[k]]:[]};
 document.addEventListener('mousedown',e=>{const p=$('mspop');if(p&&!p.hidden&&!p.contains(e.target)&&!e.target.closest('[data-ms]'))p.hidden=true});
 document.addEventListener('keydown',e=>{const p=$('mspop');if(e.key==='Escape'&&p&&!p.hidden)p.hidden=true});
-function jobsTable(){const F=S.jf||(S.jf={view:'short',q:'',st:[],type:[],act:[],sort:'fit',dir:-1});for(const k of['st','type','act'])if(!Array.isArray(F[k]))F[k]=F[k]?[F[k]]:[];const tk=key(today());
+document.addEventListener('click',e=>{const ms=e.target.closest('[data-ms]');if(!ms)return;const p=$('mspop');if(p&&!p.hidden&&S.msK===ms.dataset.ms&&S.msC===ms.dataset.msc){p.hidden=true;return}msPop(ms.dataset.msc,ms.dataset.ms,ms)});
+function jobsTable(){const F=S.jf||(S.jf={view:'short',q:'',st:[],type:[],act:[],sort:'fit',dir:-1});msArr(F,['st','type','act']);const tk=key(today());
   let rows=Object.entries(S.jobs).map(([id,j])=>({id,...j,fit:jfit(j)}));
   if(F.view==='short')rows=rows.filter(JOBOPEN);else if(F.view==='active')rows=rows.filter(j=>!JDONE.includes(j.status)&&j.status!=='New');
   rows=rows.filter(j=>(!F.st.length||F.st.includes(j.status))&&(!F.type.length||F.type.includes(j.type))&&(!F.act.length||F.act.includes(j.action))&&(!F.q||[j.role,j.company,j.why,j.location].join(' ').toLowerCase().includes(F.q.toLowerCase())));
@@ -2379,7 +2385,7 @@ function jobsTable(){const F=S.jf||(S.jf={view:'short',q:'',st:[],type:[],act:[]
   const cnt={short:Object.values(S.jobs).filter(JOBOPEN).length,active:Object.values(S.jobs).filter(j=>!JDONE.includes(j.status)&&j.status!=='New').length,all:Object.keys(S.jobs).length};
   $('jbt').innerHTML=`<div class="jviews">${[['short','🎯 Shortlist'],['active','In progress'],['all','All roles']].map(([v,l])=>`<button class="${F.view===v?'on':''}" data-jview="${v}">${l} <small class="num">${cnt[v]}</small></button>`).join('')}<button class="jadd" data-jadd>+ Add role</button></div>
     <div class="tfbar"><input type="search" data-jfil="q" value="${esc(F.q)}" placeholder="Search roles, companies…">
-      ${JMS.map(([k,any])=>`<button class="msb ${F[k].length?'on':''}" data-ms="${k}">${F[k].length?esc(F[k].length>2?F[k].slice(0,2).join(', ')+' +'+(F[k].length-2):F[k].join(', ')):any}<span>▾</span></button>`).join('')}
+      ${['st','type','act'].map(k=>msBtn('j',k)).join('')}
       <span class="tfn num">${rows.length} role${rows.length===1?'':'s'}</span>${F.st.length||F.type.length||F.act.length||F.q?'<button class="lnk" data-jclear>Clear filters</button>':''}</div>
     <div class="ttwrap"><table class="tdt jt"><thead><tr>${th('role','Role')}${th('company','Company')}${th('type','Type')}${th('status','Status')}${th('fu','Follow-up due')}${th('fit','Fit')}<th>Why</th><th>Connect with</th>${th('spons','Sponsorship')}${th('ai','AI res.')}<th>Gate</th></tr></thead><tbody>
     ${rows.map(j=>{const open=S.jOpen===j.id,late=j.fu&&j.fu<=tk&&!JDONE.includes(j.status);return`<tr data-jid="${esc(j.id)}" class="${open?'open':''}">
@@ -2457,7 +2463,7 @@ const pb=e.target.closest('[data-pri]');if(pb){e.stopPropagation();const id=pb.d
   const a=e.target.closest('[data-add]');if(a){openAdd(a.dataset.add);return}const c=e.target.closest('.kc');if(c)openTask(c.dataset.id)});
 $('kb').addEventListener('keydown',e=>{const c=e.target.closest('.kc');if(c&&e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openTask(c.dataset.id)}});
 $('jbt').addEventListener('click',e=>{const F=S.jf;
-  const ms=e.target.closest('[data-ms]');if(ms){const p=$('mspop');if(p&&!p.hidden&&S.msK===ms.dataset.ms){p.hidden=true;return}msPop(ms.dataset.ms,ms);return}
+  if(e.target.closest('[data-ms]'))return;
   if(e.target.closest('[data-jclear]')){Object.assign(F,{q:'',st:[],type:[],act:[]});jobsTable();return}
   const v=e.target.closest('[data-jview]');if(v){F.view=v.dataset.jview;jobsTable();return}
   const so=e.target.closest('[data-jsort]');if(so){const k=so.dataset.jsort;if(F.sort===k)F.dir*=-1;else{F.sort=k;F.dir=k==='fit'||k==='ai'?-1:1}jobsTable();return}
@@ -2477,7 +2483,7 @@ $('tview').addEventListener('click',e=>{const b=e.target.closest('[data-tv]');if
 $('ttbl').addEventListener('click',e=>{const F=S.tf;
   const hm=e.target.closest('[data-hmenu]');if(hm){const p=$('thpop');if(p&&!p.hidden&&S.thC===hm.dataset.hmenu){thClose();return}colMenu(hm.dataset.hmenu,hm);return}
   const ha=e.target.closest('[data-hadd]');if(ha){S.thC=null;addMenu(ha);return}
-  if(e.target.closest('[data-tfclear]')){Object.assign(F,{q:'',col:'',pri:'',due:'',sh:'',st:'open'});todoTable();return}
+  if(e.target.closest('[data-tfclear]')){Object.assign(F,{q:'',col:[],pri:[],due:[],sh:[],st:['open']});todoTable();return}
   const tr=e.target.closest('tr[data-id]');if(!tr)return;const id=tr.dataset.id,t=S.todos[id];if(!t)return;
   if(e.target.closest('[data-ttck]')){if(t.done){const n={...t};delete n.done;delete n.doneAt;putDoc('todos',id,n)}else putDoc('todos',id,{...t,done:true,doneAt:key(today())});todoTable();brief();focusCard();return}
   if(e.target.closest('[data-tpri]')){const nx=t.pri==='high'?'':'high',n={...t};if(nx)n.pri=nx;else delete n.pri;putDoc('todos',id,n);todoTable();focusCard();return}
