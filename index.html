@@ -657,6 +657,20 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 </div></div>
 
 <style id="glass">
+.tdt th[data-hc]{padding:6px 6px}.tdt th .thb{background:transparent;border:0;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;padding:6px 8px;border-radius:8px;cursor:pointer}
+.tdt th .thb:hover{background:rgba(255,255,255,.07);color:var(--ink)}.tdt th.drag{opacity:.4}.tdt th.dropl{box-shadow:inset 2px 0 0 #e9cfa0}.tdt th.dropr{box-shadow:inset -2px 0 0 #e9cfa0}
+.tdt th.thadd{width:40px}.tdt th.thadd .thb{font-size:16px;line-height:1;color:var(--mute);border:1px dashed var(--line);padding:3px 9px}.tdt th.thadd .thb:hover{color:#fff7e6;border-color:var(--dim)}
+.tdt .tcin{width:100%;min-width:110px;box-sizing:border-box;background:transparent;border:1px solid transparent;border-radius:8px;color:var(--ink);font:inherit;font-size:13px;padding:6px 8px}
+.tdt .tcin:hover{border-color:var(--line)}.tdt .tcin:focus{outline:none;border-color:var(--dim);background:rgba(255,255,255,.04)}.tdt .tcin::placeholder{color:var(--mute)}
+#thpop{position:fixed;z-index:60;width:230px;background:#26313c;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:8px;display:flex;flex-direction:column;gap:2px}
+#thpop .shh{font-size:10.5px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:var(--dim);padding:4px 6px 4px}
+#thpop .thn{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:9px;color:#fff7e6;font:inherit;font-size:13.5px;font-weight:600;padding:7px 9px;margin-bottom:4px}#thpop .thn:focus{outline:none;border-color:var(--dim)}
+#thpop .thty{font-size:11.5px;color:var(--mute);padding:0 6px 4px}
+#thpop .thi{background:transparent;border:0;color:var(--ink);font:inherit;font-size:13px;text-align:left;padding:7px 8px;border-radius:8px;cursor:pointer}#thpop .thi:hover:not(:disabled){background:rgba(255,255,255,.07)}#thpop .thi:disabled{opacity:.35;cursor:default}
+#thpop .thi.red{color:#f0b4bb}#thpop .thi.pri{background:#f7c8d3;color:#2a2230;font-weight:700;text-align:center;margin-top:4px}#thpop .thi.pri:hover{background:#fbd7df}
+#thpop .thrw{display:flex}#thpop .thrw .thi{flex:1}
+#thpop .thtypes{display:flex;flex-wrap:wrap;gap:4px;padding:2px 0}#thpop .thc{background:transparent;border:1px solid var(--line);border-radius:999px;color:var(--mute);font:inherit;font-size:12px;padding:4px 10px;cursor:pointer}#thpop .thc.on{border-color:#e9cfa0;color:#fff7e6;background:rgba(233,207,160,.12)}
+
 .shp{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--sc) 16%,transparent);border:1px solid color-mix(in srgb,var(--sc) 45%,transparent);color:#fff7e6;border-radius:999px;font:inherit;font-size:12.5px;padding:3px 10px;cursor:pointer;white-space:nowrap}
 .shp::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sc)}
 .shp.none{--sc:transparent;background:transparent;border:1px dashed var(--line);color:var(--mute)}.shp.none::before{display:none}.shp.none:hover{color:var(--ink);border-color:var(--dim)}
@@ -2214,59 +2228,118 @@ const TAREAS=[['personal','Personal'],['work','Work'],['biz','Entrepreneurship']
 S.area=(()=>{try{return localStorage.getItem('lifeos-area')||'personal'}catch(e){return'personal'}})();
 const tdyCol=()=>['sun','mon','tue','wed','thu','fri','sat'][new Date().getDay()];
 /* ---------- to-do table: sort by any column, filter by day / priority / due / status, edit inline ---------- */
+/* ---------- tracker table: columns are configurable per tab (rename, reorder, hide, add custom, delete) ---------- */
+const TB={title:{n:'Task'},sh:{n:'Stakeholder',type:'label'},pri:{n:'Priority'},col:{n:'Day'},due:{n:'Due'},goal:{n:'Goal'},created:{n:'Added'}};
+const TTYPES=[['text','Text'],['label','Label'],['date','Date'],['number','Number']];
+function tcfg(a=S.area){const c=(S.settings.tcfg||{})[a];if(c&&c.length)return c.map(x=>({...x}));
+  return['title','sh','pri','col','due','goal','created'].map(id=>({id,hidden:(id==='sh'&&a!=='work')||id==='goal'||undefined}))}
+const saveCfg=c=>putDoc('settings','main',{tcfg:{...(S.settings.tcfg||{}),[S.area]:c}});
+const cName=c=>c.name||TB[c.id]?.n||'Untitled',cType=c=>TB[c.id]?(TB[c.id].type||c.id):c.type;
+const fval=(t,cid)=>cid==='sh'?t.sh:(t.f||{})[cid];
+function setF(id,cid,v){const t=S.todos[id];if(!t)return;const n={...t};if(cid==='sh'){if(v)n.sh=v;else delete n.sh}else{n.f={...(t.f||{})};if(v===''||v==null)delete n.f[cid];else n.f[cid]=v;if(!Object.keys(n.f).length)delete n.f}putDoc('todos',id,n)}
 function todoTable(){const F=S.tf||(S.tf={q:'',col:'',pri:'',due:'',st:'open',sort:'pri',dir:1}),tk=key(today()),wk=key(add(monday(today()),6));
-  const PR={high:0,'':1,undefined:1,low:2},CI=Object.fromEntries(tcols().map(([c],i)=>[c,i])),CL=Object.fromEntries(tcols().map(([c,l])=>[c,l]));
-  const SH=S.area==='work',SHI=Object.fromEntries(shs().map((x,i)=>[x.id,i]));
+  const PR={high:0,'':1,undefined:1,low:2},CI=Object.fromEntries(tcols().map(([c],i)=>[c,i]));
+  const cfg=tcfg(),vis=cfg.filter(c=>!c.hidden),shV=vis.some(c=>c.id==='sh');
   let rows=Object.entries(S.todos).map(([id,t])=>({id,...t})).filter(t=>(t.area||'personal')===S.area)
     .filter(t=>F.st==='all'||(F.st==='done'?t.done:!t.done))
-    .filter(t=>!F.q||(t.title+' '+(t.notes||'')).toLowerCase().includes(F.q.toLowerCase()))
-    .filter(t=>!F.col||(t.col||'standing')===F.col).filter(t=>!SH||!F.sh||(F.sh==='none'?!shOf(t.sh):t.sh===F.sh)).filter(t=>!F.pri||(t.pri||'normal')===F.pri)
+    .filter(t=>!F.q||(t.title+' '+(t.notes||'')+' '+Object.values(t.f||{}).join(' ')).toLowerCase().includes(F.q.toLowerCase()))
+    .filter(t=>!F.col||(t.col||'standing')===F.col).filter(t=>!shV||!F.sh||(F.sh==='none'?!labOf('sh',t.sh):t.sh===F.sh)).filter(t=>!F.pri||(t.pri||'normal')===F.pri)
     .filter(t=>!F.due||(F.due==='overdue'?t.due&&t.due<tk&&!t.done:F.due==='week'?t.due&&t.due<=wk:F.due==='none'?!t.due:true));
-  const val={sh:t=>SHI[t.sh]??99,pri:t=>PR[t.pri],title:t=>(t.title||'').toLowerCase(),col:t=>CI[t.col||'standing']??99,due:t=>t.due||'9999',goal:t=>(t.goal&&goalOf(t.goal)?.name||'~').toLowerCase(),created:t=>t.created||''};
-  rows.sort((a,b)=>{const x=val[F.sort](a),y=val[F.sort](b);return(x<y?-1:x>y?1:0)*F.dir||(val.due(a)<val.due(b)?-1:val.due(a)>val.due(b)?1:0)});
-  const th=(k,l)=>`<th class="${F.sort===k?'srt':''}" ${val[k]?`data-tsort="${k}" aria-sort="${F.sort===k?(F.dir>0?'ascending':'descending'):'none'}"`:''}>${l}${F.sort===k?`<i>${F.dir>0?'↑':'↓'}</i>`:''}</th>`;
+  const val=c=>{const ty=cType(c),id=c.id;if(id==='pri')return t=>PR[t.pri];if(id==='title')return t=>(t.title||'').toLowerCase();if(id==='col')return t=>CI[t.col||'standing']??99;
+    if(id==='due')return t=>t.due||'9999';if(id==='goal')return t=>(t.goal&&goalOf(t.goal)?.name||'~').toLowerCase();if(id==='created')return t=>t.created||'';
+    if(ty==='label'){const I=Object.fromEntries(labs(id).map((x,i)=>[x.id,i]));return t=>I[fval(t,id)]??99}
+    if(ty==='number')return t=>{const v=fval(t,id);return v==null||v===''?Infinity:+v};if(ty==='date')return t=>fval(t,id)||'9999';return t=>(fval(t,id)||'~').toLowerCase()};
+  const sc=cfg.find(c=>c.id===F.sort)||cfg[0];if(!cfg.some(c=>c.id===F.sort))F.sort=sc.id;const sv=val(sc),dv=val({id:'due'});
+  rows.sort((a,b)=>{const x=sv(a),y=sv(b);return(x<y?-1:x>y?1:0)*F.dir||(dv(a)<dv(b)?-1:dv(a)>dv(b)?1:0)});
   const sel=(k,opts)=>`<select data-tfil="${k}" aria-label="Filter ${k}">${opts.map(([v,l])=>`<option value="${v}" ${F[k]===v?'selected':''}>${l}</option>`).join('')}</select>`;
+  const th=c=>`<th draggable="true" data-hc="${c.id}" class="${F.sort===c.id?'srt':''}"><button class="thb" data-hmenu="${c.id}">${esc(cName(c))}${F.sort===c.id?`<i>${F.dir>0?'↑':'↓'}</i>`:''}</button></th>`;
+  const cell=(c,t,late)=>{const id=c.id,ty=cType(c),v=fval(t,id);
+    if(id==='title')return`<td class="ti"><button class="tlink" data-topen>${esc(t.title)}</button>${t.notes?`<small>${esc(t.notes)}</small>`:''}</td>`;
+    if(id==='pri')return`<td><button class="tpri ${t.pri?'p-'+t.pri:''}" data-tpri>${t.pri==='high'?'High':t.pri==='low'?'Low':'Normal'}</button></td>`;
+    if(id==='col')return`<td><select data-tcol aria-label="Day">${tcols().map(([c,l])=>`<option value="${c}" ${(t.col||'standing')===c?'selected':''}>${l}</option>`).join('')}</select></td>`;
+    if(id==='due')return`<td><input type="date" data-tdue value="${esc(t.due||'')}" class="${late?'late':''}" aria-label="Due date"></td>`;
+    if(id==='goal'){const g=t.goal&&goalOf(t.goal);return`<td>${g?`<span class="gch" style="--gc:${layerOf(g).color}">${esc(g.name)}</span>`:'<span class="dim">–</span>'}</td>`}
+    if(id==='created')return`<td class="dim num">${t.created?dshort(t.created):'–'}</td>`;
+    if(ty==='label'){const x=labOf(id,v);return`<td>${x?`<button class="shp" style="--sc:${x.color}" data-tlab="${id}">${esc(x.name)}</button>`:`<button class="shp none" data-tlab="${id}">+ Add</button>`}</td>`}
+    if(ty==='date')return`<td><input type="date" data-tf="${id}" value="${esc(v||'')}" aria-label="${esc(cName(c))}"></td>`;
+    return`<td><input class="tcin ${ty==='number'?'num':''}" ${ty==='number'?'type="number" step="any"':''} data-tf="${id}" value="${esc(v??'')}" placeholder="–" aria-label="${esc(cName(c))}"></td>`};
   $('ttbl').innerHTML=`<div class="tfbar"><input type="search" data-tfil="q" value="${esc(F.q)}" placeholder="Search tasks…" aria-label="Search">
-      ${sel('col',[['','Any day'],...tcols().map(([c,l])=>[c,l])])}${SH?sel('sh',[['','Any stakeholder'],...shs().map(x=>[x.id,x.name]),['none','No stakeholder']]):''}${sel('pri',[['','Any priority'],['high','High'],['normal','Normal'],['low','Low']])}
+      ${sel('col',[['','Any day'],...tcols().map(([c,l])=>[c,l])])}${shV?sel('sh',[['','Any '+cName(cfg.find(c=>c.id==='sh')).toLowerCase()],...labs('sh').map(x=>[x.id,x.name]),['none','None']]):''}${sel('pri',[['','Any priority'],['high','High'],['normal','Normal'],['low','Low']])}
       ${sel('due',[['','Any due date'],['overdue','Overdue'],['week','Due this week'],['none','No due date']])}${sel('st',[['open','Open'],['done','Done'],['all','All']])}
-      <span class="tfn num">${rows.length} task${rows.length===1?'':'s'}</span>${F.q||F.col||F.pri||F.due||(SH&&F.sh)||F.st!=='open'?'<button class="lnk" data-tfclear>Clear filters</button>':''}</div>
-    <div class="ttwrap"><table class="tdt"><thead><tr><th class="ck"></th>${th('title','Task')}${SH?th('sh','Stakeholder'):''}${th('pri','Priority')}${th('col','Day')}${th('due','Due')}${th('created','Added')}</tr></thead>
-      <tbody>${rows.map(t=>{const g=t.goal&&goalOf(t.goal),late=t.due&&t.due<tk&&!t.done;return`<tr class="${t.done?'done':''} ${t.pri?'p-'+t.pri:''}" data-id="${esc(t.id)}">
+      <span class="tfn num">${rows.length} task${rows.length===1?'':'s'}</span>${F.q||F.col||F.pri||F.due||(shV&&F.sh)||F.st!=='open'?'<button class="lnk" data-tfclear>Clear filters</button>':''}</div>
+    <div class="ttwrap"><table class="tdt"><thead><tr><th class="ck"></th>${vis.map(th).join('')}<th class="thadd"><button class="thb" data-hadd title="Add or show a column" aria-label="Add column">+</button></th></tr></thead>
+      <tbody>${rows.map(t=>{const late=t.due&&t.due<tk&&!t.done;return`<tr class="${t.done?'done':''} ${t.pri?'p-'+t.pri:''}" data-id="${esc(t.id)}">
         <td class="ck"><button class="tck2 ${t.done?'on':''}" data-ttck aria-label="${t.done?'Mark not done':'Mark done'}">${t.done?'✓':''}</button></td>
-        <td class="ti"><button class="tlink" data-topen>${esc(t.title)}</button>${t.notes?`<small>${esc(t.notes)}</small>`:''}</td>
-        ${SH?`<td>${(x=>x?`<button class="shp" style="--sc:${x.color}" data-tsh>${esc(x.name)}</button>`:'<button class="shp none" data-tsh>+ Add</button>')(shOf(t.sh))}</td>`:''}
-        <td><button class="tpri ${t.pri?'p-'+t.pri:''}" data-tpri>${t.pri==='high'?'High':t.pri==='low'?'Low':'Normal'}</button></td>
-        <td><select data-tcol aria-label="Day">${tcols().map(([c,l])=>`<option value="${c}" ${(t.col||'standing')===c?'selected':''}>${l}</option>`).join('')}</select></td>
-        <td><input type="date" data-tdue value="${esc(t.due||'')}" class="${late?'late':''}" aria-label="Due date"></td>
-        <td class="dim num">${t.created?dshort(t.created):'–'}</td></tr>`}).join('')||`<tr><td colspan="${SH?7:6}" class="empty">No tasks match these filters.</td></tr>`}</tbody></table></div>`}
-/* ---------- stakeholder labels (work tasks): pick, rename, recolour, add, delete — all in one popover ---------- */
-const shs=()=>S.settings.shold||[],shOf=id=>id&&shs().find(x=>x.id===id),saveSh=a=>putDoc('settings','main',{shold:a});
-function shPop(tid,anchor){S.shT=tid;let p=$('shpop');if(!p){p=document.createElement('div');p.id='shpop';document.body.appendChild(p);wireShPop(p)}
-  const t=S.todos[tid]||{};p.innerHTML=`<div class="shh">Stakeholder</div>${shs().map(x=>`<div class="shr ${t.sh===x.id?'on':''}" data-shid="${x.id}">
+        ${vis.map(c=>cell(c,t,late)).join('')}<td></td></tr>`}).join('')||`<tr><td colspan="${vis.length+2}" class="empty">No tasks match these filters.</td></tr>`}</tbody></table></div>`}
+/* column menu (header click) and add-column menu (+) */
+function thPop(anchor,html){let p=$('thpop');if(!p){p=document.createElement('div');p.id='thpop';document.body.appendChild(p);wireThPop(p)}
+  p.innerHTML=html;p.hidden=false;const r=anchor.getBoundingClientRect();p.style.left=Math.max(8,Math.min(innerWidth-p.offsetWidth-8,r.left))+'px';p.style.top=(r.bottom+6)+'px';return p}
+function thClose(){const p=$('thpop');if(p)p.hidden=true}
+function colMenu(cid,anchor){const cfg=tcfg(),i=cfg.findIndex(c=>c.id===cid),c=cfg[i],F=S.tf,ty=cType(c),custom=!TB[cid];S.thC=cid;
+  const vis=cfg.filter(x=>!x.hidden),vi=vis.findIndex(x=>x.id===cid);
+  const p=thPop(anchor,`<input class="thn" data-thname value="${esc(cName(c))}" aria-label="Column name">
+    ${custom?`<div class="thty">${TTYPES.find(x=>x[0]===ty)?.[1]||'Text'} column</div>`:''}
+    <button class="thi" data-thsort="1">↑ Sort ascending${F.sort===cid&&F.dir>0?' ✓':''}</button><button class="thi" data-thsort="-1">↓ Sort descending${F.sort===cid&&F.dir<0?' ✓':''}</button>
+    ${ty==='label'?'<button class="thi" data-thlabs>✎ Edit labels</button>':''}
+    <div class="thrw"><button class="thi" data-thmove="-1" ${vi<=0?'disabled':''}>← Move left</button><button class="thi" data-thmove="1" ${vi>=vis.length-1?'disabled':''}>Move right →</button></div>
+    ${cid!=='title'?'<button class="thi" data-thhide>Hide column</button>':''}${custom?'<button class="thi red" data-thdel>Delete column</button>':''}`);
+  const n=p.querySelector('[data-thname]');n.focus();n.select()}
+function addMenu(anchor){const hid=tcfg().filter(c=>c.hidden);S.thT=S.thT||'text';
+  thPop(anchor,`<div class="shh">New column</div><input class="thn" data-thnew placeholder="Column name" aria-label="New column name">
+    <div class="thtypes">${TTYPES.map(([v,l])=>`<button class="thc ${S.thT===v?'on':''}" data-thtype="${v}">${l}</button>`).join('')}</div>
+    <button class="thi pri" data-thcreate>Add column</button>
+    ${hid.length?`<div class="shh" style="margin-top:8px">Hidden</div>${hid.map(c=>`<button class="thi" data-thshow="${c.id}">+ ${esc(cName(c))}</button>`).join('')}`:''}`).querySelector('[data-thnew]').focus()}
+function createCol(){const p=$('thpop'),i=p.querySelector('[data-thnew]'),nm=i.value.trim();if(!nm){i.focus();return}
+  const id='c'+Date.now().toString(36),cfg=tcfg();cfg.push({id,name:nm,type:S.thT||'text'});saveCfg(cfg);thClose();todoTable();flash('Added '+nm)}
+function wireThPop(p){
+  p.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const cid=S.thC,F=S.tf;
+    if(b.dataset.thtype){S.thT=b.dataset.thtype;p.querySelectorAll('[data-thtype]').forEach(x=>x.classList.toggle('on',x===b));p.querySelector('[data-thnew]').focus();return}
+    if(b.matches('[data-thcreate]')){createCol();return}
+    if(b.dataset.thshow){const cfg=tcfg(),c=cfg.find(x=>x.id===b.dataset.thshow);delete c.hidden;saveCfg(cfg);thClose();todoTable();return}
+    if(b.dataset.thsort){F.sort=cid;F.dir=+b.dataset.thsort;thClose();todoTable();return}
+    if(b.matches('[data-thlabs]')){thClose();const a=$('ttbl').querySelector(`[data-hc="${cid}"]`);labPop(cid,null,a);return}
+    if(b.dataset.thmove){const cfg=tcfg(),vis=cfg.filter(x=>!x.hidden),vi=vis.findIndex(x=>x.id===cid),o=vis[vi+ +b.dataset.thmove];if(!o)return;
+      const a=cfg.findIndex(x=>x.id===cid),z=cfg.findIndex(x=>x.id===o.id);[cfg[a],cfg[z]]=[cfg[z],cfg[a]];saveCfg(cfg);todoTable();colMenu(cid,$('ttbl').querySelector(`[data-hc="${cid}"]`));return}
+    if(b.matches('[data-thhide]')){const cfg=tcfg();cfg.find(x=>x.id===cid).hidden=true;saveCfg(cfg);thClose();todoTable();flash('Hidden – bring it back with +');return}
+    if(b.matches('[data-thdel]')){const c=tcfg().find(x=>x.id===cid),n=Object.values(S.todos).filter(t=>(t.f||{})[cid]!=null).length;
+      if(n&&!confirm(`Delete "${cName(c)}"? ${n} task${n>1?'s have':' has'} a value in it.`))return;
+      saveCfg(tcfg().filter(x=>x.id!==cid));for(const[id,t]of Object.entries(S.todos))if((t.f||{})[cid]!=null)setF(id,cid,'');
+      const tl={...(S.settings.tlab||{})};delete tl[cid];putDoc('settings','main',{tlab:tl});thClose();todoTable();flash('Column deleted');return}});
+  p.addEventListener('change',e=>{if(!e.target.matches('[data-thname]'))return;const v=e.target.value.trim(),cfg=tcfg(),c=cfg.find(x=>x.id===S.thC);
+    if(!v){e.target.value=cName(c);return}if(TB[c.id]&&v===TB[c.id].n)delete c.name;else c.name=v;saveCfg(cfg);todoTable();flash('Column renamed')});
+  p.addEventListener('keydown',e=>{if(e.key==='Escape'){thClose();return}if(e.key!=='Enter')return;
+    if(e.target.matches('[data-thnew]'))createCol();else if(e.target.matches('[data-thname]')){e.target.blur();thClose()}})}
+document.addEventListener('mousedown',e=>{const p=$('thpop');if(p&&!p.hidden&&!p.contains(e.target)&&!e.target.closest('[data-hmenu],[data-hadd]'))thClose()});
+/* ---------- label columns (Stakeholder + any custom Label column): pick, rename, recolour, add, delete in one popover ---------- */
+const labs=cid=>cid==='sh'?(S.settings.shold||[]):((S.settings.tlab||{})[cid]||[]),labOf=(cid,id)=>id&&labs(cid).find(x=>x.id===id);
+const saveLabs=(cid,a)=>putDoc('settings','main',cid==='sh'?{shold:a}:{tlab:{...(S.settings.tlab||{}),[cid]:a}});
+function labPop(cid,tid,anchor){S.labC=cid;S.shT=tid;let p=$('shpop');if(!p){p=document.createElement('div');p.id='shpop';document.body.appendChild(p);wireShPop(p)}
+  const t=tid?S.todos[tid]||{}:null,cur=t&&fval(t,cid),c=tcfg().find(x=>x.id===cid);
+  p.innerHTML=`<div class="shh">${esc(c?cName(c):'Labels')}</div>${labs(cid).map(x=>`<div class="shr ${cur===x.id?'on':''}" data-shid="${x.id}">
       <button class="shd" style="--sc:${x.color}" data-shc title="Change colour" aria-label="Change colour"></button>
       <input class="shn" data-shn value="${esc(x.name)}" aria-label="Label name">
-      <button class="shk ${t.sh===x.id?'on':''}" data-shpick>${t.sh===x.id?'✓':'Pick'}</button><button class="shx" data-shx title="Delete label" aria-label="Delete label">×</button></div>`).join('')}
-    ${t.sh?'<button class="shnone" data-shclear>Clear stakeholder</button>':''}
+      ${t?`<button class="shk ${cur===x.id?'on':''}" data-shpick>${cur===x.id?'✓':'Pick'}</button>`:''}<button class="shx" data-shx title="Delete label" aria-label="Delete label">×</button></div>`).join('')}
+    ${cur?'<button class="shnone" data-shclear>Clear</button>':''}
     <input class="shnew" data-shnew placeholder="+ New label, Enter to add" aria-label="New label">`;
-  p.hidden=false;if(anchor){const r=anchor.getBoundingClientRect();p.style.left=Math.max(8,Math.min(innerWidth-258,r.left))+'px';p.style.top=(r.bottom+6+260>innerHeight?Math.max(8,r.top-6-p.offsetHeight):r.bottom+6)+'px'}
-  if(!shs().length)p.querySelector('[data-shnew]').focus()}
+  p.hidden=false;if(anchor){const r=anchor.getBoundingClientRect();p.style.left=Math.max(8,Math.min(innerWidth-258,r.left))+'px';p.style.top=(r.bottom+6+p.offsetHeight>innerHeight?Math.max(8,r.top-6-p.offsetHeight):r.bottom+6)+'px'}
+  if(!labs(cid).length)p.querySelector('[data-shnew]').focus()}
 function shClose(){const p=$('shpop');if(p&&!p.hidden){p.hidden=true;todoTable()}}
-function setSh(v){const id=S.shT,t=S.todos[id];if(!t)return;const n={...t};if(v)n.sh=v;else delete n.sh;putDoc('todos',id,n)}
+const setSh=v=>{if(S.shT)setF(S.shT,S.labC,v)};
 function wireShPop(p){
-  p.addEventListener('click',e=>{const r=e.target.closest('[data-shid]'),sid=r?.dataset.shid;
-    if(e.target.closest('[data-shc]')){const a=shs().map(x=>({...x})),x=a.find(y=>y.id===sid);x.color=SWATCH[(SWATCH.indexOf(x.color)+1)%SWATCH.length];saveSh(a);shPop(S.shT);return}
-    if(e.target.closest('[data-shx]')){const x=shOf(sid);if(!confirmDel(x))return;saveSh(shs().filter(y=>y.id!==sid));for(const[id,t]of Object.entries(S.todos))if(t.sh===sid){const n={...t};delete n.sh;putDoc('todos',id,n)}shPop(S.shT);return}
-    if(e.target.closest('[data-shpick]')){setSh(S.todos[S.shT]?.sh===sid?'':sid);shClose();return}
+  p.addEventListener('click',e=>{const r=e.target.closest('[data-shid]'),sid=r?.dataset.shid,cid=S.labC;
+    if(e.target.closest('[data-shc]')){const a=labs(cid).map(x=>({...x})),x=a.find(y=>y.id===sid);x.color=SWATCH[(SWATCH.indexOf(x.color)+1)%SWATCH.length];saveLabs(cid,a);labPop(cid,S.shT);return}
+    if(e.target.closest('[data-shx]')){const x=labOf(cid,sid),n=Object.values(S.todos).filter(t=>fval(t,cid)===sid).length;if(n&&!confirm(`Delete "${x.name}"? It's on ${n} task${n>1?'s':''}; they'll be left blank.`))return;
+      saveLabs(cid,labs(cid).filter(y=>y.id!==sid));for(const[id,t]of Object.entries(S.todos))if(fval(t,cid)===sid)setF(id,cid,'');labPop(cid,S.shT);return}
+    if(e.target.closest('[data-shpick]')){setSh(fval(S.todos[S.shT]||{},cid)===sid?'':sid);shClose();return}
     if(e.target.closest('[data-shclear]')){setSh('');shClose();return}});
-  p.addEventListener('change',e=>{const el=e.target;if(!el.matches('[data-shn]'))return;const sid=el.closest('[data-shid]').dataset.shid,v=el.value.trim();if(!v){el.value=shOf(sid).name;return}
-    saveSh(shs().map(x=>x.id===sid?{...x,name:v}:x));flash('Label renamed')});
-  p.addEventListener('keydown',e=>{const el=e.target;if(e.key==='Escape'){shClose();return}if(e.key!=='Enter')return;
+  p.addEventListener('change',e=>{const el=e.target;if(!el.matches('[data-shn]'))return;const cid=S.labC,sid=el.closest('[data-shid]').dataset.shid,v=el.value.trim();if(!v){el.value=labOf(cid,sid).name;return}
+    saveLabs(cid,labs(cid).map(x=>x.id===sid?{...x,name:v}:x));flash('Label renamed')});
+  p.addEventListener('keydown',e=>{const el=e.target,cid=S.labC;if(e.key==='Escape'){shClose();return}if(e.key!=='Enter')return;
     if(el.matches('[data-shn]')){el.blur();return}
-    if(el.matches('[data-shnew]')){const v=el.value.trim();if(!v)return;const ex=shs().find(x=>x.name.toLowerCase()===v.toLowerCase());if(ex){setSh(ex.id);shClose();return}
-      const nid='s'+Date.now().toString(36),used=shs().map(x=>x.color),col=SWATCH.find(c=>!used.includes(c))||SWATCH[shs().length%SWATCH.length];
-      saveSh([...shs(),{id:nid,name:v,color:col}]);setSh(nid);shClose();flash('Added '+v)}})}
-const confirmDel=x=>{const n=Object.values(S.todos).filter(t=>t.sh===x.id).length;return!n||confirm(`Delete "${x.name}"? It's on ${n} task${n>1?'s':''}; they'll have no stakeholder.`)};
-document.addEventListener('mousedown',e=>{const p=$('shpop');if(p&&!p.hidden&&!p.contains(e.target)&&!e.target.closest('[data-tsh]'))shClose()});
+    if(el.matches('[data-shnew]')){const v=el.value.trim();if(!v)return;const ex=labs(cid).find(x=>x.name.toLowerCase()===v.toLowerCase());if(ex){if(S.shT){setSh(ex.id);shClose()}return}
+      const nid='s'+Date.now().toString(36),used=labs(cid).map(x=>x.color),col=SWATCH.find(c=>!used.includes(c))||SWATCH[labs(cid).length%SWATCH.length];
+      saveLabs(cid,[...labs(cid),{id:nid,name:v,color:col}]);if(S.shT){setSh(nid);shClose()}else labPop(cid,null);flash('Added '+v)}})}
+document.addEventListener('mousedown',e=>{const p=$('shpop');if(p&&!p.hidden&&!p.contains(e.target)&&!e.target.closest('[data-tlab]'))shClose()});
 /* ---------- job search: roles table (mirrors the Notion "Job search" view) ---------- */
 const JW={build:3,domain:2,pmt:4,ai:3,reach:4,lf:3,lp:1};/* Fit = Σ score×weight (1–5 scores, weights sum to 20 → 0–100) */
 const jfit=j=>{const s=j.sc||{};return Object.keys(JW).every(k=>s[k]==null)?null:Object.entries(JW).reduce((t,[k,w])=>t+(s[k]||0)*w,0)};
@@ -2319,7 +2392,7 @@ function todo(){
   $('tview').hidden=false;$('tnew').hidden=false;$('jbt').hidden=true;
   const tv=S.tv||(()=>{try{return localStorage.getItem('lifeos-tv')||'board'}catch(e){return'board'}})();
   $('tview').querySelectorAll('[data-tv]').forEach(b=>{b.classList.toggle('on',b.dataset.tv===tv);b.setAttribute('aria-selected',b.dataset.tv===tv)});
-  $('kb').hidden=tv==='table';$('ttbl').hidden=tv!=='table';if(tv==='table'){$('tsub').textContent=`${ts.length} open${late?` · ${late} overdue`:''} · click a column to sort, edit any cell in place.`;todoTable();return}
+  $('kb').hidden=tv==='table';$('ttbl').hidden=tv!=='table';if(tv==='table'){$('tsub').textContent=`${ts.length} open${late?` · ${late} overdue`:''} · click a header to sort, rename or hide it; + adds a column.`;todoTable();return}
   const tc=tdyCol();
   $('kb').innerHTML=tcols().map(([c,l,col])=>{
     const PR={high:0,undefined:1,'':1,low:2},cards=ts.filter(t=>(t.col||'standing')===c).sort((a,b)=>(PR[a.pri]-PR[b.pri])||((a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:(a.order??0)-(b.order??0)));
@@ -2380,16 +2453,26 @@ $('jbt').addEventListener('change',e=>{const el=e.target;if(el.matches('select[d
   if(el.matches('[data-jact]'))set({action:el.value});
   if(el.matches('[data-jref]'))set({referral:el.value||null})});
 $('tview').addEventListener('click',e=>{const b=e.target.closest('[data-tv]');if(!b)return;S.tv=b.dataset.tv;try{localStorage.setItem('lifeos-tv',S.tv)}catch(x){}todo()});
-$('ttbl').addEventListener('click',e=>{const F=S.tf;const so=e.target.closest('[data-tsort]');if(so){const k=so.dataset.tsort;if(F.sort===k)F.dir*=-1;else{F.sort=k;F.dir=1}todoTable();return}
+$('ttbl').addEventListener('click',e=>{const F=S.tf;
+  const hm=e.target.closest('[data-hmenu]');if(hm){const p=$('thpop');if(p&&!p.hidden&&S.thC===hm.dataset.hmenu){thClose();return}colMenu(hm.dataset.hmenu,hm);return}
+  const ha=e.target.closest('[data-hadd]');if(ha){S.thC=null;addMenu(ha);return}
   if(e.target.closest('[data-tfclear]')){Object.assign(F,{q:'',col:'',pri:'',due:'',sh:'',st:'open'});todoTable();return}
   const tr=e.target.closest('tr[data-id]');if(!tr)return;const id=tr.dataset.id,t=S.todos[id];if(!t)return;
   if(e.target.closest('[data-ttck]')){if(t.done){const n={...t};delete n.done;delete n.doneAt;putDoc('todos',id,n)}else putDoc('todos',id,{...t,done:true,doneAt:key(today())});todoTable();brief();focusCard();return}
   if(e.target.closest('[data-tpri]')){const nx=t.pri==='high'?'':'high',n={...t};if(nx)n.pri=nx;else delete n.pri;putDoc('todos',id,n);todoTable();focusCard();return}
-  const sb=e.target.closest('[data-tsh]');if(sb){e.stopPropagation();shPop(id,sb);return}
+  const lb=e.target.closest('[data-tlab]');if(lb){e.stopPropagation();labPop(lb.dataset.tlab,id,lb);return}
   if(e.target.closest('[data-topen]'))openTask(id)});
+/* drag a header onto another to reorder columns */
+$('ttbl').addEventListener('dragstart',e=>{const h=e.target.closest?.('th[data-hc]');if(!h)return;S.thDrag=h.dataset.hc;h.classList.add('drag');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',S.thDrag)}catch(x){}});
+$('ttbl').addEventListener('dragover',e=>{const h=e.target.closest?.('th[data-hc]');if(!h||!S.thDrag)return;e.preventDefault();$('ttbl').querySelectorAll('th.dropl,th.dropr').forEach(x=>x.classList.remove('dropl','dropr'));const r=h.getBoundingClientRect();h.classList.add(e.clientX<r.left+r.width/2?'dropl':'dropr')});
+$('ttbl').addEventListener('drop',e=>{const h=e.target.closest?.('th[data-hc]');if(!h||!S.thDrag)return;e.preventDefault();const from=S.thDrag,to=h.dataset.hc,after=h.classList.contains('dropr');S.thDrag=null;if(from===to){todoTable();return}
+  const cfg=tcfg(),c=cfg.splice(cfg.findIndex(x=>x.id===from),1)[0];cfg.splice(cfg.findIndex(x=>x.id===to)+(after?1:0),0,c);saveCfg(cfg);todoTable()});
+$('ttbl').addEventListener('dragend',()=>{if(S.thDrag){S.thDrag=null;todoTable()}});
 $('ttbl').addEventListener('input',e=>{if(e.target.matches('[data-tfil="q"]')){S.tf.q=e.target.value;clearTimeout(S._tq);S._tq=setTimeout(()=>{todoTable();const i=$('ttbl').querySelector('[data-tfil="q"]');i.focus();i.setSelectionRange(i.value.length,i.value.length)},180)}});
+$('ttbl').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-tf]'))e.target.blur()});
 $('ttbl').addEventListener('change',e=>{const el=e.target;if(el.matches('select[data-tfil]')){S.tf[el.dataset.tfil]=el.value;todoTable();return}
   const tr=el.closest('tr[data-id]');if(!tr)return;const id=tr.dataset.id,t=S.todos[id];if(!t)return;
+  if(el.matches('[data-tf]')){setF(id,el.dataset.tf,el.value.trim());return}
   if(el.matches('[data-tcol]')){putDoc('todos',id,{...t,col:el.value,order:Date.now()});flash('Moved to '+tcols().find(c=>c[0]===el.value)[1]);focusCard()}
   if(el.matches('[data-tdue]')){const n={...t};if(el.value)n.due=el.value;else delete n.due;putDoc('todos',id,n);todoTable();brief();focusCard()}});
 $('ttabs').addEventListener('click',e=>{const b=e.target.closest('[data-area]');if(!b)return;S.area=b.dataset.area;try{localStorage.setItem('lifeos-area',S.area)}catch(x){}todo()});
