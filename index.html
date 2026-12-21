@@ -623,7 +623,8 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
       <label class="fl">Board<select id="t-area"><option value="personal">Personal</option><option value="work">Work</option><option value="job">Job search</option></select></label>
       <label class="fl">Due<input type="date" id="t-due"></label>
     </div>
-    <div class="r3" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <div class="r3">
+      <label class="fl">Priority<select id="t-pri"><option value="high">High</option><option value="">Normal</option><option value="low">Low</option></select></label>
       <label class="fl">Goal<select id="t-goal"></select></label>
       <label class="fl">Milestone<select id="t-ms"></select></label>
     </div>
@@ -648,6 +649,18 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 </div></div>
 
 <style id="glass">
+.focusc .pcols.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+@media(max-width:860px){.focusc .pcols.two{grid-template-columns:1fr}}
+.focusc .lbl.ttl{display:flex;align-items:center;gap:10px}
+.focusc .tsw{display:inline-flex;gap:2px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:2px}
+.focusc .tsw button{background:transparent;border:0;border-radius:999px;color:var(--dim);font:inherit;font-size:10.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:2px 8px;cursor:pointer}
+.focusc .tsw button.on{background:rgba(255,255,255,.1);color:var(--ink)}
+.kc{position:relative}.kc .tt{padding-right:34px}
+.kpri{position:absolute;top:8px;right:8px;background:transparent;border:0;color:var(--dim);font:inherit;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:0 4px;border-radius:6px;cursor:pointer;opacity:.5;transition:opacity .2s}
+.kc:hover .kpri{opacity:1}.kpri:hover{background:rgba(255,255,255,.08)}
+.kc.p-high .kpri{opacity:1;color:#1b232c;background:#e9cfa0}
+.kc.p-high{box-shadow:inset 3px 0 0 #e9cfa0}
+.kc.p-low .kpri{opacity:.8}.kc.p-low .tt{opacity:.65}
 .focusc .wsum{position:relative;display:flex;align-items:center;gap:8px;flex-wrap:wrap;flex:1 1 380px}
 .focusc .wseg{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;color:var(--mute);font:inherit;font-size:13px;padding:5px 12px;cursor:pointer;transition:border-color .2s,background .2s}
 .focusc .wseg i{width:8px;height:8px;border-radius:50%;background:var(--d)}
@@ -1384,6 +1397,7 @@ function todoPriorities(k,n=3,areas=null){const day=parse(k),di=(day.getDay()+6)
     else if(ci>=0&&ci<di){sc=1.75;why=`carried over from ${DAYL[ci]}`}
     else if(t.due&&t.due<=soon){sc=1.4;why=`due ${DAYL[(parse(t.due).getDay()+6)%7]}`}
     else if(fg&&t.goal===fg.id){sc=1.2;why='for your focus'}
+    if(t.pri==='high'){if(!sc){sc=1.5;why='high priority'}else{sc+=.6;why='high priority · '+why}}else if(t.pri==='low'){if(sc<1.7)continue;sc-=.5}
     if(!sc)continue;
     const g=t.goal&&goals().find(x=>x.id===t.goal);if(fg&&t.goal===fg.id){sc+=.3;if(why!=='for your focus')why+=' · focus'}else if(g&&!isAuto(g))sc+=.1;
     out.push({type:'todo',id,name:t.title,why:t.done?'done today':why,did:!!t.done,score:sc,goal:g?.name})}
@@ -1396,14 +1410,16 @@ function focusCard(){const box=$('focus');if(!box)return;if(box.contains(documen
   const g=focusGoal(),auto=focusIsAuto(),k=S.sel||key(today()),tk=key(today()),d=S.days[k]||{},ls=layers(),hsAll=list().filter(isBuild);
   const l=g&&ls.find(x=>x.id===g.layer),p=g?goalProg(g):null,open=S.pOpen??(()=>{try{return localStorage.getItem('lifeos-popen')!=='0'}catch(e){return true}})(),all=S.pAll;
   const skip=new Set(d.skip||[]);
+  let tab=S.pTab||(()=>{try{return localStorage.getItem('lifeos-ptab')||'all'}catch(e){return'all'}})();if(!['all','personal','work'].includes(tab))tab='all';
   const cols=[['Habits',priorities(k,6).filter(x=>!skip.has(x.h.id)).map(x=>({type:'habit',id:x.h.id,name:x.h.name,why:x.why,did:x.did,pinned:d.focusH===x.h.id}))],
     ['Personal',todoPriorities(k,6,['personal','job']).filter(x=>!skip.has(x.id))],['Work',todoPriorities(k,6,['work']).filter(x=>!skip.has(x.id))]];
-  const nOpen=cols.reduce((t,[,a])=>t+a.slice(0,3).filter(x=>!x.did).length,0),per=all?3:1,hidden=cols.reduce((t,[,a])=>t+Math.max(0,Math.min(3,a.length)-per),0);
+  const tb=tab==='work'||tab==='personal'?tab:'all',hab=cols[0][1].slice(0,3),tks=(tb==='all'?[...cols[1][1],...cols[2][1]].sort((a,b)=>b.score-a.score):cols[tb==='work'?2:1][1]).slice(0,2);
+  const nOpen=hab.filter(x=>!x.did).length+tks.length;
   box.style.setProperty('--c',l?.color||'#e9cfa0');
   const item=(x,i)=>`<li class="${x.did?'did':''} ${x.type}"><button class="fck ${x.did?'on':''}" ${x.type==='todo'?'data-pt':'data-pk'}="${esc(x.id)}" aria-pressed="${x.did}" aria-label="${x.did?'Undo':'Done:'} ${esc(x.name)}">${x.did?'✓':i+1}</button>
       <span class="pn"><b>${esc(x.name)}</b><small>${x.pinned?'pinned · ':''}${esc(x.why)}${x.goal?' · '+esc(x.goal):''}</small></span>
       ${x.did?'':`<button class="pskip" data-pskip="${esc(x.id)}" title="Not today" aria-label="Skip ${esc(x.name)} today">×</button>`}</li>`;
-  const ws=weekSummary(),tab=S.pTab||(()=>{try{return localStorage.getItem('lifeos-ptab')||'all'}catch(e){return'all'}})();
+  const ws=weekSummary();
   const seg=(t,lab,col)=>{const a=ws[t];if(t==='stretch')return`<button class="wseg ${S.wOpen===t?'open':''}" data-wseg="${t}" style="--d:${col}"><i></i>Stretch <b class="num">+${ws.bon}</b></button>`;
     if(!a.length)return'';const on=a.filter(x=>x.on).length,bad=on<a.length;return`<button class="wseg ${bad?'bad':''} ${S.wOpen===t?'open':''}" data-wseg="${t}" style="--d:${bad?'#d9868f':col}" aria-expanded="${S.wOpen===t}"><i></i>${lab} <b class="num">${on}/${a.length}</b> on pace</button>`};
   box.innerHTML=`<div class="fhead">
@@ -1411,10 +1427,9 @@ function focusCard(){const box=$('focus');if(!box)return;if(box.contains(documen
         ${S.wOpen?`<div class="wpop">${(S.wOpen==='stretch'?[...ws.stretch,...[]]:ws[S.wOpen]).map(x=>`<button class="wrow ${x.on?'':'bad'}" data-mapgoal="${esc(x.g.id)}" data-l="${esc(x.g.layer)}"><b>${esc(x.g.name)}</b><span>${esc(x.detail)}</span><em>${S.wOpen==='stretch'?(goalScore(x.g).bonus?'+'+goalScore(x.g).bonus:'–'):x.on?'on pace':'behind'}</em></button>`).join('')||'<div class="wnone">No goals of this type yet – set a type on any goal card.</div>'}</div>`:''}</div>
       <input class="fnote" data-fdnote value="${esc(d.fnote||'')}" maxlength="100" placeholder="${k===tk?'Today':DAYL[(parse(k).getDay()+6)%7]}'s intention (optional)" aria-label="Intention for the day">
       <button class="ptog" data-ptog aria-expanded="${open}">${open?'Hide':'Priorities'}${open?'':` <b class="num">${nOpen}</b>`}<i class="chev">›</i></button></div>
-    ${open?`<div class="ptabs" role="tablist">${[['all','All'],['habits','Habits'],['personal','Personal'],['work','Work']].map(([v,l],ix)=>`<button role="tab" aria-selected="${tab===v}" class="${tab===v?'on':''}" data-ptab="${v}">${l}${ix?` <span class="num">${cols[ix-1][1].slice(0,5).filter(x=>!x.did).length}</span>`:''}</button>`).join('')}</div>
-      ${tab==='all'?`<div class="pcols">${cols.map(([t,a])=>{const show=a.slice(0,per);return`<div class="pcol"><div class="lbl">${t}${a.length>per&&!all?` <span class="more">+${Math.min(3,a.length)-per}</span>`:''}</div><ol class="prio">${show.length?show.map(item).join(''):`<li class="none">${t==='Habits'?'All targets on track':'Nothing due today'}</li>`}</ol></div>`}).join('')}</div>
-      ${hidden||all?`<button class="pall" data-pall>${all?'Show less':`Show ${hidden} more`}</button>`:''}`
-      :(a=>`<ol class="prio one">${a.length?a.slice(0,5).map(item).join(''):`<li class="none">${tab==='habits'?'All targets on track':'Nothing due today'}</li>`}</ol>`)(cols[{habits:0,personal:1,work:2}[tab]][1])}`:''}`}
+    ${open?`<div class="pcols two"><div class="pcol"><div class="lbl">Routine</div><ol class="prio">${hab.length?hab.map(item).join(''):`<li class="none">All targets on track</li>`}</ol></div>
+      <div class="pcol"><div class="lbl ttl">Tasks<span class="tsw" role="tablist">${[['all','All'],['personal','Personal'],['work','Work']].map(([v,l])=>`<button role="tab" aria-selected="${tab===v}" class="${tab===v?'on':''}" data-ptab="${v}">${l}</button>`).join('')}</span></div>
+        <ol class="prio">${tks.length?tks.map(item).join(''):`<li class="none">Nothing due today</li>`}</ol></div></div>`:''}`}
 /* trend: last 8 weeks vs target; tap for 12 */
 function trendBars(h,n=8){const lim=isLim(h);return Array.from({length:n},(_,i)=>{const w=add(S.week,-7*(n-1-i)),c=countWeek(w,h.id),pre=h.created&&w<monday(parse(h.created));
   const hit=lim?c<=h.target:isBonus(h)?c>=1:c>=h.target,ht=pre?2:Math.max(3,Math.round(22*Math.min(1,c/Math.max(isBonus(h)?2:h.target,1))));
@@ -1833,9 +1848,9 @@ function todo(){
   $('tsub').textContent=`${ts.length} open${late?` · ${late} overdue`:''}${doneWk?` · ${doneWk} done this week`:''} · drag between days, tap to edit, tick the circle when done. ⌘K adds from anywhere.`;
   const tc=tdyCol();
   $('kb').innerHTML=TCOLS.filter(([c])=>c!=='none'||ts.some(t=>(t.col||'none')==='none')).map(([c,l,col])=>{
-    const cards=ts.filter(t=>(t.col||'none')===c).sort((a,b)=>(a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:(a.order??0)-(b.order??0));
+    const PR={high:0,undefined:1,'':1,low:2},cards=ts.filter(t=>(t.col||'none')===c).sort((a,b)=>(PR[a.pri]-PR[b.pri])||((a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:(a.order??0)-(b.order??0)));
     return`<div class="kcol ${c===tc?'tdy':''}" data-col="${c}" style="--c:${col}"><div class="kh"><b>${l}</b><small>${cards.length||''}</small></div>
-      ${cards.map(t=>`<div class="kc" draggable="true" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.title)}"><button class="ck" data-done="${esc(t.id)}" aria-label="Mark done"></button><span class="tt">${esc(t.title)}</span>${t.notes?`<span class="nt">${esc(t.notes)}</span>`:''}${goalChip(t)}${dueTag(t.due)}</div>`).join('')}
+      ${cards.map(t=>`<div class="kc ${t.pri?'p-'+t.pri:''}" draggable="true" data-id="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.title)}"><button class="ck" data-done="${esc(t.id)}" aria-label="Mark done"></button><button class="kpri" data-pri="${esc(t.id)}" title="Priority: ${t.pri||'normal'} – tap to change" aria-label="Priority ${t.pri||'normal'}, tap to change">${t.pri==='high'?'High':t.pri==='low'?'Low':'·'}</button><span class="tt">${esc(t.title)}</span>${t.notes?`<span class="nt">${esc(t.notes)}</span>`:''}${goalChip(t)}${dueTag(t.due)}</div>`).join('')}
       <button class="kadd" data-add="${c}">+ New</button></div>`}).join('')}
 function addTask(col,title,area=S.area){title=title.trim();if(!title)return;putDoc('todos',uid(),{title,col,area,created:key(today()),order:Date.now()});if(route()==='todo')todo();brief()}
 function openAdd(col){const colEl=document.querySelector(`.kcol[data-col="${col}"]`);if(!colEl)return;const b=colEl.querySelector('.kadd');
@@ -1848,10 +1863,10 @@ function fillGoalSel(gid,mid){$('t-goal').innerHTML='<option value="">None</opti
 let tEdit=null;
 function openTask(id){const t=S.todos[id];if(!t)return;tEdit=id;
   $('t-col').innerHTML=TCOLS.map(([c,l])=>`<option value="${c}" ${(t.col||'none')===c?'selected':''}>${l}</option>`).join('');
-  fillGoalSel(t.goal,t.milestone);$('t-title').value=t.title||'';$('t-area').value=t.area||'personal';$('t-due').value=t.due||'';$('t-notes').value=t.notes||'';
+  fillGoalSel(t.goal,t.milestone);$('t-title').value=t.title||'';$('t-area').value=t.area||'personal';$('t-due').value=t.due||'';$('t-notes').value=t.notes||'';$('t-pri').value=t.pri||'';
   $('t-del').textContent='Delete';$('t-del').classList.remove('arm');delete $('t-del').dataset.arm;$('tov').hidden=false;$('t-title').focus()}
 function saveTask(){if(!tEdit||!S.todos[tEdit])return;const t={...S.todos[tEdit]};const title=$('t-title').value.trim();if(title)t.title=title;
-  t.col=$('t-col').value;t.area=$('t-area').value;if($('t-due').value)t.due=$('t-due').value;else delete t.due;
+  t.col=$('t-col').value;t.area=$('t-area').value;if($('t-pri').value)t.pri=$('t-pri').value;else delete t.pri;if($('t-due').value)t.due=$('t-due').value;else delete t.due;
   const gid=$('t-goal').value;if(gid){if(t.goal!==gid)delete t.milestone;t.goal=gid;const mid=$('t-ms').value;if(mid&&(goalOf(gid).milestones||[]).some(m=>m.id===mid))t.milestone=mid;else delete t.milestone}else{delete t.goal;delete t.milestone}
   if($('t-notes').value.trim())t.notes=$('t-notes').value;else delete t.notes;putDoc('todos',tEdit,t);todo();if(S.gEdit)drawEdit()}
 const closeTask=()=>{$('tov').hidden=true;tEdit=null};
@@ -1863,7 +1878,8 @@ $('t-done').onclick=()=>{saveTask();doneTask(tEdit);closeTask()};
 $('t-del').onclick=()=>{const b=$('t-del');if(!b.dataset.arm){b.dataset.arm=1;b.classList.add('arm');b.textContent='Tap again to delete';setTimeout(()=>{delete b.dataset.arm;b.classList.remove('arm');b.textContent='Delete'},3000);return}delDoc('todos',tEdit);closeTask();todo();brief();if(S.gEdit)drawEdit()};
 $('tov').addEventListener('click',e=>{if(e.target.id==='tov'){saveTask();closeTask()}});
 $('tnew').onclick=()=>{const tc=tdyCol();openAdd(TCOLS.some(([c])=>c===tc)?tc:'standing')};
-$('kb').addEventListener('click',e=>{const d=e.target.closest('[data-done]');if(d){e.stopPropagation();d.textContent='✓';d.style.background='var(--c)';setTimeout(()=>doneTask(d.dataset.done),250);return}
+$('kb').addEventListener('click',e=>{const pb=e.target.closest('[data-pri]');if(pb){e.stopPropagation();const id=pb.dataset.pri,t=S.todos[id],nx={undefined:'high','':'high',high:'low',low:''}[t.pri];const n={...t};if(nx)n.pri=nx;else delete n.pri;putDoc('todos',id,n);todo();focusCard();return}
+  const d=e.target.closest('[data-done]');if(d){e.stopPropagation();d.textContent='✓';d.style.background='var(--c)';setTimeout(()=>doneTask(d.dataset.done),250);return}
   const a=e.target.closest('[data-add]');if(a){openAdd(a.dataset.add);return}const c=e.target.closest('.kc');if(c)openTask(c.dataset.id)});
 $('kb').addEventListener('keydown',e=>{const c=e.target.closest('.kc');if(c&&e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openTask(c.dataset.id)}});
 $('ttabs').addEventListener('click',e=>{const b=e.target.closest('[data-area]');if(!b)return;S.area=b.dataset.area;try{localStorage.setItem('lifeos-area',S.area)}catch(x){}todo()});
