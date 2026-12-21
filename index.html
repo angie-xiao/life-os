@@ -651,6 +651,29 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 </div></div>
 
 <style id="glass">
+.focusc .rtile{position:relative}
+.focusc .rtile.did{padding-right:12px}
+.focusc .rstep{position:absolute;top:8px;right:8px;padding:1px!important;background:rgba(20,28,36,.35)}
+.focusc .rstep b{font-size:11px!important;min-width:18px!important}
+.focusc .rstep button{width:18px!important;height:18px!important;font-size:13px!important}
+.focusc .rtile.did .rtx b{padding-right:78px}
+.focusc .rmeta small{overflow:visible!important}
+/* simpler today board */
+#gstat .hrow .hck,#gstat .hrow .hbump,#gstat .hrow .prk{display:none!important}
+#gstat .hrow{grid-template-columns:14px minmax(0,1fr) auto auto auto 26px!important;grid-template-areas:"g n t p k x" "g w t p k x"!important}
+.focusc .pboard header .hint{font-size:12px;color:var(--dim)}
+.focusc .hk{display:flex;align-items:center;gap:6px}
+.focusc .dnav{background:transparent;border:1px solid var(--line);border-radius:999px;width:26px;height:26px;color:var(--mute);font:inherit;font-size:15px;line-height:1;cursor:pointer;padding:0}
+.focusc .dnav:disabled{opacity:.25;cursor:default}.focusc .dnav:not(:disabled):hover{color:var(--ink);border-color:var(--line2)}
+.focusc .dback{font-size:12px;margin-left:8px}
+.focusc .rtile{min-height:62px}
+.focusc .rck{display:grid;place-items:center}
+.focusc .rbh{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:#f0b4bb;background:rgba(217,134,143,.16);border-radius:999px;padding:1px 7px}
+.focusc .rstep{flex:none;display:inline-flex;align-items:center;gap:2px;border:1px solid rgba(168,181,138,.45);border-radius:999px;padding:2px}
+.focusc .rstep b{font-size:12px;min-width:22px;text-align:center;color:#d4e0b6}
+.focusc .rstep button{width:22px;height:22px;border-radius:50%;border:0;background:transparent;color:#d4e0b6;font:inherit;font-size:15px;line-height:1;cursor:pointer;padding:0}
+.focusc .rstep button:hover{background:rgba(168,181,138,.22)}
+.focusc .rtile:focus-visible{outline:2px solid rgba(255,255,255,.4);outline-offset:2px}
 .focusc .rtile{cursor:pointer;user-select:none}
 .hbump{margin-left:8px;background:transparent;border:1px dashed rgba(168,181,138,.55);border-radius:999px;color:#d4e0b6;font:inherit;font-size:10.5px;font-weight:700;padding:0 7px;cursor:pointer}.hbump:hover{background:rgba(168,181,138,.16)}
 .focusc .xn{font-style:normal;font-size:11px;font-weight:700;color:#1b232c;background:#a8b58a;border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:1px}
@@ -1600,25 +1623,26 @@ function focusCard(){const box=$('focus');if(!box)return;if(box.contains(documen
   const rows=t=>t==='core'?hw.core.sort((a,b)=>a.on-b.on).map(x=>`<div class="wrow ${x.on?'':'bad'}"><b>${esc(x.h.name)}</b><span>${x.c}/${x.h.target} this week</span><em>${x.on?'on track':'behind'}</em></div>`)
     :hw[t].map(x=>`<div class="wrow"><b>${esc(x.h.name)}</b><span>${x.c}× this week</span><em class="pt">+${x.c*bonusPts(x.h)}</em></div>`);
   const hcol=id=>layerOf(goals().find(g=>(g.habits||[]).includes(id))).color,wk0=monday(parse(k));
-  const tot=rout.length,pct=tot?doneH.length/tot:0,R=26,C=2*Math.PI*R,bonusT=hw.bdp+hw.bnp;
+  const ai=Object.fromEntries(layers().map((l,i)=>[l.id,i])),routSorted=[...rout].sort((a,b)=>{const ga=goals().find(g=>(g.habits||[]).includes(a.h.id)),gb=goals().find(g=>(g.habits||[]).includes(b.h.id));return(ai[ga?.layer]??99)-(ai[gb?.layer]??99)||(a.h.order??0)-(b.h.order??0)}),tot=rout.length,pct=tot?doneH.length/tot:0,R=26,C=2*Math.PI*R,bonusT=hw.bdp+hw.bnp;
   const weekPips=(h,c)=>`<span class="wpips">${Array.from({length:Math.min(7,h.target)},(_,i)=>`<i class="${i<c?'on':''}"></i>`).join('')}</span>`;
-  const tile=(h,did,why,rank)=>{const c=countWeek(wk0,h.id);return`<div class="rtile ${did?'did':''}" style="--hc:${hcol(h.id)}">
-      <button class="rck" data-pk="${esc(h.id)}" aria-pressed="${did}" aria-label="${did?'Undo':'Done:'} ${esc(h.name)}${rank?', priority '+rank:''}">${did?'':`<span class="rn num">${rank}</span>`}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 7"/></svg></button>
-      <div class="rtx"><b>${esc(h.name)}${nDone(k,h.id)>1?` <em class="xn">×${nDone(k,h.id)}</em>`:''}</b><div class="rmeta">${weekPips(h,c)}<small>${did?(c<h.target?`${c}/${h.target} this week`:'done today'):esc(why)}</small></div></div>${did&&c<h.target?`<button class="rplus" data-pbump="${esc(h.id)}" title="Did it again today – counts as a make-up" aria-label="Log ${esc(h.name)} again today">+1</button>`:''}
-      ${did?'':`<button class="pskip" data-pskip="${esc(h.id)}" title="Not today" aria-label="Skip ${esc(h.name)} today">×</button>`}</div>`};
+  const elx=Math.max(0,(parse(k)-wk0)/864e5)/7;
+  const tile=h=>{const c=countWeek(wk0,h.id),n=nDone(k,h.id),did=n>0,behind=!did&&c<Math.floor(h.target*elx+1e-9);return`<div class="rtile ${did?'did':''}" style="--hc:${hcol(h.id)}" data-tile="${esc(h.id)}" role="button" tabindex="0" aria-pressed="${did}" aria-label="${esc(h.name)}: ${did?'done – click to undo':'click to mark done'}">
+      <span class="rck" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 10.5l3.2 3.2L15 7"/></svg></span>
+      <div class="rtx"><b>${esc(h.name)}</b><div class="rmeta">${weekPips(h,c)}<small>${c}/${h.target} this week</small>${behind?'<em class="rbh">behind</em>':''}</div></div>
+      ${did?`<span class="rstep" title="Did it more than once today? Each one counts toward the week."><button data-tminus="${esc(h.id)}" aria-label="One less today">−</button><b class="num">${n}×</b><button data-tplus="${esc(h.id)}" aria-label="One more today">+</button></span>`:''}</div>`};
   const tcard=(x,i)=>{const t=S.todos[x.id]||{},hot=/overdue|due today/.test(x.why);return`<div class="tcard ${hot?'hot':''} ${t.pri==='high'?'hi':''}">
       <button class="tck" data-pt="${esc(x.id)}" aria-label="Done: ${esc(x.name)}"></button>
       <div class="rtx"><b>${esc(x.name)}</b><div class="rmeta"><span class="tchip">${esc(x.why)}</span>${x.goal?`<small>${esc(x.goal)}</small>`:''}</div></div>
       <button class="pskip" data-pskip="${esc(x.id)}" title="Not today" aria-label="Skip ${esc(x.name)} today">×</button></div>`};
   box.innerHTML=`<div class="fhead">
       <div class="ring" title="${doneH.length} of ${tot} routine habits done today"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${R}" class="rbg"/><circle cx="32" cy="32" r="${R}" class="rfg" style="stroke-dasharray:${C};stroke-dashoffset:${C*(1-pct)}"/></svg><span class="num"><span>${doneH.length}<small>/${tot}</small></span></span></div>
-      <div class="htxt"><div class="hk">${k===tk?'Today':DAYL[(parse(k).getDay()+6)%7]+' '+parse(k).getDate()+' '+MON[parse(k).getMonth()]}</div>
-        <div class="hstats">${hw.core.length?`<span class="${onC<hw.core.length?'bad':''}"><i></i><b class="num">${onC}/${hw.core.length}</b> routines on track this week</span>`:''}${bonusT?`<span class="gold"><i></i><b class="num">+${bonusT}</b> bonus</span>`:''}</div>
+      <div class="htxt"><div class="hk"><button class="dnav" data-dnav="-1" ${k<=key(wk0)?'disabled':''} aria-label="Previous day">‹</button>${k===tk?'Today':DAYL[(parse(k).getDay()+6)%7]+' '+parse(k).getDate()+' '+MON[parse(k).getMonth()]}<button class="dnav" data-dnav="1" ${k>=tk?'disabled':''} aria-label="Next day">›</button>${k!==tk?'<button class="lnk dback" data-dnav="0">Back to today</button>':''}</div>
+        <div class="hstats"><span><b class="num">${doneH.length} of ${tot}</b> routines done${k===tk?' today':''}</span></div>
         <input class="fnote" data-fdnote value="${esc(d.fnote||'')}" maxlength="100" placeholder="Set an intention for the day…" aria-label="Intention for the day"></div>
       <button class="ptog" data-ptog aria-expanded="${open}">${open?'Hide':'Show'}${open?'':` <b class="num">${nOpen}</b>`}<i class="chev">›</i></button></div>
     ${open?`<div class="pboard">
-      <section><header><h3>Routine</h3><span class="num">${rout.length-doneH.length?(rout.length-doneH.length)+' to go':'all done'}</span></header>
-        <div class="rgrid">${(()=>{let r=0;return rout.map(x=>tile(x.h,x.did,x.why,x.did?0:++r)).join('')})()}
+      <section><header><h3>Routine</h3><span class="hint">Click a habit to mark it done</span></header>
+        <div class="rgrid">${routSorted.map(x=>tile(x.h)).join('')}
           ${!tot?'<p class="none">Set some habits to Maintain to build your routine.</p>':''}</div>
         ${opt.length?`<div class="optr"><span>Extras</span>${opt.map(h=>{const on=done(k,h.id);return`<button class="ochip ${on?'on':''}" data-pk="${esc(h.id)}" aria-pressed="${on}" title="${hType(h)==='bonus'?'Big':'Small'} bonus">${on?'✓ ':''}${esc(h.name)} <em>+${bonusPts(h)}</em></button>`}).join('')}</div>`:''}</section>
       <section><header><h3>Tasks</h3><span class="tsw" role="tablist">${[['personal','Personal'],['work','Work']].map(([v,l])=>`<button role="tab" aria-selected="${tab===v}" class="${tab===v?'on':''}" data-ptab="${v}">${l}</button>`).join('')}</span></header>
@@ -1667,8 +1691,8 @@ function mapInfo(sel){const box=$('gstat'),el={style:box.style,set innerHTML(h){
     const rest=hs.filter(h=>!seen.has(h.id));
     if(E){if(rest.length)grp+=edGroup('','var(--mute)','No area yet',rest);grp+=`<button class="aadd2" data-aadd2>+ Add area</button>`}
     else if(rest.length||S.dragging)grp+=`<div class="dg" style="--c:var(--mute)" data-dropl=""><div class="tgo" style="--c:var(--mute)"><b>No area yet</b></div>${chips(rest,'')}</div>`;
-    el.innerHTML=`<div><div class="phd"><div class="lbl">${dlbl}</div></div><div class="tsum"><span style="--c:#f7c8d3">Habits <b class="num">${hT}/${b.length}</b></span><span style="--c:#a9b7c6">Sleep <b>${dd.sleep!=null?dd.sleep+' h':'–'}</b></span><span style="--c:#a8b58a">Active <b>${dd.active!=null?dd.active+' kcal':'–'}</b></span><span style="--c:#e9cfa0">Life score <b class="num">${all==null?'–':all.toFixed(1)}</b></span></div></div>
-      ${daysel}<div>${grp}</div><p class="mute" style="font-size:12px;margin:2px 0 0">Tick ○ to log · tap a dot for times per week · drag ⋮⋮ onto any goal or area to move.</p>
+    el.innerHTML=`<div><div class="phd"><div class="lbl">Your habits</div><p class="mute" style="margin:4px 0 0;font-size:12.5px">Edit names, weekly targets and types here. Tick them off in Today above.</p></div><div class="tsum" hidden><span style="--c:#f7c8d3">Habits <b class="num">${hT}/${b.length}</b></span><span style="--c:#a9b7c6">Sleep <b>${dd.sleep!=null?dd.sleep+' h':'–'}</b></span><span style="--c:#a8b58a">Active <b>${dd.active!=null?dd.active+' kcal':'–'}</b></span><span style="--c:#e9cfa0">Life score <b class="num">${all==null?'–':all.toFixed(1)}</b></span></div></div>
+      <div>${grp}</div><p class="mute" style="font-size:12px;margin:2px 0 0">Tap a dot to set times per week · drag ⋮⋮ onto any goal or area to move a habit.</p>
       `;return}
   el.style.setProperty('--c',l.color);
   const back=`<button class="lnk" data-mapclear>← Today</button>`;
@@ -1762,9 +1786,14 @@ $('focus').addEventListener('click',e=>{if(e.target.closest('[data-fopen]')){S.f
   const sk=e.target.closest('[data-pskip]');if(sk){const k=S.sel||key(today()),cur=S.days[k]?.skip||[];setDay(k,{skip:[...cur,sk.dataset.pskip]});flash('Skipped for today');focusCard();return}
   const fs=e.target.closest('[data-fset]');if(fs){S.fOpen=false;setFocus({goal:fs.dataset.fset||null});flash(fs.dataset.fset?'Focus pinned for this week':'Focus back on auto');render();brief();return}
   const tb=e.target.closest('[data-pt]');if(tb){const id=tb.dataset.pt,t=S.todos[id];if(!t)return;if(t.done){const n={...t};delete n.done;delete n.doneAt;putDoc('todos',id,n);todo();brief()}else doneTask(id);focusCard();return}
-  const pb=e.target.closest('[data-pbump]');if(pb){bump(S.sel||key(today()),pb.dataset.pbump);return}
-  let b=e.target.closest('[data-pk]');if(!b){const tl=e.target.closest('.rtile');if(tl&&!e.target.closest('button,a,input'))b=tl.querySelector('[data-pk]')}if(!b)return;
-  const id=b.dataset.pk,now=Date.now();if(S._tap&&S._tap.id===id&&now-S._tap.t<450)return;S._tap={id,t:now};toggle(S.sel||key(today()),id)});
+  const kk=S.sel||key(today());
+  const dn=e.target.closest('[data-dnav]');if(dn){const v=+dn.dataset.dnav,tk2=key(today());S.sel=v===0?tk2:(()=>{const nk=key(add(parse(kk),v));return nk>tk2?tk2:nk})();render();return}
+  const pl=e.target.closest('[data-tplus]');if(pl){bump(kk,pl.dataset.tplus);return}
+  const mi=e.target.closest('[data-tminus]');if(mi){const id=mi.dataset.tminus;setCount(kk,id,nDone(kk,id)-1);return}
+  const ex=e.target.closest('[data-pk]');if(ex){toggle(kk,ex.dataset.pk);return}
+  const tl=e.target.closest('[data-tile]');if(!tl||e.target.closest('button,a,input'))return;
+  const id=tl.dataset.tile,now=Date.now();if(S._tap&&S._tap.id===id&&now-S._tap.t<300)return;S._tap={id,t:now};setCount(kk,id,nDone(kk,id)?0:1)});
+$('focus').addEventListener('keydown',e=>{const tl=e.target.closest?.('[data-tile]');if(tl&&e.target===tl&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tl.click()}});
 $('gstat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,cur=mapSel;
   if(d.mapl){S.gOpen=undefined;mapSel={type:'layer',l:d.mapl};mapFocus(mapSel);mapInfo(mapSel);return}
   if(d.mapgo){mapSel={type:'goal',l:d.l||cur?.l||goalOf(d.mapgo)?.layer,g:d.mapgo};mapFocus(mapSel);mapInfo(mapSel);return}
