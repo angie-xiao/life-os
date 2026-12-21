@@ -252,6 +252,7 @@ main{padding:clamp(28px,3.2vw,64px) clamp(16px,4.5vw,120px) 120px;max-width:2600
   <div class="bento">
     <article class="card s12 rise" style="--i:2" id="checkin"></article>
     <div class="s12" style="display:contents" id="tiles"></div>
+    <article class="card s12 rise" style="--i:7" id="consist"></article>
     <article class="card s12 rise" style="--i:8;display:flex;flex-direction:column">
       <div class="chd"><div><div class="lbl">Sleep window · 14 nights</div><h2>When you <span class="sf">sleep</span></h2></div><button class="lnk" data-met="bed">Details ›</button></div>
       <svg class="chart" style="flex:1;min-height:240px" id="c-win" role="img" aria-label="Bedtime to wake time each night"></svg>
@@ -657,6 +658,34 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 </div></div>
 
 <style id="glass">
+.focusc .gard{position:relative;margin:14px 0 4px;border-radius:18px;overflow:hidden;width:100%;height:var(--gh,170px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.focusc .gard svg{position:absolute;inset:0;width:100%;height:100%;display:block}.focusc .gw1,.focusc .gw2{transform-box:view-box;transform-origin:0 0}
+.focusc .gtx{position:absolute;left:18px;top:14px;display:flex;flex-direction:column;gap:2px;text-shadow:0 1px 8px rgba(20,28,36,.45);pointer-events:none}
+.focusc .gtx b{font-family:var(--serif,Georgia,serif);font-size:20px;font-weight:600;color:#fff7e6}.focusc .gtx span{font-size:12px;color:rgba(255,247,230,.85)}
+.gpl{animation:gsway 5s ease-in-out infinite;animation-delay:calc(var(--sd)*-1)}
+@keyframes gsway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
+.gbl{animation:gpop .7s cubic-bezier(.3,1.6,.5,1) both}@keyframes gpop{from{transform:scale(0)}to{transform:scale(1)}}
+.gdrop{animation:gdrip 2.4s ease-in-out infinite}@keyframes gdrip{0%,100%{transform:translateY(0);opacity:.95}50%{transform:translateY(3px);opacity:.6}}
+.gbf{animation:gfly 7s ease-in-out infinite;animation-delay:calc(var(--bd)*-1)}@keyframes gfly{0%,100%{transform:translate(0,0)}25%{transform:translate(14px,-6px)}50%{transform:translate(26px,2px)}75%{transform:translate(10px,7px)}}
+.gw1,.gw2{animation:gflap .35s ease-in-out infinite alternate}@keyframes gflap{to{transform:scaleX(.55)}}
+.gtw{animation:gtwk 3s ease-in-out infinite;animation-delay:calc(var(--d)*-1)}@keyframes gtwk{50%{opacity:.2}}
+.gcl{animation:gdrift 40s linear infinite alternate}@keyframes gdrift{to{transform:translateX(40px)}}
+@media(prefers-reduced-motion:reduce){.gpl,.gbl,.gdrop,.gbf,.gw1,.gw2,.gtw,.gcl{animation:none}}
+.focusc .wg-n{position:relative;border-radius:9px;padding:6px 8px 6px 0;isolation:isolate}
+.focusc .wg-f{position:absolute;left:0;top:0;bottom:0;z-index:-1;border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--hc) 8%,transparent),color-mix(in srgb,var(--hc) 30%,transparent));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.focusc .wg-f.full{background:linear-gradient(90deg,color-mix(in srgb,var(--hc) 14%,transparent),color-mix(in srgb,var(--hc) 40%,transparent))}
+.focusc .wg-stk{display:inline-flex;align-items:center;gap:2px;font-size:11px;font-weight:700;color:#f2b98a}.focusc .wg-stk svg{width:10px;height:12px;fill:#f2a072}
+#consist .chd{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+#consist .cstat{display:flex;gap:18px;font-size:12.5px;color:var(--mute)}#consist .cstat b{display:block;font-size:22px;color:var(--ink);font-weight:600}
+#consist .cmap{display:grid;grid-template-columns:30px max-content;justify-content:start;grid-template-rows:auto auto;gap:6px 8px;margin-top:18px;overflow-x:auto}
+#consist .cmon{grid-column:2;display:grid;grid-template-columns:repeat(26,minmax(9px,20px));gap:0 4px;font-size:10.5px;color:var(--dim);white-space:nowrap}
+#consist .cdow{display:grid;grid-template-rows:repeat(7,1fr);gap:4px;font-size:10px;color:var(--dim);align-items:center}
+#consist .cgrid{display:grid;grid-template-columns:repeat(26,minmax(9px,20px));grid-template-rows:repeat(7,auto);grid-auto-flow:column;gap:4px}
+#consist i{display:block;aspect-ratio:1;border-radius:4px;background:rgba(255,255,255,.05)}
+#consist i.l1{background:rgba(168,181,138,.28)}#consist i.l2{background:rgba(168,181,138,.5)}#consist i.l3{background:rgba(168,181,138,.75)}#consist i.l4{background:#b9c99a;box-shadow:0 0 8px rgba(185,201,154,.35)}
+#consist i.lf{background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}#consist i.tdy{outline:1.5px solid #e9cfa0;outline-offset:1px}
+#consist .cleg{display:flex;align-items:center;gap:5px;margin-top:12px;font-size:11px;color:var(--dim);flex-wrap:wrap}#consist .cleg i{width:11px;height:11px}#consist .cleg em{font-style:normal;margin-left:auto}
+
 .msb{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;color:var(--ink);font:inherit;font-size:12.5px;padding:6px 12px;cursor:pointer;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .msb span{font-size:10px;color:var(--mute)}.msb.on{border-color:#e9cfa0;background:rgba(233,207,160,.12);color:#fff7e6}
 #mspop{position:fixed;z-index:60;min-width:210px;background:#26313c;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:6px}
@@ -1359,7 +1388,7 @@ function habits(){
   const sel=S.sel,si=keys.indexOf(sel),sd=parse(sel),dd=S.days[sel]||{};
   const hT=builds.filter(h=>done(sel,h.id)).length;
   const rH=builds.length?hT/builds.length:0,rS=dd.sleep!=null?Math.min(1,dd.sleep/st.sleepGoal):0,rA=dd.active!=null?Math.min(1,dd.active/st.activeGoal):0;
-  checkin();tiles();
+  checkin();tiles();consist();
   focusCard();
   /* habits this week (old card, kept only if present) */
   if($('hbars')){
@@ -1690,6 +1719,57 @@ const DAYSETS=[['all','Every day',null],['wkd','Weekdays',[0,1,2,3,4]],['wke','W
 const daysKey=h=>!Array.isArray(h.days)||!h.days.length?'all':h.days.join()==='0,1,2,3,4'?'wkd':h.days.join()==='5,6'?'wke':'custom';
 /* scheduled days of the week (for k's week) before k, and from k on */
 const schedLeft=(h,k)=>weekKeys(monday(parse(k))).filter(x=>x>=k&&sched(h,x)).length;
+/* weeks in a row at target (this week counts once it's met) */
+const wStreak=h=>{let m=monday(today()),n=0;if(countWeek(m,h.id)>=h.target)n++;m=add(m,-7);
+  for(let i=0;i<104;i++){if(h.created&&key(add(m,6))<h.created)break;if(countWeek(m,h.id)>=h.target){n++;m=add(m,-7)}else break}return n};
+const FLAME='<svg viewBox="0 0 12 14" aria-hidden="true"><path d="M6 1c.4 2.3 3.8 3.6 3.8 7.2A3.8 3.8 0 0 1 2.2 8.4C2.2 6.6 3.3 5.6 4 4.6c.2 1.2.8 1.8 1.4 2C5.9 4.9 5.5 2.6 6 1z"/></svg>';
+/* habit garden: one plant per routine habit, grows through the week and blooms at target; extras ticked this week flutter by as butterflies */
+function garden(hs,ex,wk0,tk){const cw=Math.max(300,($('focus')?.clientWidth||960)-40),dh=Math.max(130,Math.min(190,cw*170/960)),H=170,W=Math.round(cw*H/dh),gy=134,n=hs.length,hr=new Date().getHours();
+  const sky=hr<6||hr>=20?['#1d2738','#2b3550','night']:hr<10?['#3a4a5e','#e9b9a8','morning']:hr<17?['#3d5266','#8fb0c4','day']:['#3a3f5e','#d99a8f','evening'];
+  const night=sky[2]==='night',bloom=hs.filter(h=>countWeek(wk0,h.id)>=h.target).length,todayN=hs.filter(h=>done(tk,h.id)).length;
+  const seeded=i=>{const x=Math.sin(i*99.13)*43758.5;return x-Math.floor(x)};
+  let g=`<defs><linearGradient id="gsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient>
+    <linearGradient id="ghill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d7a5f"/><stop offset="1" stop-color="#3b5244"/></linearGradient>
+    <linearGradient id="ghill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b6655" stop-opacity=".9"/><stop offset="1" stop-color="#34483e" stop-opacity=".9"/></linearGradient></defs>
+    <rect width="${W}" height="${H}" fill="url(#gsky)"/>`;
+  if(night){for(let i=0;i<26;i++)g+=`<circle class="gtw" style="--d:${(seeded(i+7)*3).toFixed(2)}s" cx="${(seeded(i)*W).toFixed(0)}" cy="${(seeded(i+50)*70+6).toFixed(0)}" r="${(seeded(i+90)*1.1+.5).toFixed(1)}" fill="#fff7e6" opacity=".75"/>`;
+    g+=`<circle cx="${W-70}" cy="34" r="15" fill="#fff7e6" opacity=".9"/><circle cx="${W-63}" cy="29" r="14" fill="${sky[0]}"/>`}
+  else{const sx=sky[2]==='morning'?90:sky[2]==='evening'?W-110:W-80;g+=`<circle cx="${sx}" cy="${sky[2]==='day'?30:52}" r="30" fill="#fff1c9" opacity=".18"/><circle cx="${sx}" cy="${sky[2]==='day'?30:52}" r="16" fill="#ffe7b0" opacity=".95"/>`;
+    g+=`<g class="gcl" opacity=".55" fill="#fff7e6"><ellipse cx="190" cy="34" rx="26" ry="8"/><ellipse cx="206" cy="28" rx="16" ry="9"/><ellipse cx="470" cy="22" rx="22" ry="6"/><ellipse cx="482" cy="18" rx="12" ry="7"/></g>`}
+  g+=`<path d="M0 ${gy-26} Q140 ${gy-50} 300 ${gy-30} T${W} ${gy-36} V${H} H0Z" fill="url(#ghill2)"/><path d="M0 ${gy-4} Q180 ${gy-22} 380 ${gy-6} T${W} ${gy-10} V${H} H0Z" fill="url(#ghill)"/>`;
+  for(let i=0;i<40;i++){const x=seeded(i+200)*W,y=gy+6+seeded(i+300)*26;g+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)} q-1.5 -4 -3.5 -5 M${x.toFixed(0)} ${y.toFixed(0)} q1 -4.5 3 -6" stroke="#7d9c6e" stroke-width="1" fill="none" stroke-linecap="round" opacity=".45"/>`}
+  ['#f7c8d3','#fff7e6','#e9cfa0','#c8b6e2'].forEach((c,j)=>{for(let i=0;i<5;i++)g+=`<circle cx="${(seeded(i*4+j+500)*W).toFixed(0)}" cy="${(gy+10+seeded(i*4+j+600)*22).toFixed(0)}" r="1.6" fill="${c}" opacity=".7"/>`});
+  const pad=Math.min(50,W/(n+1)),step=n>1?(W-pad*2)/(n-1):0;
+  hs.forEach((h,i)=>{const c=countWeek(wk0,h.id),p=Math.min(1,c/h.target),bl=c>=h.target,col=layerOf(goals().find(x=>(x.habits||[]).includes(h.id))).color||'#f7c8d3',dT=done(tk,h.id);
+    const x=n>1?pad+i*step:W/2,base=gy+10+(i%2)*5,ht=16+p*64,top=base-ht,sw=(seeded(i)*2-1)*8;
+    let pl=`<g class="gpl" style="--sd:${(seeded(i+3)*2).toFixed(2)}s;transform-origin:${x}px ${base}px"><title>${esc(h.name)} · ${c}/${h.target} this week${bl?' · in bloom':''}</title>`;
+    pl+=`<path d="M${x} ${base} Q${x+sw} ${base-ht/2} ${x} ${top}" stroke="#8fb07a" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+    const lv=Math.max(1,Math.round(p*4));for(let j=0;j<lv;j++){const ly=base-8-j*(ht/5),d=j%2?1:-1;pl+=`<ellipse cx="${x+d*7}" cy="${ly.toFixed(1)}" rx="7" ry="3.4" fill="#9cc084" transform="rotate(${d*-28} ${x+d*7} ${ly.toFixed(1)})"/>`}
+    if(bl){pl+=`<g class="gbl" style="transform-origin:${x}px ${top}px">${[0,72,144,216,288].map(a=>`<ellipse cx="${x}" cy="${top-7}" rx="5.2" ry="8" fill="${col}" transform="rotate(${a} ${x} ${top})"/>`).join('')}<circle cx="${x}" cy="${top}" r="4" fill="#ffe7b0"/></g>`}
+    else if(p>=.5)pl+=`<ellipse cx="${x}" cy="${top-3}" rx="4.2" ry="6.5" fill="${col}" opacity=".85"/><path d="M${x-4} ${top} Q${x} ${top+4} ${x+4} ${top}" fill="#8fb07a"/>`;
+    else pl+=`<circle cx="${x}" cy="${top}" r="3" fill="#b7d29c"/>`;
+    if(dT)pl+=`<g class="gdrop"><path d="M${x+12} ${top-14} q3 4 0 6 q-3 -2 0 -6z" fill="#a9d3ec"/></g>`;
+    pl+=`</g>`;g+=pl;
+    {const mc=n===1?16:Math.floor((step-6)/6.6),nm=h.name.length>mc?h.name.slice(0,Math.max(1,mc-1))+'…':h.name;if(mc>=3)g+=`<text x="${x}" y="${H-6}" text-anchor="middle" font-size="12" font-weight="600" fill="${bl?'#fff7e6':'rgba(255,247,230,.62)'}">${esc(nm)}</text>`}});
+  ex.filter(h=>countWeek(wk0,h.id)>0).slice(0,6).forEach((h,i)=>{const x=110+seeded(i+40)*(W-220),y=24+seeded(i+60)*40,col=layerOf(goals().find(g=>(g.habits||[]).includes(h.id))).color||'#e9cfa0';
+    g+=`<g class="gbf" style="--bd:${(seeded(i+5)*3).toFixed(2)}s"><title>${esc(h.name)} · bonus ×${countWeek(wk0,h.id)}</title><g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><g class="gw1"><ellipse cx="-5" cy="-3" rx="5.5" ry="4.6" fill="${col}"/><ellipse cx="-3.6" cy="3.4" rx="3.6" ry="3" fill="${col}" opacity=".85"/></g><g class="gw2"><ellipse cx="5" cy="-3" rx="5.5" ry="4.6" fill="${col}"/><ellipse cx="3.6" cy="3.4" rx="3.6" ry="3" fill="${col}" opacity=".85"/></g><rect x="-.9" y="-5.5" width="1.8" height="11" rx=".9" fill="#4a3f3a"/><path d="M-.5 -5.5 q-2 -3 -3 -3.5 M.5 -5.5 q2 -3 3 -3.5" stroke="#4a3f3a" stroke-width=".7" fill="none"/></g></g>`});
+  const sub=!n?'Set habits to Maintain and they\'ll sprout here':bloom===n?'Everything is in bloom this week ✿':`${todayN} watered today · ${n-bloom} still growing`;
+  return`<div class="gard" style="--gh:${dh.toFixed(0)}px"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Habit garden: ${bloom} of ${n} routine habits in bloom this week">${g}</svg>
+    <div class="gtx"><b>${bloom} of ${n} in bloom</b><span>${sub}</span></div></div>`}
+/* consistency map on Pulse: last 26 weeks, each day shaded by routine done vs expected */
+function consist(){const box=$('consist');if(!box)return;const hs=list().filter(isBuild),tk=key(today()),end=add(monday(today()),6),start=add(monday(today()),-25*7);
+  const exp=k=>hs.filter(h=>sched(h,k)&&(!h.created||h.created<=k)).reduce((t,h)=>t+h.target/((Array.isArray(h.days)&&h.days.length)||7),0);
+  const cells=[];let best=0,cur=0,run=0,act=0;
+  for(let d=new Date(start);d<=end;d=add(d,1)){const k=key(d),fut=k>tk,e=exp(k),dn=hs.reduce((t,h)=>t+Math.min(nDone(k,h.id),2),0),v=fut?null:e?Math.min(1,dn/e):0;
+    cells.push({k,v,dn,fut});if(!fut){if(v>=.5){run++;best=Math.max(best,run)}else if(k!==tk)run=0;if(dn)act++}}
+  for(let i=cells.length-1;i>=0;i--){const c=cells[i];if(c.fut)continue;if(c.v>=.5)cur++;else if(c.k===tk)continue;else break}
+  const lv=v=>v==null?'f':v===0?0:v<.34?1:v<.67?2:v<1?3:4;let months='',lastM=-1;
+  for(let w=0;w<26;w++){const d=add(start,w*7),m=d.getMonth();if(m!==lastM&&(w===0?add(start,7).getMonth()===m:true)){months+=`<span style="grid-column:${w+1}">${d.toLocaleString('en',{month:'short'})}</span>`;lastM=m}}
+  box.innerHTML=`<div class="chd"><div><div class="lbl">Consistency · 6 months</div><h2>How you <span class="sf">show up</span></h2></div>
+      <div class="cstat"><span><b class="num">${cur}</b> day streak</span><span><b class="num">${best}</b> best run</span><span><b class="num">${act}</b> active days</span></div></div>
+    <div class="cmap"><div class="cmon">${months}</div><div class="cdow"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span>Sun</span></div>
+      <div class="cgrid">${cells.map(c=>`<i class="l${lv(c.v)} ${c.k===tk?'tdy':''}" title="${c.fut?'':dshort(c.k)+' · '+c.dn+' routine tick'+(c.dn===1?'':'s')}"></i>`).join('')}</div></div>
+    <div class="cleg"><span>Less</span>${[0,1,2,3,4].map(i=>`<i class="l${i}"></i>`).join('')}<span>More</span><em>A streak day is half or more of what your routine asks for that day.</em></div>`}
 const schedFrac=(h,k)=>{const ks=weekKeys(monday(parse(k))).filter(x=>sched(h,x));return ks.length?ks.filter(x=>x<k).length/ks.length:0};
 function habitWeek(){const wk=S.week,cur=key(monday(today())),mk=key(wk),di=(today().getDay()+6)%7,el=mk<cur?1:mk>cur?0:di/7,hs=list();
   const core=hs.filter(isBuild).map(h=>{const c=countWeek(wk,h.id),exp=h.target*(mk<cur?1:mk>cur?0:schedFrac(h,key(today())));return{h,c,on:c>=Math.floor(exp)}});
@@ -1765,9 +1845,9 @@ function focusCard(){S.sel=key(today());const box=$('focus');if(!box)return;if(b
   const elx=Math.max(0,(parse(k)-wk0)/864e5)/7,wkeys=weekKeys(wk0);
   /* one row per habit: a cell per day of this week (click to tick/untick); today's cell is wide with its own + for a second time */
   const grow=(h,ex)=>{const c=countWeek(wk0,h.id),offT=!sched(h,tk),behind=!ex&&!offT&&c<Math.floor(h.target*schedFrac(h,tk)+1e-9)&&!done(tk,h.id);
-    const dT=done(tk,h.id);return`<div class="wg-row ${ex?'ex':''} ${dT?'dt':''} ${offT&&!dT?'off':''}" style="--hc:${hcol(h.id)}"><span class="wg-n"><i></i>${dT?'<span class="wg-ok">✓</span>':''}${esc(h.name)}${ex?` <em>+${bonusPts(h)}</em>`:''}${daysKey(h)!=='all'?`<small class="wg-sch">${daysKey(h)==='wkd'?'weekdays':daysKey(h)==='wke'?'weekends':'some days'}</small>`:''}</span>
+    const dT=done(tk,h.id);const fp=ex?Math.min(1,c/3):Math.min(1,c/h.target),stk=ex?0:wStreak(h);return`<div class="wg-row ${ex?'ex':''} ${dT?'dt':''} ${offT&&!dT?'off':''}" style="--hc:${hcol(h.id)}"><span class="wg-n"><span class="wg-f ${fp>=1?'full':''}" style="width:${(fp*100).toFixed(0)}%"></span><i></i>${dT?'<span class="wg-ok">✓</span>':''}${esc(h.name)}${ex?` <em>+${bonusPts(h)}</em>`:''}${daysKey(h)!=='all'?`<small class="wg-sch">${daysKey(h)==='wkd'?'weekdays':daysKey(h)==='wke'?'weekends':'some days'}</small>`:''}</span>
       ${wkeys.map(x=>{const n=nDone(x,h.id),fut=x>tk,isT=x===tk;return`<span class="wg-c ${isT?'tdy':''} ${sched(h,x)?'':'rest'}" ${sched(h,x)?'':'title="Not scheduled – tick anyway if you did it"'}><button class="wg-b ${n?'on':''}" ${fut?'disabled':''} data-gk="${x}" data-gh="${esc(h.id)}" aria-pressed="${n>0}" aria-label="${esc(h.name)} ${isT?'today':DAYL[(parse(x).getDay()+6)%7]}${n>1?', '+n+' times':''}">${n?(n>1?'✓'+n:'✓'):''}</button>${isT&&n&&(!ex||true)?`<button class="wg-p" data-gplus="${esc(h.id)}" title="Did it again today (make-up)" aria-label="One more ${esc(h.name)} today">+</button>`:''}</span>`}).join('')}
-      <span class="wg-w">${ex?(c?'+'+c*bonusPts(h):'–'):`<b class="num">${c}/${h.target}</b>${behind?'<em>behind</em>':''}`}</span></div>`};
+      <span class="wg-w">${ex?(c?'+'+c*bonusPts(h):'–'):`<b class="num">${c}/${h.target}</b>${stk>1?`<span class="wg-stk" title="${stk} weeks in a row at target">${FLAME}${stk}w</span>`:behind?'<em>behind</em>':''}`}</span></div>`};
 
   const tile=h=>{const c=countWeek(wk0,h.id),n=nDone(k,h.id),did=n>0,behind=!did&&c<Math.floor(h.target*elx+1e-9);return`<div class="rtile ${did?'did':''}" style="--hc:${hcol(h.id)}" data-tile="${esc(h.id)}" role="button" tabindex="0" aria-pressed="${did}" aria-label="${esc(h.name)}: ${did?'done – click to undo':'click to mark done'}">
       <span class="rck" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M5 10.5l3.2 3.2L15 7"/></svg></span>
@@ -1784,6 +1864,7 @@ function focusCard(){S.sel=key(today());const box=$('focus');if(!box)return;if(b
         <div class="hstats"><span><b class="num">${doneH.length} of ${tot}</b> routines done${k===tk?' today':''}</span></div>
         <input class="fnote" data-fdnote value="${esc(d.fnote||'')}" maxlength="100" placeholder="Set an intention for the day…" aria-label="Intention for the day"></div>
       <button class="ptog" data-ptog aria-expanded="${open}">${open?'Hide':'Show'}${open?'':` <b class="num">${nOpen}</b>`}<i class="chev">›</i></button></div>
+    ${garden(routSorted.map(x=>x.h),opt,wk0,tk)}
     ${open?`<div class="pboard">
       <section><header><h3>Routine · this week</h3><span class="hint">Click a day to tick it · + logs a second time today</span></header>
         <div class="wgrid" role="grid" aria-label="This week's routine">
@@ -1797,6 +1878,7 @@ function focusCard(){S.sel=key(today());const box=$('focus');if(!box)return;if(b
         <button class="tmore" data-tall aria-expanded="${!!S.tAll}"><i class="chev">›</i>${S.tAll?'Hide other tasks':`All other tasks <span class="num">${tk2.rest.length}</span>`}</button>
         ${S.tAll?`<div class="tall">${tk2.rest.map(trow).join('')||'<p class="none">That\'s everything.</p>'}</div>`:''}</section>
     </div>`:''}`}
+addEventListener('resize',()=>{clearTimeout(S._gr);S._gr=setTimeout(()=>{if(!$('pg-habits').hidden)focusCard()},200)});
 /* trend: last 8 weeks vs target; tap for 12 */
 function trendBars(h,n=8){const lim=isLim(h);return Array.from({length:n},(_,i)=>{const w=add(S.week,-7*(n-1-i)),c=countWeek(w,h.id),pre=h.created&&w<monday(parse(h.created));
   const hit=lim?c<=h.target:isBonus(h)?c>=1:c>=h.target,ht=pre?2:Math.max(3,Math.round(22*Math.min(1,c/Math.max(isBonus(h)?2:h.target,1))));
