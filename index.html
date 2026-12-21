@@ -658,6 +658,10 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 </div></div>
 
 <style id="glass">
+/* + for a second time today: small superscript on the box's corner */
+.focusc .wg-c.tdy{position:relative}
+.focusc .wg-c.tdy .wg-p{position:absolute;top:-2px;right:calc(50% - 30px);width:15px;height:15px;font-size:11px;font-weight:700;border:0;background:rgba(20,28,36,.85);color:#d4e0b6;box-shadow:0 0 0 1px rgba(168,181,138,.6);opacity:.75;transition:opacity .15s,transform .15s}
+.focusc .wg-c.tdy .wg-p:hover{opacity:1;transform:scale(1.15)}
 .focusc .hstats b{white-space:nowrap}
 @media(max-width:900px){#focus.focusc .pboard{grid-template-columns:1fr!important}}
 @media(max-width:700px){#focus.focusc .wg-row{grid-template-columns:minmax(0,1fr) 96px 58px!important}.focusc .wg-n{overflow:hidden}
