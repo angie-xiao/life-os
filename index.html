@@ -1748,7 +1748,7 @@ function focusCard(){S.sel=key(today());const box=$('focus');if(!box)return;if(b
           ${!tot?'<p class="none">Set some habits to Maintain to build your routine.</p>':''}
           ${opt.length?`<div class="wg-sec">Extras – bonus points, never count against you</div>${opt.map(h=>grow(h,true)).join('')}`:''}
         </div></section>
-      <section><header><h3>Priorities</h3><span class="tsw" role="tablist">${[['personal','Personal'],['work','Work'],['biz','Venture']].map(([v,l])=>`<button role="tab" aria-selected="${tab===v}" title="${v==='biz'?'Entrepreneurship':l}" class="${tab===v?'on':''}" data-ptab="${v}">${l}</button>`).join('')}</span></header>
+      <section><header><h3>Priorities</h3><span class="tsw" role="tablist">${[['personal','Personal'],['work','Work'],['biz','Entrepreneurship']].map(([v,l])=>`<button role="tab" aria-selected="${tab===v}" title="${v==='biz'?'Entrepreneurship':l}" class="${tab===v?'on':''}" data-ptab="${v}">${l}</button>`).join('')}</span></header>
         <div class="tlist" data-tlist>${tks.length?tks.map(tcard).join(''):'<p class="none">Nothing on your list – add tasks from below.</p>'}</div>
         <button class="tmore" data-tall aria-expanded="${!!S.tAll}"><i class="chev">›</i>${S.tAll?'Hide other tasks':`All other tasks <span class="num">${tk2.rest.length}</span>`}</button>
         ${S.tAll?`<div class="tall">${tk2.rest.map(trow).join('')||'<p class="none">That\'s everything.</p>'}</div>`:''}</section>
