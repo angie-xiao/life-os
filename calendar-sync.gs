@@ -36,6 +36,14 @@ function sync() {
   });
 }
 
+function easyWorkout(day, settings, h, id) {
+  if (!/gym|climb|weights|workout|\brun(ning)?\b|hiit|spin class|swim/i.test(h.name)) return '';
+  if ((day.checks || {})[id]) return (day.ez || {})[id] || '';
+  const chosen = (day.easy || {})[id];
+  if (chosen != null) return chosen || '';
+  return day.mood != null && day.mood <= 2 && day.sleep != null && day.sleep <= (settings.sleepGoal || 7.5) - 1 ? 'Incline walk' : '';
+}
+
 function items_(date, day, settings, todos, habits) {
   const dow = (new Date(date + 'T12:00:00Z').getUTCDay() + 6) % 7; // Monday = 0
   const out = [];
@@ -49,8 +57,9 @@ function items_(date, day, settings, todos, habits) {
       if (s.habit && !h) return; // that habit was deleted
       if (h && h.pause && date < h.pause) return; // paused until that date
       if (h && Array.isArray(h.days) && h.days.length && h.days.indexOf(dow) < 0) return; // not one of this habit's days
-      out.push({ key: 's:' + s.id, name: h ? h.name : s.name, time: (day.mv || {})[s.id] || s.time || r.start || '09:00', min: (day.len || {})[s.id] || (h && h.min) || s.min || (s.rest ? 60 : undefined), from: s.rest ? 'Held time' : r.name + ' routine' });
-      if (h && h.travel) { // travel is held on both sides
+      const ez = h && easyWorkout(day, settings, h, s.habit); // low mood and a short night: something gentle, no trip
+      out.push({ key: 's:' + s.id, name: ez || (h ? h.name : s.name), time: (day.mv || {})[s.id] || s.time || r.start || '09:00', min: (day.len || {})[s.id] || (ez ? 30 : h && h.min) || s.min || (s.rest ? 60 : undefined), from: s.rest ? 'Held time' : r.name + ' routine' });
+      if (h && h.travel && !ez) { // travel is held on both sides
         const o = out[out.length - 1], at = m => ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2), a = +o.time.slice(0, 2) * 60 + +o.time.slice(3);
         out.push({ key: o.key + ':go', name: 'To ' + h.name, time: at(a - h.travel), min: h.travel, from: 'Travel' }, { key: o.key + ':back', name: 'Travel back', time: at(a + (o.min || 60)), min: h.travel, from: 'Travel' });
       }
