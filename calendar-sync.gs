@@ -47,13 +47,13 @@ function items_(date, day, settings, todos, habits) {
         if ((day.off || {})[s.id] || (day.skip || {})[s.id] === true) return;
       const h = s.habit && habits[s.habit];
       if (h && Array.isArray(h.days) && h.days.length && h.days.indexOf(dow) < 0) return; // not one of this habit's days
-      out.push({ key: 's:' + s.id, name: h ? h.name : s.name, time: (day.mv || {})[s.id] || s.time || r.start || '09:00', from: r.name + ' routine' });
+      out.push({ key: 's:' + s.id, name: h ? h.name : s.name, time: (day.mv || {})[s.id] || s.time || r.start || '09:00', min: (day.len || {})[s.id] || (h && h.min) || s.min, from: r.name + ' routine' });
     });
   });
   (day.plan || []).forEach(p => {
-    if (p.t === 'note') { if (p.name) out.push({ key: 'p:' + p.id, name: p.name, time: p.time, from: 'Planned' }); return; }
+    if (p.t === 'note') { if (p.name) out.push({ key: 'p:' + p.id, name: p.name, time: p.time, min: p.min, from: 'Planned' }); return; }
     const o = p.t === 'todo' ? todos[p.ref] : habits[p.ref];
-    if (o) out.push({ key: 'p:' + p.id, name: o.title || o.name, time: p.time, from: p.t === 'todo' ? 'Task' : 'Habit' });
+    if (o) out.push({ key: 'p:' + p.id, name: o.title || o.name, time: p.time, min: p.min || o.min, from: p.t === 'todo' ? 'Task' : 'Habit' });
   });
   return out.filter(x => /^\d\d:\d\d$/.test(x.time || ''));
 }
@@ -66,7 +66,7 @@ function apply_(cal, date, items, removeMissing) {
     if (tag && tag.indexOf(date + '|') === 0) mine[tag] = e;
   });
   items.forEach(x => {
-    const tag = date + '|' + x.key, from = at_(date, x.time), to = new Date(from.getTime() + MINUTES * 60000), e = mine[tag];
+    const tag = date + '|' + x.key, from = at_(date, x.time), to = new Date(from.getTime() + (x.min || MINUTES) * 60000), e = mine[tag];
     delete mine[tag];
     if (!e) {
       const n = cal.createEvent(x.name, from, to, { description: x.from + ' · from Life OS' });
@@ -75,7 +75,7 @@ function apply_(cal, date, items, removeMissing) {
       return;
     }
     if (e.getTitle() !== x.name) e.setTitle(x.name);
-    if (e.getStartTime().getTime() !== from.getTime()) e.setTime(from, to);
+    if (e.getStartTime().getTime() !== from.getTime() || e.getEndTime().getTime() !== to.getTime()) e.setTime(from, to);
   });
   if (removeMissing) Object.keys(mine).forEach(t => mine[t].deleteEvent());
 }
