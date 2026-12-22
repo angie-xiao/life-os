@@ -665,6 +665,10 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 </div></div>
 
 <style id="glass">
+#dayc .dv-tk{flex:none;position:relative;width:22px;height:22px;border-radius:7px;border:2px solid #f5c3cf;background:rgba(255,255,255,.04);color:#26331f;display:grid;place-items:center;padding:0;cursor:pointer;transition:background .15s,transform .15s}#dayc .dv-tk::after{content:"";position:absolute;inset:-11px}
+#dayc .dv-tk:hover{background:rgba(245,195,207,.35);transform:scale(1.08)}#dayc .dv-tk.rd{border-radius:50%;border-color:#b9d29c}#dayc .dv-tk.rd:hover{background:rgba(185,210,156,.35)}#dayc .dv-tk[aria-pressed=true]{background:#b9d29c}#dayc .dv-tk svg{width:16px;height:16px}
+#dayc .dv-card{padding-left:13px;gap:12px}#dayc .dv-card button.dv-plus{border:0;cursor:pointer;padding:0;font:inherit;font-size:15px;color:var(--mute)}
+
 #dayc .dv-card.dn{opacity:.7}#dayc .dv-card.dn b{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.35)}#dayc .dv-card[data-hqt]{cursor:pointer}
 #dayc .dv-xd{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 0 96px;font-size:12.5px;color:var(--mute)}#dayc .dv-xd button{display:inline-flex;align-items:center;gap:4px;font:inherit;font-weight:600;color:#d8e7c3;background:rgba(185,210,156,.14);border:0;border-radius:999px;padding:5px 11px 5px 7px;cursor:pointer}#dayc .dv-xd svg{width:15px;height:15px}
 @media(max-width:700px){#dayc .dv-xd{margin-left:18px}#dayc .dv-side .dv-card[data-hqt]{display:flex}}
@@ -759,7 +763,7 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 
 #dayc .dv-tl .dv-row{padding:0}#dayc .dv-tl .dv-row .dv-bk{margin:4px 0}#dayc .dv-tl .dv-g{padding:0}#dayc .dv-tl .dv-g .dv-cloud{margin:3px 0}#dayc .dv-tl .dv-band{padding:0}#dayc .dv-tl .dv-band b{padding:14px 0 6px}
 #dayc .dv-bk.ok{opacity:.8;filter:saturate(.8)}
-@media(max-width:900px){#dayc .dv-side{order:1}#dayc .dv-side .dv-card:nth-of-type(n+4){display:none}#dayc .dv-side .dv-card.q{display:flex}}
+@media(max-width:900px){#dayc .dv-side{order:1}#dayc .dv-side .dv-card:nth-of-type(n+6){display:none}#dayc .dv-side .dv-card.q{display:flex}}
 @media(max-width:700px){#dayc .dv-cloud b{opacity:.75}}
 
 #dayc .dv-hd{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:16px}
@@ -2221,7 +2225,8 @@ function dayView(k){if(S.dvF==null)try{S.dvF=localStorage.getItem('lifeos-dvf')|
   {const xd=extraDone(k);if(xd.length)html+=`<div class="dv-xd"><span>Also done ${isT?'today':'that day'}</span>${xd.map(x=>`<button data-ittg="${x.key}" aria-pressed="true" title="Click to undo">${CKM}${esc(x.name)}</button>`).join('')}</div>`}
   if(gone)html+=`<button class="dv-gone" data-dvdone>${S.dvDone?'Hide':'Show'} ${gone} finished to-do${gone>1?'s':''}</button>`;
   const sg=dvSuggest(k,items),q=(S.dvQ||'').toLowerCase(),tr=q?dayTray(k,items):null,res=q?[...tr.tasks.map(x=>({t:'todo',...x})),...tr.habs.map(x=>({t:'habit',...x}))].filter(x=>x.name.toLowerCase().includes(q)&&((S.dvF||'all')==='all'||((S.dvF==='habit')?x.t==='habit':x.t==='todo'&&(x.area||'personal')===S.dvF))).slice(0,8):[];
-  const card=x=>x.ok||x.on?`<button class="dv-card c-${x.tone} ${x.ok?'dn':''}" data-hqt="${x.id}" aria-pressed="${!!x.ok}" title="${x.ok?'Done – click to undo':'On your timeline – click when done'}"><span class="dv-ic">${x.ok?CKM:IC_H}</span><span class="dv-tx"><b>${esc(x.name)}</b><small>${esc(x.why)}</small></span><i class="dv-plus">${x.ok?'✓':'○'}</i></button>`:`<button class="dv-card c-${x.tone} ${x.q?'q':''}" draggable="true" data-padd="${x.t}:${x.id}" title="Click to add at the next free time, or drag onto the day"><span class="dv-ic">${DVI[x.t==='todo'?'todo':'habit']()}</span><span class="dv-tx"><b>${esc(x.name.length>40?x.name.slice(0,39)+'…':x.name)}</b><small>${esc(x.why)}</small></span><i class="dv-plus">+</i></button>`;
+  const card=x=>{const hb=x.t==='habit',st=x.ok||x.on;return`<div class="dv-card c-${x.tone} ${x.q?'q':''} ${x.ok?'dn':''} ${hb?'hb':'td'}" ${st?'':`draggable="true" data-padd="${x.t}:${x.id}"`}><button class="dv-tk ${hb?'rd':''}" ${hb?`data-hqt="${x.id}"`:`data-wdone="${x.id}"`} aria-pressed="${!!x.ok}" title="${x.ok?'Done – click to undo':'Mark done'}" aria-label="${x.ok?'Undo':'Done'}: ${esc(x.name)}">${x.ok?CKM:''}</button>
+      <${st?'span':'button'} class="dv-tx" ${st?'':'title="Add to the timeline, or drag it there"'}><b>${esc(x.name.length>40?x.name.slice(0,39)+'…':x.name)}</b><small>${esc(x.why)}</small></${st?'span':'button'}>${st?'':`<button class="dv-plus" title="Add to the timeline" aria-label="Add to the timeline: ${esc(x.name)}">+</button>`}</div>`};
   const left=isT?items.filter(x=>x.pid&&!x.done).length:0;
   return`<section class="dv" data-dvk="${k}"><header class="dv-hd"><div><div class="lbl">${isT?'Today · ':tmr?'Tomorrow · ':''}${dn_} ${dshort(k)}</div>
       <h3>How ${who} looks</h3></div>${pdaySw()}
@@ -2285,7 +2290,7 @@ $('dayc').addEventListener('dragover',e=>{const z=e.target.closest('[data-fxdrop
 $('dayc').addEventListener('drop',e=>{const z=e.target.closest('[data-fxdrop]');if(!z||!(S.pDrag||S.dvDrag))return;e.preventDefault();const k=pK(),id=S.pDrag?.startsWith('todo:')?S.pDrag.slice(5):(S.days[k]?.plan||[]).find(p=>'p:'+p.id===S.dvDrag&&p.t==='todo')?.ref;S.pDrag=S.dvDrag=null;if(!id){flash('Focus is for to-dos – habits already have their place');focusCard();return}if(!focusOf(k).picks.some(p=>p.id===id&&p.pin)){fxPin(k,id);flash('Added to your focus')}render()});
 /* week view */
 $('dayc').addEventListener('click',e=>{const c=s=>e.target.closest(s);let x;
-  if(x=c('[data-wdone]')){const id=x.dataset.wdone;x.closest('.wk-t').classList.add('bye');setTimeout(()=>doneTask(id),340);return}
+  if(x=c('[data-wdone]')){const id=x.dataset.wdone;x.closest('.wk-t,.fx-c,.dv-card')?.classList.add('bye');setTimeout(()=>doneTask(id),340);return}
   if(x=c('[data-wopen]')){S.wkO=S.wkO===x.dataset.wopen?null:x.dataset.wopen;focusCard();return}
   if(x=c('[data-wto]')){const id=x.closest('[data-wt]').dataset.wt,k=x.dataset.wto;taskDay(id,k);S.wkO=null;flash(k?`Moved to ${DAYL[wdOf(k)]}`:'Moved to No day yet');render();return}
   if(x=c('[data-wnav]')){S.wkOff=Math.max(0,(S.wkOff||0)+ +x.dataset.wnav);S.wkO=null;focusCard();return}
@@ -2329,7 +2334,7 @@ $('dayc').addEventListener('click',e=>{const k=pK(),fut=k>key(today());
   if(e.target.closest('[data-pcarry]')){const tk=key(today()),tm=key(add(today(),1)),mv=pPlan(tk).filter(p=>p.t==='note'?!p.done:p.t==='todo'?!S.todos[p.ref].done:!done(tk,p.ref));
     savePlan(tk,(S.days[tk]?.plan||[]).filter(p=>!mv.includes(p)));savePlan(tm,[...(S.days[tm]?.plan||[]),...mv.map(p=>({...p,id:uid()}))]);flash(`Moved ${mv.length} to tomorrow`);S.pDay='tmr';focusCard();return}
   const pi=e.target.closest('[data-pitem]');if(pi){if(S.pSkip&&Date.now()-S.pSkip<300)return;if(fut){flash('That’s tomorrow – tick it then');return}pToggle(k,pi.dataset.pitem);return}
-  const pa=e.target.closest('[data-padd]');if(pa&&!e.target.closest('.fx')){const[t,ref]=pa.dataset.padd.split(':');pAdd(k,t,ref);return}
+  const pa=e.target.closest('[data-padd]');if(pa&&!e.target.closest('.fx,[data-wdone],[data-hqt]')){const[t,ref]=pa.dataset.padd.split(':');pAdd(k,t,ref);return}
   const pd=e.target.closest('[data-pdel]');if(pd){const id=(pd.closest('[data-prow]')||pd.closest('[data-dvdrag]'))?.dataset.prow||pd.closest('[data-dvdrag]')?.dataset.dvdrag;savePlan(k,(S.days[k]?.plan||[]).filter(p=>p.id!==id));focusCard();return}});
 function dvSave(){const b=$('dayc'),t=b.querySelector('[data-dvt]')?.value,nm=b.querySelector('[data-dvn]')?.value.trim();if(!t){return}if(!nm){b.querySelector('[data-dvn]').focus();return}
   const k=pK(),hit=list().find(h=>h.name.toLowerCase()===nm.toLowerCase()),tdh=Object.entries(S.todos).find(([,x])=>!x.done&&x.title.toLowerCase()===nm.toLowerCase());
