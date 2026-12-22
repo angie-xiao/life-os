@@ -42,8 +42,10 @@ function items_(date, day, settings, todos, habits) {
   (settings.routines || []).forEach(r => {
     if (Array.isArray(r.days) && r.days.length && r.days.indexOf(dow) < 0) return;
     (r.steps || []).forEach(s => {
-      if ((day.skip || {})[s.id]) return;
-      out.push({ key: 's:' + s.id, name: s.name, time: (day.mv || {})[s.id] || s.time || r.start || '09:00', from: r.name + ' routine' });
+      if ((day.off || {})[s.id] || (day.skip || {})[s.id] === true) return;
+      const h = s.habit && habits[s.habit];
+      if (h && Array.isArray(h.days) && h.days.length && h.days.indexOf(dow) < 0) return; // not one of this habit's days
+      out.push({ key: 's:' + s.id, name: h ? h.name : s.name, time: (day.mv || {})[s.id] || s.time || r.start || '09:00', from: r.name + ' routine' });
     });
   });
   (day.plan || []).forEach(p => {
