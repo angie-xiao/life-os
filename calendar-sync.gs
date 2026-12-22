@@ -43,13 +43,17 @@ function items_(date, day, settings, todos, habits) {
     if (Array.isArray(r.days) && r.days.length && r.days.indexOf(dow) < 0) return;
     (r.steps || []).forEach(s => {
       if (s.habit && (day.plan || []).some(p => p.t === 'habit' && p.ref === s.habit)) return;
-      if (s.rest || (Array.isArray(s.days) && s.days.indexOf(dow) < 0)) return;
+      if ((Array.isArray(s.days) && s.days.indexOf(dow) < 0) || (s.on && s.on !== date)) return; // held time counts, on its own days
         if ((day.off || {})[s.id] || (day.skip || {})[s.id] === true) return;
       const h = s.habit && habits[s.habit];
       if (s.habit && !h) return; // that habit was deleted
       if (h && h.pause && date < h.pause) return; // paused until that date
       if (h && Array.isArray(h.days) && h.days.length && h.days.indexOf(dow) < 0) return; // not one of this habit's days
-      out.push({ key: 's:' + s.id, name: h ? h.name : s.name, time: (day.mv || {})[s.id] || s.time || r.start || '09:00', min: (day.len || {})[s.id] || (h && h.min) || s.min, from: r.name + ' routine' });
+      out.push({ key: 's:' + s.id, name: h ? h.name : s.name, time: (day.mv || {})[s.id] || s.time || r.start || '09:00', min: (day.len || {})[s.id] || (h && h.min) || s.min || (s.rest ? 60 : undefined), from: s.rest ? 'Held time' : r.name + ' routine' });
+      if (h && h.travel) { // travel is held on both sides
+        const o = out[out.length - 1], at = m => ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2), a = +o.time.slice(0, 2) * 60 + +o.time.slice(3);
+        out.push({ key: o.key + ':go', name: 'To ' + h.name, time: at(a - h.travel), min: h.travel, from: 'Travel' }, { key: o.key + ':back', name: 'Travel back', time: at(a + (o.min || 60)), min: h.travel, from: 'Travel' });
+      }
     });
   });
   (day.plan || []).forEach(p => {
