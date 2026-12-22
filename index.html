@@ -665,6 +665,31 @@ body.dragging,body.dragging *{cursor:grabbing!important;user-select:none!importa
 </div></div>
 
 <style id="glass">
+#dayc .dv-tl .dv-mv{position:relative}#dayc .dv-tl .dv-mv::before{content:"";position:absolute;left:-96px;top:-4px;bottom:-10px;width:14px;background:var(--sk)}
+@media(max-width:900px){#dayc .dv-grid .dv-side{order:1}}
+@media(max-width:700px){#dayc .dv-tl .dv-mv{margin-left:18px}#dayc .dv-tl .dv-mv::before{left:-18px;width:10px}}
+
+#dayc .dv-g{align-items:stretch!important}#dayc .dv-tl .dv-g .dv-cloud{position:relative;height:var(--gh);padding:0 12px;margin:3px 0;overflow:visible;cursor:copy;display:block;text-align:left}
+#dayc .dv-cloud u{position:absolute;left:10px;right:10px;height:0;border-top:1px solid rgba(255,255,255,.055)}
+#dayc .dv-fr{position:absolute;left:12px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:9px;padding-right:10px;pointer-events:none}
+#dayc .dv-hrs{position:relative;margin:3px 0}#dayc .dv-hrs i{position:absolute;right:2px;transform:translateY(-50%);font-style:normal;font-size:10.5px;color:var(--dim);white-space:nowrap}
+#dayc .dv-at{position:absolute;right:10px;transform:translateY(-50%);font-style:normal;font-size:12px;font-weight:700;color:#2f2a22;background:#e9cfa0;border-radius:999px;padding:3px 11px;pointer-events:none;z-index:3;box-shadow:0 4px 14px rgba(0,0,0,.25)}#dayc .dv-at[hidden]{display:none}
+#dayc .dv-g.dv-over::after{display:none}
+#dayc .dv-bk{cursor:grab}#dayc .dv-bk.sel{box-shadow:0 0 0 2px #e9cfa0,0 10px 24px rgba(0,0,0,.18)}
+#dayc button.dv-tx{font:inherit;color:inherit;background:transparent;border:0;padding:4px 0;text-align:left;cursor:pointer}
+#dayc .dv-mv{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:2px 0 8px 96px;padding:9px 12px;border-radius:16px;background:rgba(255,247,230,.08);box-shadow:inset 0 0 0 1px rgba(255,247,230,.12);animation:dvin .2s ease-out}
+#dayc .dv-seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(0,0,0,.16)}#dayc .dv-seg button{font:inherit;font-size:12.5px;font-weight:600;color:var(--mute);background:transparent;border:0;border-radius:999px;padding:6px 12px;cursor:pointer}#dayc .dv-seg button:hover{color:var(--ink)}#dayc .dv-seg button.on{background:#fff2df;color:#2f2a22}
+#dayc .dv-stp{display:inline-flex;align-items:center;gap:4px}#dayc .dv-stp button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:15px;cursor:pointer}#dayc .dv-stp button:hover{background:rgba(255,255,255,.1)}
+#dayc .dv-stp input{font:inherit;font-size:13px;color:var(--ink);color-scheme:dark;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:9px;padding:5px 8px}
+#dayc .dv-lk{font:inherit;font-size:12.5px;font-weight:600;color:#e9cfa0;background:transparent;border:0;padding:6px 4px;cursor:pointer}#dayc .dv-lk:hover{text-decoration:underline}#dayc .dv-mv .dv-x{margin-left:auto}
+#dayc .dv-qa{position:relative;display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:0 14px;border-radius:16px;background:rgba(255,247,230,.07);border:1px solid rgba(255,247,230,.14)}#dayc .dv-qa:focus-within{border-color:#e9cfa0;background:rgba(255,247,230,.1)}
+#dayc .dv-qa>i{font-style:normal;font-size:18px;color:#e9cfa0}#dayc .dv-qa>input{flex:1;min-width:0;font:inherit;font-size:14.5px;color:var(--ink);background:transparent;border:0;padding:13px 0}#dayc .dv-qa>input:focus{outline:none}
+#dayc .dv-ql{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;padding:6px;border-radius:16px;background:#26313c;border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,0,0,.45)}#dayc .dv-ql[hidden]{display:none}
+#dayc .dv-ql button{display:flex;align-items:center;gap:10px;width:100%;font:inherit;text-align:left;color:var(--ink);background:transparent;border:0;border-radius:11px;padding:7px 9px;cursor:pointer}#dayc .dv-ql button.on,#dayc .dv-ql button:hover{background:rgba(255,247,230,.1)}
+#dayc .dv-ql b{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dayc .dv-ql small{font-size:11.5px;color:var(--mute);white-space:nowrap}#dayc .dv-ql em{margin-left:auto;font-style:normal;font-size:12px;color:#e9cfa0;white-space:nowrap}#dayc .dv-ql .dv-ic{background:rgba(255,255,255,.08);color:#e9cfa0}
+@media(hover:none){#dayc .dv-del{opacity:.5}}
+@media(max-width:700px){#dayc .dv-mv{margin-left:0}#dayc .dv-ql small{display:none}}
+
 #dayc .dv-fl{display:flex;gap:2px;margin:-2px 0 4px;padding:3px;border-radius:999px;background:rgba(255,255,255,.05);overflow-x:auto;scrollbar-width:none}#dayc .dv-fl::-webkit-scrollbar{display:none}#dayc .dv-fl button{flex:none;border-color:transparent!important;background:transparent;padding:5px 10px!important;font-size:11.5px!important}#dayc .dv-grid{grid-template-columns:minmax(0,1fr) 330px}
 #dayc .dv-fl button{font:inherit;font-size:12px;font-weight:600;color:var(--mute);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:5px 11px;cursor:pointer;transition:all .15s}
 #dayc .dv-fl button:hover{color:var(--ink);border-color:var(--dim)}#dayc .dv-fl button.on{color:#2f2a22;background:#fff2df;border-color:transparent}
@@ -1962,9 +1987,21 @@ const pK=()=>S.pDay==='tmr'?key(add(today(),1)):key(today());
 const pPlan=k=>(S.days[k]?.plan||[]).filter(p=>p.t==='note'?p.name:p.t==='todo'?S.todos[p.ref]:S.habits[p.ref]);
 const savePlan=(k,a)=>{const d={...(S.days[k]||{})};if(a.length)d.plan=a;else delete d.plan;putDoc('days',k,d)};
 const m2t=m=>{m=Math.max(0,Math.min(1439,Math.round(m/SNAP)*SNAP));return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
-function dayItems(k){const out=[];for(const r of rtAll().filter(r=>rtOn(r,k)))for(const st of r.steps||[])out.push({key:'s:'+st.id,name:st.name,time:st.time||r.start,kind:'step',from:r.name,done:stDone(k,st),st,hab:st.habit});
+function dayItems(k){const out=[];for(const r of rtAll().filter(r=>rtOn(r,k)))for(const st of r.steps||[]){const D=S.days[k]||{};if((D.skip||{})[st.id])continue;const mt=(D.mv||{})[st.id];out.push({key:'s:'+st.id,name:st.name,time:mt||st.time||r.start||'09:00',moved:!!mt&&mt!==st.time,kind:'step',from:r.name,done:stDone(k,st),st,hab:st.habit})}
   for(const p of pPlan(k)){if(p.t==='note'){out.push({key:'p:'+p.id,pid:p.id,name:p.name,time:p.time,kind:'note',done:!!p.done});continue}const o=p.t==='todo'?S.todos[p.ref]:S.habits[p.ref];out.push({key:'p:'+p.id,pid:p.id,name:o.title||o.name,time:p.time,kind:p.t,done:p.t==='todo'?!!o.done:done(k,p.ref),ref:p.ref,hab:p.t==='habit'?p.ref:null,area:o.area})}
   return out.sort((a,b)=>tmin(a.time)-tmin(b.time))}
+/* one way to change anything on the day, whatever kind it is */
+function dayPatch(k,f,id,v){const d={...(S.days[k]||{})},o={...(d[f]||{})};if(v==null)delete o[id];else o[id]=v;if(Object.keys(o).length)d[f]=o;else delete d[f];putDoc('days',k,d)}
+function itSet(k,key_,time){const[t,id]=[key_[0],key_.slice(2)];if(t==='s'){const st=rStepById(id);dayPatch(k,'mv',id,st&&st.time===time?null:time)}else savePlan(k,(S.days[k]?.plan||[]).map(p=>p.id===id?{...p,time}:p))}
+function itDel(k,key_){const id=key_.slice(2);if(key_[0]==='s'){dayPatch(k,'skip',id,true);flash('Skipped for this day – your routine is unchanged')}else savePlan(k,(S.days[k]?.plan||[]).filter(p=>p.id!==id))}
+const BANDS=[['Morning',540,720],['Afternoon',780,1020],['Evening',1080,1410]];
+function freeIn(k,b,skip){const[,a,z]=BANDS.find(x=>x[0]===b),ts=dayItems(k).filter(x=>x.key!==skip).map(x=>tmin(x.time)),n=new Date(),nm=k===key(today())?n.getHours()*60+n.getMinutes():0;
+  let m=nm>a&&nm<z-30?Math.ceil((nm+5)/15)*15:a;while(m<z&&ts.some(t=>Math.abs(t-m)<30))m+=15;return m2t(Math.min(m,z))}
+/* make a planned item part of the daily routine, or make today's moved time the usual one */
+function itRepeat(k,it){const a=rtAll().map(r=>({...r,steps:(r.steps||[]).map(x=>({...x}))})),m=tmin(it.time);
+  if(it.kind==='step'){for(const r of a)for(const x of r.steps)if(x.id===it.st.id)x.time=it.time;saveRt(a);dayPatch(k,'mv',it.st.id,null);flash(`${it.name} is now ${tfmt(it.time)} every time`);return}
+  const bn=m<720?'Morning':m<1020?'Afternoon':'Evening';let r=a.find(x=>x.name===bn&&!(x.days||[]).length);if(!r){r={id:uid(),name:bn,start:bn==='Morning'?'06:30':bn==='Afternoon'?'12:00':'17:00',end:bn==='Morning'?'12:00':bn==='Afternoon'?'17:00':'22:30',steps:[]};a.push(r)}
+  const id=uid();r.steps.push({id,name:it.name,time:it.time,...(it.hab?{habit:it.hab}:{})});saveRt(a);savePlan(k,(S.days[k]?.plan||[]).filter(p=>p.id!==it.pid));if(it.done&&!it.hab)dayPatch(k,'steps',id,true);flash(`${it.name} repeats every day at ${tfmt(it.time)}`)}
 function dayTray(k,items){const used=new Set(items.filter(x=>x.hab).map(x=>x.hab)),pt=new Set(items.filter(x=>x.kind==='todo').map(x=>x.ref)),col=DOWC[(parse(k).getDay()+6)%7];
   const tasks=Object.entries(S.todos).filter(([id,t])=>!t.done&&!pt.has(id)&&(t.col===col||(t.due&&t.due<=k)||t.pri==='high')).map(([id,t])=>({id,name:t.title,area:t.area,late:t.due&&t.due<k}))
     .sort((a,b)=>(b.late-a.late)).slice(0,20);
@@ -2041,8 +2078,8 @@ function dayView(k){if(S.dvF==null)try{S.dvF=localStorage.getItem('lifeos-dvf')|
   const joy=items.filter(x=>x.kind!=='todo').length,need=items.filter(x=>x.kind==='todo').length;
   const now=new Date(),nm=now.getHours()*60+now.getMinutes(),ts=items.map(x=>tmin(x.time));
   const t0=Math.min(7*60,...ts.map(t=>Math.floor(t/60)*60)),t1=Math.max(22*60+30,...ts.map(t=>t+30));
-  const seq=[];let cur=t0;
-  items.forEach(x=>{const t=tmin(x.time);if(t-cur>=45)seq.push({gap:1,from:cur,to:t});seq.push({it:x,t});cur=Math.max(cur,t+20)});if(t1-cur>=45)seq.push({gap:1,from:cur,to:t1});
+  const seq=[];let cur=t0;const pushGap=(a,b)=>{for(const c of[720,1020])if(a<c-29&&b>c+29){seq.push({gap:1,from:a,to:c});a=c}seq.push({gap:1,from:a,to:b})};
+  items.forEach(x=>{const t=tmin(x.time);if(t-cur>=45)pushGap(cur,t);seq.push({it:x,t});cur=Math.max(cur,t+20)});if(t1-cur>=45)pushGap(cur,t1);
   if(isT&&nm>=t0&&nm<=t1){let i=seq.findIndex(r=>(r.gap?r.from:r.t)>nm);if(i<0)i=seq.length;
     const g=seq[i-1];if(g&&g.gap&&g.to>nm&&nm-g.from>=30&&g.to-nm>=30){seq.splice(i-1,1,{gap:1,from:g.from,to:nm},{now:1,t:nm},{gap:1,from:nm,to:g.to})}else seq.splice(i,0,{now:1,t:nm})}
   const band=m=>m<12*60?['Morning','☀︎']:m<17*60?['Afternoon','☁︎']:['Evening','☾'];
@@ -2054,13 +2091,18 @@ function dayView(k){if(S.dvF==null)try{S.dvF=localStorage.getItem('lifeos-dvf')|
       html+=`<div class="dv-band"><span class="dv-rail" style="background:${skyAt(m)}"></span><b>${bi} ${bn}</b><em>${inB.length?`${j?j+' for you':''}${j&&nd?' · ':''}${nd?nd+' to do':''}`:'wide open'}</em></div>`;lastB=bn}
     const at='r'+ri;
     if(r.now){const[a,b]=tparts(String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'));html+=`<div class="dv-now"><span class="dv-rail" style="background:${skyAt(m)}"><i class="dv-sun"></i></span><span></span><span class="dv-nl"><i>now · ${a}${b}</i></span></div>`;return}
-    if(r.gap){const tm=m2t(Math.ceil(r.from/15)*15);html+=`<div class="dv-row dv-g" data-dvdrop="${tm}">${rail}<span class="dv-tm"></span><button class="dv-cloud" data-dvgap="${tm}" data-at="${at}"><svg viewBox="0 0 28 16" aria-hidden="true"><path d="M7 15a5 5 0 0 1-.6-10A6.5 6.5 0 0 1 19 4.2 4.6 4.6 0 0 1 22.5 15z" fill="currentColor"/></svg><span>free · ${dur(r.to-r.from)}</span><b>+ add</b></button></div>${addRow(at)}`;return}
+    if(r.gap){const L=r.to-r.from,hh=Math.max(34,Math.round(L/60*26)),hrs=[];for(let q=Math.ceil((r.from+12)/60)*60;q<r.to-8;q+=60)hrs.push(q);const pc=q=>((q-r.from)/L*100).toFixed(1);
+      html+=`<div class="dv-row dv-g" data-from="${r.from}" data-to="${r.to}" style="--gh:${hh}px">${rail}<span class="dv-hrs" aria-hidden="true">${hrs.map(q=>`<i style="top:${pc(q)}%">${tparts(m2t(q)).join(' ')}</i>`).join('')}</span><button class="dv-cloud" data-dvgap="${m2t(Math.ceil(r.from/15)*15)}" data-at="${at}" aria-label="Free for ${dur(L)} from ${tfmt(m2t(r.from))}. Add something">${hrs.map(q=>`<u style="top:${pc(q)}%"></u>`).join('')}<span class="dv-fr"><svg viewBox="0 0 28 16" aria-hidden="true"><path d="M7 15a5 5 0 0 1-.6-10A6.5 6.5 0 0 1 19 4.2 4.6 4.6 0 0 1 22.5 15z" fill="currentColor"/></svg>free · ${dur(L)}</span><em class="dv-at" hidden></em></button></div>${addRow(at)}`;return}
     const x=r.it,[tm,ap]=tparts(x.time),hb=x.hab&&S.habits[x.hab],meta=x.kind==='step'?`${esc(x.from)}${hb?' · ↔ '+esc(hb.name):''}`:x.kind==='habit'?(isBonus(S.habits[x.ref])?`bonus · +${bonusPts(S.habits[x.ref])}`:`habit · ${countWeek(monday(parse(k)),x.ref)}/${S.habits[x.ref].target} this week`):x.kind==='todo'?esc((TAREAS.find(a=>a[0]===(x.area||'personal'))||[,'Task'])[1]):'note';
-    html+=`<div class="dv-row" data-dvdrop="${x.time}">${rail}<button class="dv-tm" data-dvat="${x.time}" data-at="${at}" title="Add something around ${tfmt(x.time)}"><b>${tm}</b><small>${ap}</small></button>
-      <div class="dv-bk k-${x.kind} ${x.done?'ok':''}" ${x.pid?`draggable="true" data-dvdrag="${x.pid}"`:''}>
+    const mv=S.dvMv===x.key,bnow=band(tmin(x.time))[0];
+    html+=`<div class="dv-row" data-dvdrop="${x.time}">${rail}<button class="dv-tm" data-dvmv="${x.key}" title="Change the time" aria-label="Change the time of ${esc(x.name)}, now ${tfmt(x.time)}"><b>${tm}</b><small>${ap}</small></button>
+      <div class="dv-bk k-${x.kind} ${x.done?'ok':''} ${mv?'sel':''}" draggable="true" data-dvdrag="${x.key}">
         <button class="dv-ck" ${x.st?`data-rstep="${x.st.id}"`:`data-pitem="${x.pid}"`} aria-pressed="${x.done}" aria-label="${x.done?'Undo':'Done'}: ${esc(x.name)}">${x.done?'<svg viewBox="0 0 20 20"><path d="m5 10.5 3.2 3.2L15 7" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>':''}</button>
-        <span class="dv-ic">${DVI[x.kind](tmin(x.time))}</span><span class="dv-tx"><b>${esc(x.name)}</b><small>${meta}</small></span>
-        ${x.done?'<span class="dv-stamp">✿</span>':''}${x.pid?`<input class="dv-time" type="time" data-ptime value="${esc(x.time)}" aria-label="Time"><button class="dv-del" data-pdel aria-label="Remove from the day">×</button>`:''}</div></div>${addRow(at)}`});
+        <span class="dv-ic">${DVI[x.kind](tmin(x.time))}</span><button class="dv-tx" data-dvmv="${x.key}"><b>${esc(x.name)}</b><small>${meta}${x.moved?' · moved for this day':''}</small></button>
+        ${x.done?'<span class="dv-stamp">✿</span>':''}<button class="dv-del" data-itdel="${x.key}" title="${x.st?'Skip this day':'Remove from the day'}" aria-label="${x.st?'Skip this day':'Remove from the day'}">×</button></div></div>
+      ${mv?`<div class="dv-mv" style="--sk:${skyAt(Math.max(m+1,nxt))}" data-mvk="${x.key}"><span class="dv-seg">${BANDS.map(([b])=>`<button data-mvb="${b}" class="${b===bnow?'on':''}">${b}</button>`).join('')}</span>
+        <span class="dv-stp"><button data-mvs="-15" aria-label="15 minutes earlier">−</button><input type="time" data-mvt value="${esc(x.time)}" aria-label="Time"><button data-mvs="15" aria-label="15 minutes later">+</button></span>
+        ${x.pid?`<button class="dv-lk" data-mvday>${isT?'Tomorrow →':'← Today'}</button>`:''}${x.kind==='step'?(x.moved?'<button class="dv-lk" data-mvrep>Make this the usual time</button>':''):x.kind!=='todo'?'<button class="dv-lk" data-mvrep>↻ Repeat every day</button>':''}<button class="dv-x" data-mvx aria-label="Close">×</button></div>`:''}`});
   const sg=dvSuggest(k,items),q=(S.dvQ||'').toLowerCase(),tr=q?dayTray(k,items):null,res=q?[...tr.tasks.map(x=>({t:'todo',...x})),...tr.habs.map(x=>({t:'habit',...x}))].filter(x=>x.name.toLowerCase().includes(q)&&((S.dvF||'all')==='all'||((S.dvF==='habit')?x.t==='habit':x.t==='todo'&&(x.area||'personal')===S.dvF))).slice(0,8):[];
   const card=x=>`<button class="dv-card c-${x.tone} ${x.q?'q':''}" draggable="true" data-padd="${x.t}:${x.id}" title="Click to add at the next free time, or drag onto the day"><span class="dv-ic">${DVI[x.t==='todo'?'todo':'habit']()}</span><span class="dv-tx"><b>${esc(x.name.length>40?x.name.slice(0,39)+'…':x.name)}</b><small>${esc(x.why)}</small></span><i class="dv-plus">+</i></button>`;
   const left=isT?items.filter(x=>x.pid&&!x.done).length:0;
@@ -2069,7 +2111,7 @@ function dayView(k){if(S.dvF==null)try{S.dvF=localStorage.getItem('lifeos-dvf')|
       <span class="pday" role="group" aria-label="Day"><button class="${isT?'on':''}" data-pday="today" aria-pressed="${isT}">Today</button><button class="${isT?'':'on'}" data-pday="tmr" aria-pressed="${!isT}">Tomorrow</button></span>
       <div class="dv-sum"><span class="dv-pill"><i class="dv-flower"></i>${isT?`${dn} of ${n} done`:`${n} planned`}</span>${n?`<span class="dv-bal" title="${joy} for you · ${need} to do"><i style="flex:${joy||.001}"></i><i style="flex:${need||.001}"></i></span><small>${joy} for you · ${need} to do</small>`:''}</div>
       <button class="dv-rt" data-redit="1"><svg viewBox="0 0 20 20" width="14" height="14"><path d="M4 14.5 13.5 5l1.5 1.5L5.5 16H4z" fill="currentColor"/></svg>Routines</button></header>
-    <div class="dv-grid"><div class="dv-tl">${html}</div>
+    <div class="dv-grid"><div><div class="dv-qa"><i>+</i><input data-qa placeholder="Add to ${isT?'today':'tomorrow'} – try “gym 6pm” or “3:30 call mom”" aria-label="Add to the day" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="qalist"><div class="dv-ql" id="qalist" role="listbox" hidden></div></div><div class="dv-tl">${html}</div></div>
       <aside class="dv-side"><div class="lbl">Suggested ${isT?'for today':'for tomorrow'}</div>
         <div class="dv-fl" role="tablist" aria-label="Show">${[['all','All'],['habit','Habits'],...TAREAS.filter(([a])=>Object.values(S.todos).some(t=>!t.done&&(t.area||'personal')===a))].map(([v,l])=>`<button role="tab" aria-selected="${(S.dvF||'all')===v}" class="${(S.dvF||'all')===v?'on':''} f-${v}" data-dvf="${v}">${v==='biz'?'Airbnb':l}</button>`).join('')}</div>${sg.map(card).join('')||'<p class="pnone">Nothing pressing – enjoy the space.</p>'}
         <label class="dv-q"><svg viewBox="0 0 20 20" width="14" height="14"><circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m13.5 13.5 3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><input data-dvq value="${esc(S.dvQ||'')}" placeholder="Find any task or habit…" aria-label="Find a task or habit"></label>
@@ -2077,8 +2119,45 @@ function dayView(k){if(S.dvF==null)try{S.dvF=localStorage.getItem('lifeos-dvf')|
         <button class="dv-allb" data-dvall aria-expanded="${!!S.dvAll}">${S.dvAll?'Hide the full list':'Show everything'}<i class="chev">›</i></button>
         ${S.dvAll?dvAllList(k,items,card):''}
         ${left?`<button class="pcarry" data-pcarry>Move ${left} unfinished to tomorrow →</button>`:''}</aside></div></section>`}
-function pAdd(k,t,ref,time){if(!time){const ts=dayItems(k).map(x=>tmin(x.time)),now=new Date();let m=Math.max(now.getHours()*60+now.getMinutes()+15,8*60);m=Math.ceil(m/30)*30;while(ts.includes(m))m+=30;time=m2t(m)}
-  savePlan(k,[...(S.days[k]?.plan||[]),{id:uid(),t,ref,time}]);flash(`Added at ${tfmt(time)}`);focusCard()}
+function nextFree(k){const n=new Date(),nm=k===key(today())?n.getHours()*60+n.getMinutes()+10:0,ts=dayItems(k).map(x=>tmin(x.time));let m=Math.ceil(Math.max(nm,540)/15)*15;while(m<1410&&ts.some(t=>Math.abs(t-m)<30))m+=15;return m2t(Math.min(m,1425))}
+/* "gym 6pm", "3:30 call mom", "dinner at 19:00": pull the time out of what was typed. A bare 1–6 means pm. */
+function qaParse(v){let time='',name=v.trim();const T='(\\d{1,2})(?::(\\d{2}))?\\s*(am|pm|a|p)?',conv=(h,mm,ap)=>{h=+h;mm=mm||'00';ap=(ap||'').toLowerCase()[0];if(h>23||+mm>59||(ap&&(h>12||!h)))return'';if(ap==='p'&&h<12)h+=12;else if(ap==='a'&&h===12)h=0;else if(!ap&&h>=1&&h<=6)h+=12;return String(h).padStart(2,'0')+':'+mm};
+  let m=name.match(new RegExp('^(?:at\\s+)?'+T+'\\s+(.+)$','i'));if(m&&(m[2]||m[3]||/^at\s/i.test(name))&&(time=conv(m[1],m[2],m[3])))name=m[4];
+  else if((m=name.match(new RegExp('^(.+?)\\s+(at\\s+|@\\s*)?'+T+'$','i')))&&(m[2]||m[4]||m[5])&&(time=conv(m[3],m[4],m[5])))name=m[1];return{name:name.trim(),time}}
+function qaOpts(v){const k=pK(),{name,time}=qaParse(v);if(!name)return[];const q=name.toLowerCase(),its=dayItems(k),on=new Set(its.map(x=>x.ref||x.hab)),ar=['personal','work','biz'].includes(S.dvF)?S.dvF:'personal',at=time?tfmt(time):'next free time';
+  const hit=[...list().map(h=>({t:'habit',id:h.id,name:h.name,sub:'habit'})),...Object.entries(S.todos).filter(([,t])=>!t.done).map(([id,t])=>({t:'todo',id,name:t.title,sub:(TAREAS.find(a=>a[0]===(t.area||'personal'))||[,''])[1]}))]
+    .filter(x=>!on.has(x.id)&&x.name.toLowerCase().includes(q)).sort((a,b)=>(b.name.toLowerCase()===q)-(a.name.toLowerCase()===q)||(b.name.toLowerCase().startsWith(q))-(a.name.toLowerCase().startsWith(q))).slice(0,5);
+  const nw=[{t:'note',name,sub:'just for this day'},{t:'new',area:ar,name,sub:`also save as a ${TAREAS.find(a=>a[0]===ar)[1]} task`}];
+  return(hit[0]&&hit[0].name.toLowerCase()===q?[...hit,...nw]:[nw[0],...hit,nw[1]]).map(x=>({...x,time,at}))}
+function qaDraw(){const b=$('dayc'),i=b.querySelector('[data-qa]'),l=b.querySelector('#qalist');if(!i||!l)return;const o=S.qaO=qaOpts(i.value);S.qaI=Math.min(S.qaI||0,Math.max(0,o.length-1));l.hidden=!o.length;i.setAttribute('aria-expanded',!!o.length);
+  l.innerHTML=o.map((x,n)=>`<button role="option" aria-selected="${n===S.qaI}" class="${n===S.qaI?'on':''}" data-qao="${n}"><span class="dv-ic">${DVI[x.t==='new'?'todo':x.t]()}</span><b>${esc(x.name)}</b><small>${esc(x.sub)}</small><em>${x.at}</em></button>`).join('')}
+function qaPick(n){const x=(S.qaO||[])[n];if(!x)return;const k=pK(),tm=x.time||nextFree(k),auto=!x.time;document.activeElement?.blur();S.qaI=0;S.qaO=[];S.dvMv=null;S.dvAdd=null;
+  if(x.t==='habit'||x.t==='todo')pAdd(k,x.t,x.id,x.time);
+  else{const id=uid();let p={id,t:'note',name:x.name,time:tm};if(x.t==='new'){const tid=uid();putDoc('todos',tid,{title:x.name,area:x.area,col:DOWC[(parse(k).getDay()+6)%7],created:key(today()),order:Date.now()});p={id,t:'todo',ref:tid,time:tm}}
+    savePlan(k,[...(S.days[k]?.plan||[]),p]);if(auto)S.dvMv='p:'+id;flash(`Added at ${tfmt(tm)}`);focusCard()}
+  setTimeout(()=>$('dayc').querySelector('[data-qa]')?.focus(),40)}
+$('dayc').addEventListener('input',e=>{if(e.target.matches('[data-qa]')){S.qaI=0;qaDraw()}});
+$('dayc').addEventListener('keydown',e=>{if(!e.target.matches('[data-qa]'))return;const n=(S.qaO||[]).length;if(e.key==='Enter'){e.preventDefault();qaPick(S.qaI||0)}else if(e.key==='Escape'){e.target.value='';qaDraw()}else if(n&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();S.qaI=((S.qaI||0)+(e.key==='ArrowDown'?1:n-1))%n;qaDraw()}});
+$('dayc').addEventListener('mousedown',e=>{const o=e.target.closest('[data-qao]');if(o){e.preventDefault();qaPick(+o.dataset.qao)}});
+$('dayc').addEventListener('focusout',e=>{if(e.target.matches('[data-qa]'))setTimeout(()=>{const l=$('qalist');if(l&&document.activeElement!==e.target)l.hidden=true},120)});
+/* move panel under a block */
+$('dayc').addEventListener('click',e=>{const k=pK(),re=()=>focusCard();
+  const o=e.target.closest('[data-dvmv]');if(o){S.dvAdd=null;S.dvMv=S.dvMv===o.dataset.dvmv?null:o.dataset.dvmv;re();return}
+  const d=e.target.closest('[data-itdel]');if(d){itDel(k,d.dataset.itdel);S.dvMv=null;re();return}
+  const p=e.target.closest('[data-mvk]');if(!p)return;const ky=p.dataset.mvk,it=dayItems(k).find(x=>x.key===ky);if(!it)return;
+  const b=e.target.closest('[data-mvb]');if(b){const t=freeIn(k,b.dataset.mvb,ky);itSet(k,ky,t);flash(`${it.name} → ${tfmt(t)}`);re();return}
+  const st=e.target.closest('[data-mvs]');if(st){itSet(k,ky,m2t(tmin(it.time)+ +st.dataset.mvs));re();return}
+  if(e.target.closest('[data-mvrep]')){itRepeat(k,it);S.dvMv=null;re();return}
+  if(e.target.closest('[data-mvday]')){const tk=key(today()),to=k===tk?key(add(today(),1)):tk,pl=(S.days[k]?.plan||[]).find(x=>x.id===it.pid);savePlan(k,(S.days[k]?.plan||[]).filter(x=>x.id!==it.pid));savePlan(to,[...(S.days[to]?.plan||[]),{...pl,done:undefined}]);S.dvMv=null;flash(`${it.name} moved to ${to===tk?'today':'tomorrow'}`);re();return}
+  if(e.target.closest('[data-mvx]')){S.dvMv=null;re()}});
+$('dayc').addEventListener('change',e=>{if(!e.target.matches('[data-mvt]')||!e.target.value)return;const ky=e.target.closest('[data-mvk]').dataset.mvk,v=e.target.value;e.target.blur();itSet(pK(),ky,v);focusCard()});
+/* free time shows the exact time under the pointer */
+const gapTime=(row,y)=>{const r=row.querySelector('.dv-cloud').getBoundingClientRect(),a=+row.dataset.from,z=+row.dataset.to,f=Math.max(0,Math.min(1,(y-r.top)/r.height));return m2t(Math.max(Math.ceil(a/15)*15,Math.min(Math.floor((z-1)/15)*15,a+f*(z-a))))};
+const gapHint=(row,y)=>{const r=row.querySelector('.dv-cloud').getBoundingClientRect(),h=row.querySelector('.dv-at');h.hidden=false;h.style.top=Math.max(12,Math.min(r.height-12,y-r.top))+'px';h.textContent='+ '+tfmt(gapTime(row,y))};
+$('dayc').addEventListener('mousemove',e=>{const g=e.target.closest('.dv-g');if(g&&e.target.closest('.dv-cloud'))gapHint(g,e.clientY)});
+$('dayc').addEventListener('mouseout',e=>{const g=e.target.closest('.dv-g');if(g&&!g.contains(e.relatedTarget))g.querySelector('.dv-at').hidden=true});
+function pAdd(k,t,ref,time){const auto=!time;if(auto)time=nextFree(k);
+  const id=uid();savePlan(k,[...(S.days[k]?.plan||[]),{id,t,ref,time}]);if(auto)S.dvMv='p:'+id;flash(`Added at ${tfmt(time)}`);focusCard()}
 function pToggle(k,pid){const p=(S.days[k]?.plan||[]).find(x=>x.id===pid);if(!p)return;
   if(p.t==='note'){savePlan(k,(S.days[k]?.plan||[]).map(x=>x.id===pid?{...x,done:!x.done}:x));if(!p.done)flash('Done ✿');focusCard();return}
   if(p.t==='habit'){const n=nDone(k,p.ref);if(!n)waterMark(p.ref,k);setCount(k,p.ref,n?0:1);return}
@@ -2109,7 +2188,7 @@ function dvSave(){const b=$('dayc'),t=b.querySelector('[data-dvt]')?.value,nm=b.
   document.activeElement?.blur();S.dvAdd=null;if(hit)pAdd(k,'habit',hit.id,t);else if(tdh)pAdd(k,'todo',tdh[0],t);else{savePlan(k,[...(S.days[k]?.plan||[]),{id:uid(),t:'note',name:nm,time:t}]);flash(`Added at ${tfmt(t)}`);focusCard()}}
 $('dayc').addEventListener('click',e=>{const k=pK();
   const ed=e.target.closest('[data-redit]');if(ed){S.rEdit=ed.dataset.redit==='1';if(S.rEdit&&!rtAll().some(r=>r.id===S.rSel))S.rSel=rtAll()[0]?.id;focusCard();return}
-  const gp=e.target.closest('[data-dvgap],[data-dvat]');if(gp){const tm=gp.dataset.dvgap||m2t(tmin(gp.dataset.dvat)+30);S.dvAdd={at:gp.dataset.at,time:tm};focusCard();setTimeout(()=>$('dayc').querySelector('[data-dvn]')?.focus(),30);return}
+  const gp=e.target.closest('[data-dvgap]');if(gp){const tm=e.detail?gapTime(gp.closest('.dv-g'),e.clientY):gp.dataset.dvgap;S.dvMv=null;S.dvAdd={at:gp.dataset.at,time:tm};focusCard();setTimeout(()=>$('dayc').querySelector('[data-dvn]')?.focus(),30);return}
   if(e.target.closest('[data-dvcancel]')){S.dvAdd=null;focusCard();return}
   if(e.target.closest('[data-dvall]')){S.dvAll=!S.dvAll;focusCard();return}
   const fl=e.target.closest('[data-dvf]');if(fl){S.dvF=fl.dataset.dvf;try{localStorage.setItem('lifeos-dvf',S.dvF)}catch(x){}focusCard();return}
@@ -2119,10 +2198,10 @@ $('dayc').addEventListener('keydown',e=>{if(e.target.matches('[data-dvn]')){if(e
 $('dayc').addEventListener('input',e=>{if(!e.target.matches('[data-dvq]'))return;S.dvQ=e.target.value;clearTimeout(S._dq);S._dq=setTimeout(()=>{const b=$('dayc');b.innerHTML=dayPath(key(today()));const i=b.querySelector('[data-dvq]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},160)});
 /* drag: suggestion cards and planned blocks onto any row or free cloud */
 $('dayc').addEventListener('dragstart',e=>{const d=e.target.closest?.('[data-dvdrag]');if(!d)return;S.dvDrag=d.dataset.dvdrag;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',S.dvDrag)}catch(x){}setTimeout(()=>d.classList.add('drag'),0)});
-const dvTime=(row,e)=>{const t=row.dataset.dvdrop;if(row.classList.contains('dv-g'))return t;const r=row.getBoundingClientRect();return m2t(tmin(t)+(e.clientY<r.top+r.height/2?-15:15))};
-$('dayc').addEventListener('dragover',e=>{if(!S.pDrag&&!S.dvDrag)return;const row=e.target.closest('[data-dvdrop]');$('dayc').querySelectorAll('.dv-over').forEach(x=>{if(x!==row)x.classList.remove('dv-over')});if(!row)return;e.preventDefault();row.classList.add('dv-over');row.dataset.drop=tfmt(dvTime(row,e))});
-$('dayc').addEventListener('drop',e=>{const row=e.target.closest('[data-dvdrop]');if(!row||(!S.pDrag&&!S.dvDrag))return;e.preventDefault();const k=pK(),tm=dvTime(row,e);
-  if(S.dvDrag){const id=S.dvDrag;S.dvDrag=null;savePlan(k,(S.days[k]?.plan||[]).map(p=>p.id===id?{...p,time:tm}:p));flash('Moved to '+tfmt(tm));focusCard();return}
+const dvTime=(row,e)=>{const t=row.dataset.dvdrop;if(row.classList.contains('dv-g'))return gapTime(row,e.clientY);const r=row.getBoundingClientRect();return m2t(tmin(t)+(e.clientY<r.top+r.height/2?-15:15))};
+$('dayc').addEventListener('dragover',e=>{if(!S.pDrag&&!S.dvDrag)return;const row=e.target.closest('[data-dvdrop],.dv-g');$('dayc').querySelectorAll('.dv-over').forEach(x=>{if(x!==row)x.classList.remove('dv-over')});$('dayc').querySelectorAll('.dv-at').forEach(x=>{if(!row||!row.contains(x))x.hidden=true});if(!row)return;e.preventDefault();row.classList.add('dv-over');if(row.classList.contains('dv-g'))gapHint(row,e.clientY);else row.dataset.drop=tfmt(dvTime(row,e))});
+$('dayc').addEventListener('drop',e=>{const row=e.target.closest('[data-dvdrop],.dv-g');if(!row||(!S.pDrag&&!S.dvDrag))return;e.preventDefault();const k=pK(),tm=dvTime(row,e);
+  if(S.dvDrag){const id=S.dvDrag;S.dvDrag=null;S.dvMv=null;itSet(k,id,tm);flash('Moved to '+tfmt(tm));focusCard();return}
   const[t,ref]=S.pDrag.split(':');S.pDrag=null;pAdd(k,t,ref,tm)});
 $('dayc').addEventListener('dragend',()=>{S.dvDrag=null;S.pDrag=null;$('dayc').querySelectorAll('.dv-over,.drag').forEach(x=>x.classList.remove('dv-over','drag'))});
 $('dayc').addEventListener('change',e=>{if(!e.target.matches('[data-ptime]'))return;const k=pK(),id=e.target.closest('[data-prow]')?.dataset.prow||e.target.closest('[data-dvdrag]')?.dataset.dvdrag,v=e.target.value;if(!v)return;savePlan(k,(S.days[k]?.plan||[]).map(p=>p.id===id?{...p,time:v}:p));focusCard()});
