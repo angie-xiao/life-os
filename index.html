@@ -2337,7 +2337,8 @@ $('dayc').addEventListener('change',e=>{if(e.target.matches('[data-mvd]')&&e.tar
   if(!e.target.matches('[data-mvt]')||!e.target.value)return;const ky=e.target.closest('[data-mvk]').dataset.mvk,v=e.target.value;e.target.blur();itSet(pK(),ky,v);focusCard()});
 /* focus row */
 $('dayc').addEventListener('click',e=>{const k=pK(),c=s=>e.target.closest(s);let x;
-  if(x=c('[data-fxs]')){const id=x.dataset.fxs;fxSet(k,f=>{f.pin=(f.pin||[]).filter(i=>i!==id);f.skip=[...(f.skip||[]).filter(i=>i!==id),id]});flash('Swapped – it stays in your backlog',()=>{fxSet(k,f=>{f.skip=(f.skip||[]).filter(i=>i!==id)});focusCard()});focusCard();return}
+  if(x=c('[data-fxs]')){const id=x.dataset.fxs,fx0=JSON.stringify(S.days[k]?.fx||{}),slot=(S.days[k]?.plan||[]).filter(p=>p.t==='todo'&&p.ref===id);fxSet(k,f=>{f.pin=(f.pin||[]).filter(i=>i!==id);f.skip=[...(f.skip||[]).filter(i=>i!==id),id]});if(slot.length)savePlan(k,S.days[k].plan.filter(p=>!slot.includes(p)));
+    flash('Swapped – it stays in your backlog',()=>{fxSet(k,f=>{delete f.pin;delete f.skip;Object.assign(f,JSON.parse(fx0))});if(slot.length)savePlan(k,[...(S.days[k]?.plan||[]),...slot]);focusCard()});focusCard();return}
   if(x=c('[data-hqt]')){itToggle(k,'h:'+x.dataset.hqt);return}
   if(x=c('[data-fxt]')){pAdd(k,'todo',x.dataset.fxt);return}
   if(c('[data-fxo]')){S.fxO=!S.fxO;S.fxQ='';focusCard();if(S.fxO)setTimeout(()=>$('dayc').querySelector('[data-fxq]')?.focus(),30);return}
