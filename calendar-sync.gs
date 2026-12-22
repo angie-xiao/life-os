@@ -46,6 +46,7 @@ function items_(date, day, settings, todos, habits) {
       if (s.rest || (Array.isArray(s.days) && s.days.indexOf(dow) < 0)) return;
         if ((day.off || {})[s.id] || (day.skip || {})[s.id] === true) return;
       const h = s.habit && habits[s.habit];
+      if (s.habit && !h) return; // that habit was deleted
       if (h && Array.isArray(h.days) && h.days.length && h.days.indexOf(dow) < 0) return; // not one of this habit's days
       out.push({ key: 's:' + s.id, name: h ? h.name : s.name, time: (day.mv || {})[s.id] || s.time || r.start || '09:00', min: (day.len || {})[s.id] || (h && h.min) || s.min, from: r.name + ' routine' });
     });
