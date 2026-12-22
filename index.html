@@ -89,7 +89,7 @@ main{padding:clamp(28px,3.2vw,64px) clamp(16px,4.5vw,120px) 120px;max-width:2600
 <div class="app">
 <header class="topbar">
   <button class="ib sideb" id="sideb" aria-label="Show navigation" aria-controls="side" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
-  <div class="brand"><i></i>Life OS</div><nav class="tnav" aria-label="Pages"><a href="#today" data-r="today">Today</a><a href="#plan" data-r="plan">Plan</a><a href="#todo" data-r="todo">Tracker</a><a href="#pulse" data-r="pulse">Progress</a></nav>
+  <div class="brand"><i></i>Life OS</div>
   <button class="kbtn" id="kopen" aria-label="Search, log a habit or add a task"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Log, add or jump…</span><kbd>⌘K</kbd></button>
   <div class="st" id="stw"><i></i><span id="status">Loading…</span></div>
   <button class="ib" id="manage" title="Edit habits" aria-label="Edit habits">⚙︎</button>
@@ -691,7 +691,7 @@ body.dials{min-height:100vh}body.dials #pg-plan .ph{display:none}body.dials #day
 @media(max-width:560px){#dayc .di-w{gap:6px}#dayc .di-r small{display:none}#dayc .di-d{width:144px}#dayc .di-p .rpl .rp-r{grid-template-columns:1fr 1fr}#dayc .di-p .rpl .rp-r .rp-n{grid-column:1/2}}
 
 /* ---------- the quiet page ---------- */
-#brief,#focus .fhead{display:none!important}.tnav{display:flex;gap:22px;margin-left:10px}.tnav a{color:var(--mute);text-decoration:none;font-size:14.5px;padding:6px 0}.tnav a:hover{color:var(--ink)}.tnav a.on{color:#fff7e6;font-weight:600;box-shadow:0 2px 0 #b9aee0}@media(max-width:760px){.tnav{display:none}}
+#brief,#focus .fhead{display:none!important}
 body[data-page=today],body.dials{background:linear-gradient(178deg,#2b3d55 0%,#4a4a66 34%,#6d5666 54%,#33403f 80%,#25302e 100%) no-repeat #25302e!important}body[data-page=today]::before,body[data-page=today]::after,body.dials::before,body.dials::after{display:none!important}body[data-page=today] .topbar,body.dials .topbar{background:none!important;box-shadow:none!important;border-color:transparent!important;backdrop-filter:none;-webkit-backdrop-filter:none}body[data-page=today] .topbar .kbtn,body[data-page=today] #manage,body[data-page=today] #disc,body.dials .topbar .kbtn,body.dials #manage,body.dials #disc{display:none}body[data-page=today] .st,body.dials .st{margin-left:auto;opacity:.6}
 .q{position:relative;z-index:2;max-width:640px;margin:0 auto;padding:clamp(18px,6vh,64px) 0 200px}.q h1{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:clamp(38px,6vw,56px);line-height:1.06;letter-spacing:0;color:#fff7e6;margin:0 0 26px;text-wrap:balance}.q h2{font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:29px;letter-spacing:0;margin:0;color:#fff7e6}
 .q button,.q-o button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0;text-align:left}.q :focus-visible,.q-o :focus-visible{outline:2px solid #e9cfa0;outline-offset:3px;border-radius:9px}
@@ -1708,9 +1708,9 @@ function migrateCols(){if(S.settings.colsV2||!Object.keys(S.todos).length)return
 function migrateKinds(){migrateCols();migrateDays();if(S.settings.kindsV2||!Object.keys(S.habits).length)return;for(const[id,h]of Object.entries(S.habits))if(!h.kind||h.kind==='build')putDoc('habits',id,{...h,kind:'maintain'});putDoc('settings','main',{kindsV2:true})}
 /* side panel: hidden until you hover the left edge or press the menu button; pin keeps it open */
 (()=>{const sd=$('side'),hot=$('sidehot'),btn=$('sideb'),pin=$('sidepin');let t=null;const pinned=()=>document.body.classList.contains('sidepinned');
-  const open=()=>{clearTimeout(t);sd.classList.add('open');btn.setAttribute('aria-expanded','true')},close=d=>{if(pinned())return;clearTimeout(t);t=setTimeout(()=>{sd.classList.remove('open');btn.setAttribute('aria-expanded','false')},d??350)};
+  let at=0;const open=()=>{clearTimeout(t);if(!sd.classList.contains('open'))at=Date.now();sd.classList.add('open');btn.setAttribute('aria-expanded','true')},close=d=>{if(pinned())return;clearTimeout(t);t=setTimeout(()=>{sd.classList.remove('open');btn.setAttribute('aria-expanded','false')},d??350)};
   hot.addEventListener('mouseenter',open);sd.addEventListener('mouseenter',open);sd.addEventListener('mouseleave',()=>close());
-  btn.addEventListener('click',()=>sd.classList.contains('open')&&!pinned()?close(0):open());btn.addEventListener('mouseenter',open);btn.addEventListener('mouseleave',()=>close(600));
+  btn.addEventListener('click',()=>sd.classList.contains('open')&&!pinned()&&Date.now()-at>700?close(0):open());btn.addEventListener('mouseenter',open);btn.addEventListener('mouseleave',()=>close(600));
   sd.addEventListener('focusin',open);sd.addEventListener('focusout',e=>{if(!sd.contains(e.relatedTarget))close()});
   sd.addEventListener('click',e=>{if(e.target.closest('.nl'))close(150)});document.addEventListener('keydown',e=>{if(e.key==='Escape')close(0)});
   const setPin=v=>{document.body.classList.toggle('sidepinned',v);pin.classList.toggle('on',v);pin.setAttribute('aria-pressed',v);try{localStorage.setItem('lifeos-pin',v?'1':'')}catch(x){}if(v)open();else close(0)};
