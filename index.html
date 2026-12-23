@@ -2477,8 +2477,8 @@ function qDay(k){const isT=k===key(today()),low=lowDay(k),L=dayLeft(k),its=dayIt
     hb=L.recL.map(x=>({...x,kind:x.hab?'hab':'rit',min:x.min??(x.hab?hMin(S.habits[x.hab]):10)})),blk=its.filter(x=>x.kind==='rest'||x.kind==='work'),notes=L.noteL.map(x=>({...x,kind:'note'}));
   const fl=low?floorSet():null,cnt=[...its.filter(x=>x.rec),...anytime(k),...extraDone(k)].filter(x=>(!fl||x.done||fl.has(x.hab))&&!isSoc(S.habits[x.hab])).reduce((n,x)=>n+(x.min??(x.hab?hMin(S.habits[x.hab]):10)),0),
     dn=L.F.done.filter(x=>x.t.area!=='work'),did=L.doneL.filter(x=>x.rec).length;
-  const me=cnt+td.filter(x=>x.area!=='work'&&!x.inA).reduce((n,x)=>n+x.min,0)+notes.reduce((n,x)=>n+x.min,0)+dn.reduce((n,x)=>n+(x.t.min||30),0);
-  const mg=bz&&td.find(x=>x.inA),mh=mg&&hb.find(x=>x.hab===bz.hab);if(mh)mh.tk=mg;hb.forEach(x=>{if(x.time&&hTr(x))blk.push(...trv(x,x.time))});
+  const me=cnt-(bz&&!td.some(x=>x.inA)&&td.some(x=>isBiz(S.todos[x.id]))?bz.min||0:0)+td.filter(x=>x.area!=='work'&&!x.inA).reduce((n,x)=>n+x.min,0)+notes.reduce((n,x)=>n+x.min,0)+dn.reduce((n,x)=>n+(x.t.bh&&done(k,x.t.bh)?0:x.t.min||30),0);
+  const mg=bz&&td.find(x=>x.inA),mh=mg&&hb.find(x=>x.hab===bz.hab);if(mh)mh.tk=mg;const cov=bz&&!mg&&td.some(x=>isBiz(S.todos[x.id]));if(cov){const i=hb.findIndex(x=>x.hab===bz.hab);if(i>=0)hb.splice(i,1)}hb.forEach(x=>{if(x.time&&hTr(x))blk.push(...trv(x,x.time))});
   return{k,isT,low,L,bz,td,hb,blk,notes,me,cap:capOf(wdOf(k))}}
 function quiet(){const box=$('q-l');if(!box)return;if(box.contains(document.activeElement)&&document.activeElement.matches('input,select'))return;
   const k=qK();setPts(k);const M=qDay(k),{isT,low,L}=M,D=new Date(),now=isT?D.getHours()*60+D.getMinutes():0,ib=inbox(),arr=!!S.qO,wk=Array.from({length:7},(_,i)=>key(add(today(),i))),lo=M.cap-M.me,did=dayBudget(k,L).did;
@@ -4052,8 +4052,10 @@ const closeTask=()=>{$('tov').hidden=true;tEdit=null;if(tNew){tNew=false;$('tmt'
 function refresh(){if(route()==='todo')todo();else render();brief();if(S.gEdit)drawEdit()}
 /* finishing an Airbnb task counts as today's Manage Airbnb; undoing it takes that back too */
 const bizHab=()=>list().find(h=>/airbnb/i.test(h.name));
-function undoTask(id){const t=S.todos[id];if(!t)return;const n={...t};delete n.done;delete n.doneAt;if(n.bh){if(done(t.doneAt,n.bh))setCount(t.doneAt,n.bh,0);delete n.bh}putDoc('todos',id,n);refresh()}
-function doneTask(id){const t=S.todos[id];if(!t)return;const p0=wkTasks(),tk=key(today()),bh=t.area==='biz'&&bizHab();const hit=bh&&!done(tk,bh.id);if(hit){waterMark(bh.id,tk);setCount(tk,bh.id,1)}putDoc('todos',id,{...t,done:true,doneAt:tk,...(hit?{bh:bh.id}:{})});refresh();const p1=wkTasks(),nw=wardGot(p0,p1);flash(`Done: ${t.title.length>40?t.title.slice(0,39)+'…':t.title}${hit?` · ${bh.name} too`:''} · +${p1-p0}${nw?` · new ${nw[1]}!`:''}`,()=>undoTask(id))}
+/* anything for the rental counts, wherever it is filed */
+function isBiz(t){return!!t&&(t.area==='biz'||/airbnb/i.test(t.title||''))}
+function undoTask(id){const t=S.todos[id];if(!t)return;const n={...t};delete n.done;delete n.doneAt;if(n.bh){const o=Object.entries(S.todos).find(([i,x])=>i!==id&&x.done&&x.doneAt===t.doneAt&&isBiz(x));/* another one was finished that day: the habit stays ticked, on its account */if(o)putDoc('todos',o[0],{...o[1],bh:n.bh});else if(done(t.doneAt,n.bh))setCount(t.doneAt,n.bh,0);delete n.bh}putDoc('todos',id,n);refresh()}
+function doneTask(id){const t=S.todos[id];if(!t)return;const p0=wkTasks(),tk=key(today()),bh=isBiz(t)&&bizHab();const hit=bh&&!done(tk,bh.id);if(hit){waterMark(bh.id,tk);setCount(tk,bh.id,1)}putDoc('todos',id,{...t,done:true,doneAt:tk,...(hit?{bh:bh.id}:{})});refresh();const p1=wkTasks(),nw=wardGot(p0,p1);flash(`Done: ${t.title.length>40?t.title.slice(0,39)+'…':t.title}${hit?` · ${bh.name} too`:''} · +${p1-p0}${nw?` · new ${nw[1]}!`:''}`,()=>undoTask(id))}
 $('t-goal').addEventListener('change',()=>fillGoalSel($('t-goal').value,null));
 ['t-title','t-col','t-area','t-due','t-notes','t-goal','t-ms'].forEach(i=>$(i).addEventListener('change',saveTask));
 $('t-close').onclick=()=>{saveTask();closeTask()};
