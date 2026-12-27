@@ -44,6 +44,18 @@ function easyWorkout(day, settings, h, id) {
   return day.mood != null && day.mood <= 2 && day.sleep != null && day.sleep <= (settings.sleepGoal || 7.5) - 1 ? 'Incline walk' : '';
 }
 
+// a habit can happen in more than one place, and come round every few weeks: this is what it looks like on one date
+function onDate_(h, id, date, dow, day, settings) {
+  if (!h || !(h.ways || []).length) return h;
+  const want = (day.way || {})[id] || (h.at || {})[dow], w = h.ways.filter(x => x.id === want)[0] || h.ways[0], pl = (settings.places || []).filter(x => x.id === w.p)[0];
+  return Object.assign({}, h, { name: h.name + ', ' + w.n.toLowerCase(), min: w.min || h.min, travel: pl ? (pl.trip || 0) / 2 : 0, time: w.time, place: pl ? 'the ' + pl.n.toLowerCase() : '' });
+}
+function offWeek_(h, date) { // true when this isn't one of its weeks
+  if (!h || !h.ev || !h.evs) return false;
+  const mon = d => { const t = new Date(d + 'T12:00:00Z'); return t.getTime() - ((t.getUTCDay() + 6) % 7) * 864e5; }, n = Math.round((mon(date) - mon(h.evs)) / 6048e5);
+  return ((n % h.ev) + h.ev) % h.ev !== 0;
+}
+
 function items_(date, day, settings, todos, habits) {
   const dow = (new Date(date + 'T12:00:00Z').getUTCDay() + 6) % 7; // Monday = 0
   const out = [];
@@ -53,21 +65,22 @@ function items_(date, day, settings, todos, habits) {
       if (s.habit && (day.plan || []).some(p => p.t === 'habit' && p.ref === s.habit)) return;
       if ((Array.isArray(s.days) && s.days.indexOf(dow) < 0) || (s.on && s.on !== date)) return; // held time counts, on its own days
         if ((day.off || {})[s.id] || (day.skip || {})[s.id] === true) return;
-      const h = s.habit && habits[s.habit];
+      const h = s.habit && onDate_(habits[s.habit], s.habit, date, dow, day, settings);
       if (s.habit && !h) return; // that habit was deleted
       if (h && h.pause && date < h.pause) return; // paused until that date
       if (h && Array.isArray(h.days) && h.days.length && h.days.indexOf(dow) < 0) return; // not one of this habit's days
+      if (offWeek_(h, date)) return;
       const ez = h && easyWorkout(day, settings, h, s.habit); // low mood and a short night: something gentle, no trip
-      out.push({ key: 's:' + s.id, name: ez || (h ? h.name : s.name), time: (day.mv || {})[s.id] || s.time || r.start || '09:00', min: (day.len || {})[s.id] || (ez ? 30 : h && h.min) || s.min || (s.rest ? 60 : undefined), from: s.rest ? 'Held time' : r.name + ' routine' });
+      out.push({ key: 's:' + s.id, name: ez || (h ? h.name : s.name), time: (day.mv || {})[s.id] || (h && h.time) || s.time || r.start || '09:00', min: (day.len || {})[s.id] || (ez ? 30 : h && h.min) || s.min || (s.rest ? 60 : undefined), from: s.rest ? 'Held time' : r.name + ' routine' });
       if (h && h.travel && !ez) { // travel is held on both sides
         const o = out[out.length - 1], at = m => ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2), a = +o.time.slice(0, 2) * 60 + +o.time.slice(3);
-        out.push({ key: o.key + ':go', name: 'To ' + h.name, time: at(a - h.travel), min: h.travel, from: 'Travel' }, { key: o.key + ':back', name: 'Travel back', time: at(a + (o.min || 60)), min: h.travel, from: 'Travel' });
+        out.push({ key: o.key + ':go', name: 'To ' + (h.place || h.name), time: at(a - h.travel), min: h.travel, from: 'Travel' }, { key: o.key + ':back', name: 'Travel back', time: at(a + (o.min || 60)), min: h.travel, from: 'Travel' });
       }
     });
   });
   (day.plan || []).forEach(p => {
     if (p.t === 'note') { if (p.name) out.push({ key: 'p:' + p.id, name: p.name, time: p.time, min: p.min, from: 'Planned' }); return; }
-    const o = p.t === 'todo' ? todos[p.ref] : habits[p.ref];
+    const o = p.t === 'todo' ? todos[p.ref] : onDate_(habits[p.ref], p.ref, date, dow, day, settings);
     if (o) out.push({ key: 'p:' + p.id, name: o.title || o.name, time: p.time, min: p.min || o.min, from: p.t === 'todo' ? 'Task' : 'Habit' });
   });
   return out.filter(x => /^\d\d:\d\d$/.test(x.time || ''));
