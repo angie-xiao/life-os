@@ -13,3 +13,6 @@ On first open on each device, paste a fine-grained token that can read and write
 - **One board:** Task tracker holds every to-do. A side project is a place a to-do can belong (`todo.pj`), shown under Projects. Links typed into a title move to its details (`todo.notes`); `todo.steps` can carry help (`x`) and a page (`u`).
 - **Stages:** a long project can have `sg` (stages with `from`, `to` and sleeping to-dos in `it`). Only the open stage's to-dos are on the board; moving a stage's dates moves the ones after it. A project with `ar:'biz'` owns every Airbnb to-do.
 - **Import:** `data/inbox.json` in the data repo (`{id, proj, todos}`) is taken in once per `id`. Private content goes there, never in this repo.
+
+### The task board
+The next seven days by real date, then everything else as one row of names (one opens at a time, remembered per device in `lily-shelf`). A task whose `due` falls in the next seven days shows on that day even without a day of its own (`dueAt`). `mvOpen`/`mvTo` move a task from a card, the phone or the task window; `srOpen` finds days for tasks whose day has passed (`sugD`: work on workdays, three a day; the rest two a day).
