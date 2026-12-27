@@ -11,3 +11,5 @@ On first open on each device, paste a fine-grained token that can read and write
 - **Start small:** `todo.starts` holds points for starting (`{day: points}`, once a day per task), `todo.steps` the steps you wrote, and `todo.ss` a 10 or 15 minute start under way.
 - **Short names:** Today shows a one-line name worked out from the title (`shT`); `todo.short` overrides it. The full title is never changed.
 - **One board:** Task tracker holds every to-do. A side project is a place a to-do can belong (`todo.pj`), shown under Projects. Links typed into a title move to its details (`todo.notes`); `todo.steps` can carry help (`x`) and a page (`u`).
+- **Stages:** a long project can have `sg` (stages with `from`, `to` and sleeping to-dos in `it`). Only the open stage's to-dos are on the board; moving a stage's dates moves the ones after it. A project with `ar:'biz'` owns every Airbnb to-do.
+- **Import:** `data/inbox.json` in the data repo (`{id, proj, todos}`) is taken in once per `id`. Private content goes there, never in this repo.
